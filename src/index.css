@@ -2365,25 +2365,56 @@ html body #advSearchModal .adv-search-input { padding-left: 12px !important; }
 #mainScrollContainer { scroll-padding-bottom: 96px; }
 #mainScrollContainer > :last-child { padding-bottom: calc(64px + env(safe-area-inset-bottom, 0px)); }
 
-/* ---------- Yeni nesil bağlam menüsü: telefonda alttan açılan sayfa + tutamaç (utils/sheet.tsx) ---------- */
-.cGrip { display: none; }
-@keyframes cSheetUp { from { transform: translateY(100%); } to { transform: none; } }
-@media (max-width: 896px) {
-  .cSheet { position: fixed !important; inset: auto 0 0 0 !important; top: auto !important; width: 100% !important; min-width: 0 !important; max-width: none !important; max-height: min(80dvh, calc(100dvh - 56px)) !important; display: flex !important; flex-direction: column !important; overflow-x: hidden !important; overflow-y: auto !important; overscroll-behavior: contain; border-radius: 12px 12px 0 0 !important; border-width: 1px 0 0 !important; padding-bottom: env(safe-area-inset-bottom, 0px) !important; box-shadow: 0 -12px 40px rgba(0, 0, 0, 0.45) !important; z-index: 1000 !important; animation: cSheetUp .28s cubic-bezier(.2, .8, .2, 1) !important; transform-origin: 50% 100%; }
-  .cGrip { display: flex; flex: none; order: -1; align-items: center; justify-content: center; width: 100%; height: 26px; cursor: grab; touch-action: none; position: sticky; top: 0; z-index: 1; background: inherit; }
-  .cGrip span { width: 44px; height: 5px; border-radius: 5px; background: currentColor; opacity: .3; }
-  .cGrip:hover span { opacity: .55; }
-  .cSheet .popH, [data-drag] { touch-action: none; }
-  .popX.cSheet .popBody { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
-  .popAuthors.cSheet .popH { height: auto; padding: 4px 14px 14px 18px; }
-  .popAuthors.cSheet .popBody { padding: 0 14px 16px; }
-  .popTrans.cSheet .popH { padding: 2px 21px 6px; }
-  .popTrans.cSheet .popItem { height: 46px; font-size: 15px; }
-  .aprX.cSheet { padding: 0 8px calc(12px + env(safe-area-inset-bottom, 0px)) !important; }
-  .aprX.cSheet::before { padding: 0 10px 8px; }
-  .aprX.cSheet > button { height: 48px; font-size: 15px; }
-  .thmX.cSheet { padding: 0 18px calc(18px + env(safe-area-inset-bottom, 0px)) !important; }
-  .thmX.cSheet::before { margin: 0 0 14px; }
-  .thmX.cSheet .thmP { grid-template-columns: repeat(6, 1fr); justify-items: center; row-gap: 16px; }
+/* ---------- Yeni nesil bağlam menüsü: hem PC hem mobilde alttan açılan, aşağı sürüklemeli pencere (utils/sheet.tsx) ---------- */
+@keyframes cSheetUp { from { transform: translate3d(0, 100%, 0); } to { transform: translate3d(0, 0, 0); } }
+.cSheet {
+  position: fixed !important; inset: auto 0 0 0 !important; top: auto !important; margin: 0 auto !important;
+  width: 100% !important; min-width: 0 !important; max-width: 520px !important;
+  max-height: min(80dvh, calc(100dvh - 56px)) !important;
+  display: flex !important; flex-direction: column !important;
+  overflow-x: hidden !important; overflow-y: auto !important; overscroll-behavior: contain;
+  border-radius: 14px 14px 0 0 !important; border: 0 !important;
+  padding-bottom: env(safe-area-inset-bottom, 0px) !important;
+  background: #1e1e1e !important; color: #fffdfc !important;
+  box-shadow: 0 -12px 40px rgba(0, 0, 0, 0.48) !important;
+  z-index: 1000 !important; animation: cSheetUp .26s cubic-bezier(.2, .8, .2, 1) !important;
+  transform-origin: 50% 100%;
 }
-@media (max-width: 896px) and (prefers-reduced-motion: reduce) { .cSheet { animation: none !important; } }
+html.lgT .cSheet, html:not(.drK) .cSheet {
+  background: #ffffff !important; color: #1f1f1f !important;
+  box-shadow: 0 -10px 36px rgba(0, 0, 0, 0.16) !important;
+}
+.head-context-backdrop {
+  background: rgba(0, 0, 0, 0.42) !important;
+  -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
+}
+html.lgT .head-context-backdrop, html:not(.drK) .head-context-backdrop {
+  background: rgba(15, 23, 42, 0.22) !important;
+}
+.cGrip { display: flex; flex: none; order: -1; align-items: center; justify-content: center; width: 100%; height: 26px; cursor: grab; touch-action: none; position: sticky; top: 0; z-index: 2; background: inherit; }
+.cGrip:active { cursor: grabbing; }
+.cGrip span { width: 44px; height: 5px; border-radius: 5px; background: currentColor; opacity: .32; transition: opacity .15s ease; }
+.cGrip:hover span { opacity: .6; }
+.cSheet .popH, [data-drag] { touch-action: none; cursor: grab; }
+.popX.cSheet .popBody { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
+.popAuthors.cSheet .popH { height: auto; padding: 4px 14px 14px 18px; }
+.popAuthors.cSheet .popBody { padding: 0 14px 16px; }
+.popTrans.cSheet .popH { padding: 2px 21px 6px; }
+.popTrans.cSheet .popItem { height: 44px; font-size: 14.5px; }
+.aprX.cSheet { padding: 0 10px calc(12px + env(safe-area-inset-bottom, 0px)) !important; }
+.aprX.cSheet::before { padding: 0 10px 8px; }
+.aprX.cSheet > button { height: 46px; font-size: 15px; }
+.thmX.cSheet { padding: 0 18px calc(18px + env(safe-area-inset-bottom, 0px)) !important; }
+.thmX.cSheet::before { margin: 0 0 14px; }
+.thmX.cSheet .thmP { grid-template-columns: repeat(6, 1fr); justify-items: center; row-gap: 16px; }
+html.lgT .popAuthors.cSheet .prfName, html:not(.drK) .popAuthors.cSheet .prfName { color: #1f1f1f !important; }
+html.lgT .popAuthors.cSheet .prfAuthorBlock, html:not(.drK) .popAuthors.cSheet .prfAuthorBlock { border-color: rgba(0, 0, 0, 0.08) !important; }
+html.lgT .popAuthors.cSheet .prfAuthorBlock:hover, html:not(.drK) .popAuthors.cSheet .prfAuthorBlock:hover { background: rgba(0, 0, 0, 0.04) !important; }
+html.lgT .popTrans.cSheet .popItem:hover, html:not(.drK) .popTrans.cSheet .popItem:hover,
+html.lgT .aprX.cSheet > button:hover, html:not(.drK) .aprX.cSheet > button:hover { background: rgba(0, 0, 0, 0.05) !important; }
+@media (max-width: 640px) {
+  .cSheet { max-width: none !important; border-radius: 12px 12px 0 0 !important; }
+  .popTrans.cSheet .popItem { height: 46px; font-size: 15px; }
+  .aprX.cSheet > button { height: 48px; }
+}
+@media (prefers-reduced-motion: reduce) { .cSheet { animation: none !important; } }

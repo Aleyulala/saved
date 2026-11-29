@@ -1,8 +1,8 @@
 import { useCallback, useRef } from 'react';
 
-/* Yeni nesil bağlam menüsü (Blogger şablonları ve Class ile aynı):
-   telefonda menüler ekranın altından açılır; tutamaçtan ya da başlıktan aşağı çekince kapanır,
-   az çekilirse yerine döner. Bilgisayarda menüler eskisi gibi kalır. */
+/* Yeni nesil bağlam menüsü (Blogger şablonları, Saved ve Class ile birebir):
+   hem PC hem mobilde ekranın altından açılır; üstteki tutamaçtan ya da başlıktan
+   aşağı çekince kapanır, az çekilirse yerine döner. */
 const MQ = typeof window !== 'undefined' && window.matchMedia ? window.matchMedia('(max-width: 896px)') : null;
 export const isPhone = () => !!MQ?.matches;
 
@@ -14,7 +14,7 @@ function bind(m: SheetEl, close: () => void) {
   let gone = 0;
   m.addEventListener('pointerdown', (e) => {
     const t = e.target as Element | null;
-    if (!isPhone() || e.button > 0 || !t) return;
+    if (e.button > 0 || !t) return;
     if (!(t === m || t.closest('.cGrip, .popH, [data-drag]')) || t.closest('button:not(.cGrip), a, input')) return;
     const id = e.pointerId, y0 = e.clientY, t0 = performance.now(), h = m.offsetHeight || 1;
     let dy = 0, moved = false;
@@ -23,7 +23,7 @@ function bind(m: SheetEl, close: () => void) {
       if (v.pointerId !== id) return;
       dy = Math.max(0, v.clientY - y0);
       if (!moved && dy > 4) { moved = true; m.style.transition = 'none'; m.style.animation = 'none'; }
-      if (moved) { m.style.transform = `translateY(${dy}px)`; if (v.cancelable) v.preventDefault(); }
+      if (moved) { m.style.transform = `translate3d(0,${dy}px,0)`; if (v.cancelable) v.preventDefault(); }
     };
     const up = (v: PointerEvent) => {
       if (v.pointerId !== id) return;
@@ -33,7 +33,7 @@ function bind(m: SheetEl, close: () => void) {
       const fast = dy / Math.max(1, performance.now() - t0) > 0.5 && dy > 30;
       m.style.transition = 'transform .22s cubic-bezier(.2,.8,.2,1)';
       if (v.type === 'pointerup' && (dy > Math.min(140, h * 0.25) || fast)) {
-        m.style.transform = 'translateY(105%)';
+        m.style.transform = 'translate3d(0,105%,0)';
         setTimeout(close, 180);
       } else m.style.transform = '';
     };
@@ -43,14 +43,14 @@ function bind(m: SheetEl, close: () => void) {
   m.addEventListener('click', (e) => { if (Date.now() - gone < 350) { e.preventDefault(); e.stopPropagation(); } }, true);
 }
 
-/** Açılır menünün kök öğesine verilir: telefonda sürükleyip kapatmayı bağlar. */
+/** Açılır menünün kök öğesine verilir: hem PC hem mobilde sürükleyip kapatmayı bağlar. */
 export function useSheet<T extends HTMLElement>(close: () => void) {
   const fn = useRef(close);
   fn.current = close;
   return useCallback((el: T | null) => { if (el) bind(el, () => fn.current()); }, []);
 }
 
-/** Alt sayfanın üstündeki tutamaç (yalnızca telefonda görünür). */
+/** Alt sayfanın üstündeki tutamaç (hem PC hem mobilde görünür). */
 export const SheetGrip = () => (
   <div className="cGrip" aria-hidden="true"><span /></div>
 );
