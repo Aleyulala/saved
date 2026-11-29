@@ -76,7 +76,7 @@ export const BloggerNotificationBar: React.FC<BloggerNotificationBarProps> = ({
   if (!isVisible) return null;
 
   return (
-    <div className="w-full mb-[23px]">
+    <div className="w-full mb-[22px]">
       <div
         onTouchStart={handleTouchStart}
         onTouchEnd={handleTouchEnd}
