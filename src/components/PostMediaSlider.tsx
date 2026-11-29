@@ -116,9 +116,9 @@ export const PostMediaSlider: React.FC<PostMediaSliderProps> = ({ items, index, 
 
   return (
     <div className="post-media-slider space-y-2.5">
-      {/* Hikaye şeridi (.insta-stories-tray) */}
+      {/* Hikaye şeridi (.insta-stories-tray — Blogger 1:1 sol hizalı, 8px köşe) */}
       {total >= 2 && (
-        <div ref={trayRef} className="insta-stories-tray flex items-center [justify-content:safe_center] gap-2.5 overflow-x-auto px-[4px] py-[4px] [scroll-padding-inline:4px] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden" role="tablist" aria-label="Hikaye Listesi">
+        <div ref={trayRef} className="insta-stories-tray flex items-center justify-start gap-2.5 overflow-x-auto px-[4px] py-[4px] [scroll-padding-inline:4px] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden" role="tablist" aria-label="Hikaye Listesi">
           {brand && (
             <button
               type="button"
@@ -129,9 +129,9 @@ export const PostMediaSlider: React.FC<PostMediaSliderProps> = ({ items, index, 
               onClick={() => goTo(0)}
               className={`insta-story-item shrink-0 w-[104px] h-[58px] p-0 border-0 bg-transparent cursor-pointer transition-all hover:-translate-y-0.5 active:scale-95 ${index === 0 ? 'opacity-100' : 'opacity-70 hover:opacity-100'}`}
             >
-              <span className={`relative block w-full h-full rounded-[12px] ${index === 0 ? 'shadow-[0_0_0_2px_var(--linkC,#9aa0a6)]' : ''}`}>
-                <span className="relative flex items-center justify-center w-full h-full rounded-[12px] overflow-hidden bg-[#1c1e26]">
-                  <img src={getFaviconUrl(brand.url)} alt="" draggable={false} className="w-7 h-7 rounded-md" onError={(e) => { e.currentTarget.style.display = 'none'; }} />
+              <span className={`relative block w-full h-full rounded-[8px] ${index === 0 ? 'shadow-[0_0_0_2px_var(--linkC,#9aa0a6)]' : ''}`}>
+                <span className="relative flex items-center justify-center w-full h-full rounded-[8px] overflow-hidden" style={{ background: 'radial-gradient(circle at 50% 0, #22345a, #141824)' }}>
+                  <img src={getFaviconUrl(brand.url)} alt="" draggable={false} className="w-8 h-8 rounded-[8px] object-contain" onError={(e) => { e.currentTarget.style.display = 'none'; }} />
                 </span>
               </span>
             </button>
@@ -151,8 +151,8 @@ export const PostMediaSlider: React.FC<PostMediaSliderProps> = ({ items, index, 
                 onClick={() => (active ? openAt(i) : goTo(i))}
                 className={`insta-story-item shrink-0 w-[104px] h-[58px] p-0 border-0 bg-transparent cursor-pointer transition-all hover:-translate-y-0.5 active:scale-95 ${active ? 'opacity-100' : 'opacity-70 hover:opacity-100'}`}
               >
-                <span className={`relative block w-full h-full rounded-[12px] ${active || (nowUrl && it.url === nowUrl) ? 'shadow-[0_0_0_2px_var(--linkC,#9aa0a6)]' : ''}`}>
-                  <span className="relative block w-full h-full rounded-[12px] overflow-hidden bg-[#282828]">
+                <span className={`relative block w-full h-full rounded-[8px] ${active || (nowUrl && it.url === nowUrl) ? 'shadow-[0_0_0_2px_var(--linkC,#9aa0a6)]' : ''}`}>
+                  <span className="relative block w-full h-full rounded-[8px] overflow-hidden bg-[#282828]">
                     {thumb && <img src={thumb} alt="" draggable={false} className="w-full h-full object-cover" onError={(e) => { e.currentTarget.style.display = 'none'; }} />}
                     <span className="absolute inset-0 flex items-center justify-center bg-black/[0.16]">
                       {it.type === 'image' ? (
@@ -169,7 +169,7 @@ export const PostMediaSlider: React.FC<PostMediaSliderProps> = ({ items, index, 
         </div>
       )}
 
-      <div className="relative w-full aspect-[16/10] sm:aspect-[16/9] rounded-[12px] overflow-hidden bg-[#18181b] border border-white/5 shadow-2xl">
+      <div className="relative w-full aspect-[16/10] sm:aspect-[16/9] rounded-[12px] overflow-hidden bg-[#18181b] border-0">
         <div
           ref={trackRef}
           onScroll={onScroll}

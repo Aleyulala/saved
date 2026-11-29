@@ -3,6 +3,7 @@ import { SearchNormalIcon, CloseIcon, RankingIcon } from './BloggerIcons';
 import { LinkItem } from '../types';
 import { db } from '../db';
 import { getFaviconUrl } from '../utils/favicon';
+import { useSheet, SheetGrip } from '../utils/sheet';
 
 interface SearchOverlayModalProps {
   isOpen: boolean;
@@ -146,6 +147,7 @@ export const SearchOverlayModal: React.FC<SearchOverlayModalProps> = ({
   const [collectionMap, setCollectionMap] = useState<Map<number, string>>(new Map());
   const [selectedIndex, setSelectedIndex] = useState<number>(-1);
   const inputRef = useRef<HTMLInputElement>(null);
+  const searchSheet = useSheet<HTMLDivElement>(onClose);
 
   const handleSelectEngine = (url: string) => {
     setSelectedEngine(url);
@@ -479,13 +481,13 @@ export const SearchOverlayModal: React.FC<SearchOverlayModalProps> = ({
       id="advSearchModal"
       className="is-open"
       onClick={(e) => {
-        // Arama kutusu, motor hapları, sonuç listesi ve alt çubuk dışında herhangi bir boşluğa dokunmak kapatır
         const t = e.target as HTMLElement;
-        if (!t.closest('.adv-input-bar, .adv-pills-row, .adv-item, .adv-results-header, .advBottomBar')) onClose();
+        if (!t.closest('.adv-card')) onClose();
       }}
     >
-      {/* Modal Kartı (.adv-card) — negron-v3.xml 1:1: 660px #111214 / #ffffff kart */}
-      <div className="adv-card">
+      {/* Modal Kartı (.adv-card.cSheet) — hem PC hem mobilde aşağı sürüklemeli alt pencere */}
+      <div className="adv-card cSheet advSheet" ref={searchSheet}>
+        <SheetGrip />
 
         {/* Arama Kutusu (.adv-input-bar) — negron-v3.xml 1:1: motor seçimi alttaki kayan hap butonlarda */}
         <div className="adv-input-bar">
@@ -624,14 +626,13 @@ export const SearchOverlayModal: React.FC<SearchOverlayModalProps> = ({
           </div>
         )}
 
-      </div>
-
-      {/* Alt çubuk: #Arama + kapat (Esc ve boşluğa tıklama da kapatır) */}
-      <div className="advBottomBar">
-        <span className="advBottomTitle">#Arama</span>
-        <button type="button" onClick={onClose} className="advBottomClose" title="Kapat (Esc)" aria-label="Kapat (Esc)">
-          <CloseIcon className="" />
-        </button>
+        {/* Alt çubuk: #Arama + kapat (Esc, aşağı sürükleme ve boşluğa tıklama da kapatır) */}
+        <div className="advBottomBar">
+          <span className="advBottomTitle">#Arama</span>
+          <button type="button" onClick={onClose} className="advBottomClose" title="Kapat (Esc)" aria-label="Kapat (Esc)">
+            <CloseIcon className="" />
+          </button>
+        </div>
       </div>
     </div>
   );
