@@ -78,12 +78,12 @@ export const BloggerOffTopicSlider: React.FC<BloggerOffTopicSliderProps> = ({
 
   return (
     <section aria-label={collection.name} className="space-y-5 pt-2">
-      <div className="flex items-center justify-between gap-3 mb-9">
-        <h2 className="text-[20px] font-bold text-white tracking-tight">{collection.name}</h2>
+      <div className="flex items-center justify-between gap-3 mb-7">
+        <h2 className="storySliderTitle text-[20px] font-bold text-white tracking-tight">{collection.name}</h2>
         <button
           type="button"
           onClick={onViewAll}
-          className="shrink-0 h-7 px-[15px] rounded-[12px] bg-[#56595e] hover:bg-[#62666b] text-[#fdfdfd] text-[12px] font-normal leading-none transition-colors cursor-pointer"
+          className="storyViewAll shrink-0 h-7 px-[15px] rounded-[12px] bg-[#56595e] hover:bg-[#62666b] text-[#fdfdfd] text-[12px] font-normal leading-none transition-colors cursor-pointer"
         >
           Tümünü göster
         </button>
@@ -99,9 +99,9 @@ export const BloggerOffTopicSlider: React.FC<BloggerOffTopicSliderProps> = ({
           <article
             key={link.id}
             onClick={() => onOpenPostPage(link)}
-            className="group snap-start shrink-0 basis-[58%] min-w-[240px] sm:basis-[calc((100%-34px)/3)] flex flex-col gap-2.5 cursor-pointer select-none"
+            className="storyCard group snap-start shrink-0 basis-[58%] min-w-[240px] sm:basis-[calc((100%-34px)/3)] flex flex-col gap-2.5 cursor-pointer select-none"
           >
-            <div className="relative w-full aspect-[16/9] rounded-[12px] bg-[#1e1e1e] overflow-hidden">
+            <div className="bloggerCardThumb relative w-full aspect-[16/9] rounded-[12px] bg-[#1e1e1e] overflow-hidden">
               {link.thumbnail ? (
                 <img
                   src={link.thumbnail}
@@ -118,7 +118,7 @@ export const BloggerOffTopicSlider: React.FC<BloggerOffTopicSliderProps> = ({
               {link.tags[0] || collection.name.toLowerCase()}
             </div>
 
-            <h3 className="text-lg font-bold text-white group-hover:text-[var(--linkC,#9aa0a6)] leading-snug transition-colors line-clamp-2">
+            <h3 className="bloggerCardTitle text-[16px] font-bold text-white group-hover:text-[var(--linkC,#9aa0a6)] leading-snug transition-colors line-clamp-2">
               {link.title}
             </h3>
 
@@ -153,8 +153,8 @@ export const BloggerOffTopicSlider: React.FC<BloggerOffTopicSliderProps> = ({
               aria-selected={i === activePage}
               aria-label={`Slayt ${i + 1}`}
               onClick={() => goToPage(i)}
-              className={`h-1.5 rounded-full transition-all duration-200 cursor-pointer ${
-                i === activePage ? 'w-6 bg-white/80' : 'w-3.5 bg-white/20 hover:bg-white/35'
+              className={`storyDot h-[5px] rounded-full transition-all duration-200 cursor-pointer ${
+                i === activePage ? 'is-active w-6 bg-white/80' : 'w-3.5 bg-white/20 hover:bg-white/35'
               }`}
             />
           ))}

@@ -75,7 +75,7 @@ export const LinkCard: React.FC<LinkCardProps> = ({
     >
       
       {/* 1. Blogger Post Thumbnail (.pThmb — Temiz köşesiz rozetsiz Blogger 1:1 görsel) */}
-      <div className="relative w-full aspect-[16/9] rounded-[12px] bg-[#1e1e1e] overflow-hidden">
+      <div className="bloggerCardThumb relative w-full aspect-[16/9] rounded-[12px] bg-[#1e1e1e] overflow-hidden">
         {hasThumbnail ? (
           <img
             src={displayThumb}
@@ -142,7 +142,7 @@ export const LinkCard: React.FC<LinkCardProps> = ({
           </div>
 
           {/* Başlık (.pTtl) */}
-          <h3 className="text-[14px] font-bold text-white group-hover:text-[var(--linkC,#9aa0a6)] line-clamp-2 leading-snug transition-colors">
+          <h3 className="bloggerCardTitle text-[14.5px] font-bold text-white group-hover:text-[var(--linkC,#9aa0a6)] line-clamp-2 leading-snug transition-colors">
             {link.title || link.url}
           </h3>
 
