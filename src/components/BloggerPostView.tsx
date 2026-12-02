@@ -1,4 +1,5 @@
 import { createPortal } from 'react-dom';
+import { useSheet, SheetGrip } from '../utils/sheet';
 import React, { useState, useEffect, useMemo } from 'react';
 import { PostReactions } from './PostReactions';
 import { PostMediaSlider } from './PostMediaSlider';
@@ -72,6 +73,14 @@ export const BloggerPostView: React.FC<BloggerPostViewProps> = ({
   const [activeTab, setActiveTab] = useState<'medya' | 'yazi'>('medya');
   const [selectedMediaIndex, setSelectedMediaIndex] = useState<number>(0);
   const [isShareModalOpen, setIsShareModalOpen] = useState(false);
+  /* #Paylaş: Class #Arama ile aynı alt pencere — tutamaçtan aşağı çekince, arka plana dokununca ya da Esc ile kapanır */
+  const shareSheet = useSheet<HTMLDivElement>(() => setIsShareModalOpen(false));
+  useEffect(() => {
+    if (!isShareModalOpen) return;
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') setIsShareModalOpen(false); };
+    document.addEventListener('keydown', onKey);
+    return () => document.removeEventListener('keydown', onKey);
+  }, [isShareModalOpen]);
 
   const activeLinks = allLinks.filter(l => !l.isTrash && !l.isArchived);
   const currentIndex = activeLinks.findIndex(l => l.id === link.id);
@@ -422,12 +431,20 @@ export const BloggerPostView: React.FC<BloggerPostViewProps> = ({
         </section>
       )}
 
-      {/* 12. Diğer Uygulamalarla Paylaş Tam Ekran Sekmesi (negron-v3.xml .shBr.fixL 1:1 — bulanık kenarsız, karanlık/aydınlık tam ekran) */}
+      {/* 12. Diğer Uygulamalarla Paylaş — Class #Arama ile birebir alt pencere: karartılmış + bulanık arka plan,
+          680px genişlik, en fazla 780px yükseklik, üstte tutamaç, altta #Paylaş çubuğu */}
       {isShareModalOpen && createPortal(
+        <div className="shBackdrop fixed inset-0 z-[999999] flex items-end justify-center animate-in fade-in duration-150" onClick={() => setIsShareModalOpen(false)}>
         <div
           id="ShareFullscreenModal"
-          className="sh-fullscreen fixed inset-0 z-[999999] w-screen h-[100dvh] bg-[#1e1e1e] flex flex-col justify-between animate-in fade-in duration-150"
+          ref={shareSheet}
+          role="dialog"
+          aria-modal="true"
+          aria-label="Paylaş"
+          onClick={(e) => e.stopPropagation()}
+          className="sh-fullscreen shSheet cSheet"
         >
+          <SheetGrip />
           {/* Paylaşım içeriği — Blogger .shBr 1:1: başlık, yazı kartı, 4×2 yuvarlak düğme, bağlantı kopyala */}
           <div className="shBody flex-1 w-full flex items-center justify-center py-6 px-[21px] overflow-y-auto">
             <div onClick={(e) => e.stopPropagation()} className="w-full max-w-[540px] text-white">
@@ -509,6 +526,7 @@ export const BloggerPostView: React.FC<BloggerPostViewProps> = ({
               <CloseIcon className="w-4 h-4" />
             </button>
           </div>
+        </div>
         </div>
       , document.body)}
 

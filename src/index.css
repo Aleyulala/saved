@@ -2521,31 +2521,56 @@ body .VIpgJd-ZVi9od-aZ2wEe > *, body .VIpgJd-ZVi9od-aZ2wEe .VIpgJd-ZVi9od-aZ2wEe
 :is(html,#clsBtnStd) body :is(.ntfC .c,.notif-panel-pills .c) svg{width:17px!important;height:17px!important}
 @media (max-width:640px){:is(html,#clsBtnStd) body :is(.ntfC .c,.notif-panel-pills .c){width:32px!important;height:32px!important;min-width:32px!important;min-height:32px!important}}
 
-/* === Arama (#advSearchModal) — aleyulala.blogspot.com ile birebir: tam ekran OPAK zemin, bulanıklık yok ===
-   Alt pencereye çevrilirken zemin %42 saydam + bulanık kalmıştı; arkadaki sayfa (vitrin, kartlar) aramanın
-   altından görünüyordu. Blogger'da arama tam ekran düz #1e1e1e (aydınlıkta #fff); tutamaç ve #Arama çubuğu aynen kalır.
-   Seçili motor hapı da Blogger'daki gibi tema vurgusuyla (gri) çizilir, beyaz değil. */
+/* === Arama (#advSearchModal) ve Paylaş (#ShareFullscreenModal): Class #Arama ile birebir alt pencere ===
+   Arkadaki sayfa %42 karartılmış ve 6px bulanık görünür (aydınlıkta %22); ortada en fazla 680px genişlikte,
+   min(86dvh, 780px) yükseklikte, üst köşeleri 16px düz #1e1e1e (aydınlıkta #fff) pencere; üstte tutamaç,
+   altta #Arama / #Paylaş çubuğu. Seçili motor hapı tema vurgusuyla (gri) çizilir. */
 html body #advSearchModal,
 html body #advSearchModal.is-open,
-:root.drK body #advSearchModal,
-:root:not(.lgT) body #advSearchModal {
-  background: #1e1e1e !important;
-  background-color: #1e1e1e !important;
-  -webkit-backdrop-filter: none !important;
-  backdrop-filter: none !important;
+html body .shBackdrop {
+  background: rgba(0, 0, 0, 0.42) !important;
+  background-color: rgba(0, 0, 0, 0.42) !important;
+  -webkit-backdrop-filter: blur(6px) !important;
+  backdrop-filter: blur(6px) !important;
   --dc-accent: var(--linkC, #9aa0a6);
 }
-html.lgT body #advSearchModal,
-html:not(.drK) body #advSearchModal,
 :root.lgT body #advSearchModal,
-:root:not(.drK) body #advSearchModal {
-  background: #ffffff !important;
-  background-color: #ffffff !important;
+:root:not(.drK) body #advSearchModal,
+:root.lgT body .shBackdrop,
+:root:not(.drK) body .shBackdrop {
+  background: rgba(15, 23, 42, 0.22) !important;
+  background-color: rgba(15, 23, 42, 0.22) !important;
   --dc-accent: var(--linkC, #5f6368);
 }
-html body #advSearchModal .adv-card.cSheet.advSheet {
-  background: transparent !important;
-  background-color: transparent !important;
+html body #advSearchModal .adv-card.cSheet.advSheet,
+html body #ShareFullscreenModal.shSheet.cSheet {
+  max-width: 680px !important;
+  height: min(86dvh, 780px) !important;
+  max-height: min(88dvh, calc(100dvh - 44px)) !important;
+  border-radius: 16px 16px 0 0 !important;
   border: 0 !important;
-  box-shadow: none !important;
+  background: #1e1e1e !important;
+  background-color: #1e1e1e !important;
+  box-shadow: 0 -12px 44px rgba(0, 0, 0, 0.48) !important;
+}
+html.lgT body #advSearchModal .adv-card.cSheet.advSheet,
+html:not(.drK) body #advSearchModal .adv-card.cSheet.advSheet,
+html.lgT body #ShareFullscreenModal.shSheet.cSheet,
+html:not(.drK) body #ShareFullscreenModal.shSheet.cSheet {
+  background: #ffffff !important;
+  background-color: #ffffff !important;
+  box-shadow: 0 -10px 36px rgba(0, 0, 0, 0.16) !important;
+}
+html body #ShareFullscreenModal.shSheet.cSheet {
+  padding: 0 !important;
+  overflow: hidden !important;
+  justify-content: space-between !important;
+}
+@media (max-width: 640px) {
+  html body #advSearchModal .adv-card.cSheet.advSheet,
+  html body #ShareFullscreenModal.shSheet.cSheet {
+    max-width: none !important;
+    border-radius: 14px 14px 0 0 !important;
+    height: min(88dvh, calc(100dvh - 32px)) !important;
+  }
 }
