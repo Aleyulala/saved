@@ -2267,6 +2267,12 @@ html body #advSearchModal .adv-search-input { padding-left: 12px !important; }
 /* Düzenle / Yeni bağlantı penceresi — arama kutusu (#advSearchModal) gibi tam ekran */
 .editFullscreen { background: #1e1e1e; color: #fffdfc; overscroll-behavior: contain; }
 :root .editFullscreen .advBottomBar { background: #1e1e1e; color: #fffdfc; border-top-color: rgba(255, 255, 255, 0.08); }
+/* Aydınlık mod: tam ekran pencereler (#Yer İmleri, #Ayarlar, #Çerez, #Detay, #Koleksiyonlar…) Paylaş ve İletişim gibi beyaz olur */
+:root.lgT .editFullscreen { background: #ffffff; color: #1f1f1f; }
+:root.lgT .editFullscreen .advBottomBar { background: #ffffff; color: #1f1f1f; border-top-color: rgba(0, 0, 0, 0.08); }
+:root.lgT .editFullscreen .advBottomClose:hover { background: rgba(0, 0, 0, 0.06); }
+:root.lgT .wBkmX .pThmb { background: #f0f4f9; }
+:root.lgT .wBkmX .bkmH { border-bottom-color: rgba(0, 0, 0, 0.08); }
 
 /* Slayt bağlantı (URL) düğmesi: diğer slayt düğmeleriyle aynı koyu cam düğme */
 :root .sldTitleWrap .sldL { width: 28px; height: 28px; border-radius: 12px; background: rgba(28, 30, 38, 0.78); border: 1px solid rgba(255, 255, 255, 0.14); box-shadow: none; -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); transition: background-color 0.2s ease, border-color 0.2s ease; }
