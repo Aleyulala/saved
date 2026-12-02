@@ -932,6 +932,8 @@ export const App: React.FC = () => {
         onOpenSearch={() => {
           setIsSearchOverlayOpen(true);
         }}
+        onOpenChat={() => setIsSohbetOpen(true)}
+        isChatOpen={isSohbetOpen}
       />
 
       {/* Blogger Float Sistemi: Hızlı İşlemler (.qeF) & Başa Dön / İlerleme (.tTb) */}
