@@ -682,7 +682,8 @@ export const BloggerRightSidebar: React.FC<BloggerRightSidebarProps> = ({
                   </div>
                 )}
 
-                <div className="flex items-center gap-2 text-[12px] leading-[18px]">
+                {/* Negron (nsone.xml) 1:1: tarih satırı başlıkla aynı hizada — #numara sütunu (25px) kadar içeride */}
+                <div className="flex items-center gap-2 pl-[25px] text-[12px] leading-[18px]">
                   <span className="text-[#989b9f]">{formatBlogDate(post.createdAt)}</span>
                   <span className="text-[#52525b]">—</span>
                   <span className="text-[var(--linkC,#9aa0a6)] hover:underline lowercase">{category}</span>
