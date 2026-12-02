@@ -1010,7 +1010,6 @@ export const App: React.FC = () => {
           setSearchQuery(q);
           setActiveView('links');
         }}
-        onOpenSearchModal={() => setIsSearchOverlayOpen(true)}
       />
 
       {/* Modals */}

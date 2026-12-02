@@ -49,7 +49,6 @@ interface BloggerDrawerProps {
   onOpenImportExport?: () => void;
   onOpenSettings?: () => void;
   onSearchSubmit?: (query: string) => void;
-  onOpenSearchModal?: () => void;
 }
 
 export const BloggerDrawer: React.FC<BloggerDrawerProps> = ({
@@ -57,13 +56,11 @@ export const BloggerDrawer: React.FC<BloggerDrawerProps> = ({
   onClose,
   currentTab,
   onSelectTab,
-  counts,
-  onOpenSearchModal
+  counts
 }) => {
   const [hizmetlerOpen, setHizmetlerOpen] = useState(false);
   const [klasorOpen, setKlasorOpen] = useState(false);
   const [gelistiriciOpen, setGelistiriciOpen] = useState(false);
-  const [localSearch] = useState('');
   const [footerSlideIndex, setFooterSlideIndex] = useState(0);
   const [socSlideIndex, setSocSlideIndex] = useState(0);
 
@@ -116,27 +113,6 @@ export const BloggerDrawer: React.FC<BloggerDrawerProps> = ({
         {/* Drawer Scrollable Content (.mnMen) */}
         <div className="flex-1 overflow-y-auto p-4 space-y-4 text-xs">
           
-          {/* Fast Search input */}
-          <div 
-            onClick={() => {
-              if (onOpenSearchModal) {
-                onClose();
-                onOpenSearchModal();
-              }
-            }}
-            className="relative cursor-pointer group"
-            title="Gelişmiş Arama & Bul Paneli (Ctrl+K)"
-          >
-            <input
-              type="text"
-              value={localSearch}
-              readOnly
-              placeholder="Bul... (Ctrl+K)"
-              className="w-full bg-[#252526] border-0 rounded-[12px] pl-9 pr-3 py-2 text-xs text-white placeholder-[#737373] outline-none cursor-pointer"
-            />
-            <SearchNormalIcon className="w-[18px] h-[18px] text-[#737373] group-hover:text-[var(--linkC,#9aa0a6)] transition-colors absolute left-2.5 top-2.5 pointer-events-none" />
-          </div>
-
           {/* Blogger Gezinme Menüsü (.mnMn) */}
           <ul className="space-y-1 mnMn">
             
