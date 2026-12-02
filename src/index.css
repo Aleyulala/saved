@@ -2520,3 +2520,32 @@ body .VIpgJd-ZVi9od-aZ2wEe > *, body .VIpgJd-ZVi9od-aZ2wEe .VIpgJd-ZVi9od-aZ2wEe
 :is(html,#clsBtnStd) body :is(.ntfC .c,.notif-panel-pills .c){width:36px!important;height:36px!important;min-width:36px!important;min-height:36px!important;border-radius:12px!important}
 :is(html,#clsBtnStd) body :is(.ntfC .c,.notif-panel-pills .c) svg{width:17px!important;height:17px!important}
 @media (max-width:640px){:is(html,#clsBtnStd) body :is(.ntfC .c,.notif-panel-pills .c){width:32px!important;height:32px!important;min-width:32px!important;min-height:32px!important}}
+
+/* === Arama (#advSearchModal) — aleyulala.blogspot.com ile birebir: tam ekran OPAK zemin, bulanıklık yok ===
+   Alt pencereye çevrilirken zemin %42 saydam + bulanık kalmıştı; arkadaki sayfa (vitrin, kartlar) aramanın
+   altından görünüyordu. Blogger'da arama tam ekran düz #1e1e1e (aydınlıkta #fff); tutamaç ve #Arama çubuğu aynen kalır.
+   Seçili motor hapı da Blogger'daki gibi tema vurgusuyla (gri) çizilir, beyaz değil. */
+html body #advSearchModal,
+html body #advSearchModal.is-open,
+:root.drK body #advSearchModal,
+:root:not(.lgT) body #advSearchModal {
+  background: #1e1e1e !important;
+  background-color: #1e1e1e !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+  --dc-accent: var(--linkC, #9aa0a6);
+}
+html.lgT body #advSearchModal,
+html:not(.drK) body #advSearchModal,
+:root.lgT body #advSearchModal,
+:root:not(.drK) body #advSearchModal {
+  background: #ffffff !important;
+  background-color: #ffffff !important;
+  --dc-accent: var(--linkC, #5f6368);
+}
+html body #advSearchModal .adv-card.cSheet.advSheet {
+  background: transparent !important;
+  background-color: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+}
