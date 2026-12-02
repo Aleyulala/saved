@@ -3,7 +3,7 @@ import {
   HomeIcon, 
   SearchNormalIcon, 
   AppsGridIcon,
-  SunMoonIcon,
+  ChatBloggerIcon,
   ArrowUp4Icon 
 } from './BloggerIcons';
 
@@ -12,13 +12,18 @@ interface BloggerMobileNavProps {
   onSelectTab: (tab: 'dashboard' | 'links' | 'pinned') => void;
   onOpenDrawer: () => void;
   onOpenSearch: () => void;
+  /** #Sohbet: bildirim şeridindeki #Sohbet slaytıyla aynı sohbet penceresini açar */
+  onOpenChat: () => void;
+  isChatOpen?: boolean;
 }
 
 export const BloggerMobileNav: React.FC<BloggerMobileNavProps> = ({
   currentTab,
   onSelectTab,
   onOpenDrawer,
-  onOpenSearch
+  onOpenSearch,
+  onOpenChat,
+  isChatOpen = false
 }) => {
   const handleScrollTop = () => {
     window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -47,12 +52,13 @@ export const BloggerMobileNav: React.FC<BloggerMobileNavProps> = ({
       onClick: onOpenDrawer,
       isSpecial: true
     },
+    /* Yukarı en sağda; bir önceki yerde (eskiden Tema) şeritteki #Sohbet tuşu. Tema üst çubuktaki Ay düğmesinde. */
     {
-      id: 'theme',
-      label: 'Tema',
-      icon: SunMoonIcon,
-      isActive: false,
-      onClick: () => window.dispatchEvent(new CustomEvent('saved:toggle-theme'))
+      id: 'chat',
+      label: '#Sohbet',
+      icon: ChatBloggerIcon,
+      isActive: isChatOpen,
+      onClick: onOpenChat
     },
     {
       id: 'top',
