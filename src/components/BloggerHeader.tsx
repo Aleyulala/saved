@@ -625,7 +625,7 @@ export const BloggerHeader: React.FC<BloggerHeaderProps> = ({
                 title="Dili Çevir"
                 aria-label="Dili Çevir"
               >
-                <TranslateIcon className="w-4 h-4" />
+                <TranslateIcon />
               </button>
 
               {isTranslateOpen && (

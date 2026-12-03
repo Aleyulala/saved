@@ -2659,3 +2659,36 @@ a.stBtn.pri[draggable] { cursor: grab; }
 .stThumb { border-radius: 12px; overflow: hidden; background: var(--stBtn); max-height: 220px; display: grid; place-items: center; }
 .stThumb img { display: block; width: 100%; max-height: 220px; object-fit: cover; }
 .stBody a.stItem:visited { color: var(--stTx); }
+
+/* ==== Alt sayfa pencereler (FullscreenModal): #Ayarlar, #İçe/Dışa Aktar, #Koleksiyonlar, #Etiketler, #Düzenle, #Yer İmleri, #Çerez, #Detay…
+   #Arama ve #Paylaş ile aynı: arkası karartılmış + bulanık, alttan açılan, üstteki tutamaçtan aşağı çekince kapanan pencere.
+   İçerik pencerenin içinde kayar; alttaki başlık çubuğu pencereyle birlikte hareket eder. */
+html body .fsBackdrop {
+  background: rgba(0, 0, 0, 0.42);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+}
+:root.lgT body .fsBackdrop, :root:not(.drK) body .fsBackdrop { background: rgba(15, 23, 42, 0.22); }
+html body .fsSheet.cSheet {
+  max-width: 680px !important;
+  height: auto !important;
+  max-height: min(88dvh, calc(100dvh - 44px)) !important;
+  border-radius: 16px 16px 0 0 !important;
+  padding: 0 !important;
+  overflow: hidden !important;
+  background: #1e1e1e !important;
+  color: #fffdfc !important;
+  box-shadow: 0 -12px 44px rgba(0, 0, 0, 0.48) !important;
+}
+html.lgT body .fsSheet.cSheet, html:not(.drK) body .fsSheet.cSheet {
+  background: #ffffff !important;
+  color: #1f1f1f !important;
+  box-shadow: 0 -10px 36px rgba(0, 0, 0, 0.16) !important;
+}
+.fsSheet .fsBody { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
+.fsSheet .advBottomBar { position: relative; inset: auto; flex: none; z-index: 3; }
+.fsSheet .advBottomTitle { cursor: grab; touch-action: none; }
+.fsSheet .stBtns.stEnd { bottom: 0; }
+@media (max-width: 640px) {
+  html body .fsSheet.cSheet { max-width: none !important; border-radius: 14px 14px 0 0 !important; }
+}
