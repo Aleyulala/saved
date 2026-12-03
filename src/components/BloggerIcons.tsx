@@ -103,8 +103,9 @@ export const MessageNotif1Icon: React.FC<{ className?: string }> = ({ className 
 );
 
 // svg.translate-1 (Plus UI Otomatik Çeviri)
-export const TranslateIcon: React.FC<{ className?: string }> = ({ className = 'w-4 h-4' }) => (
-  <svg className={`line ${className}`} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+/* Blogger › svg.translate-1 birebir: 22px, 1.25 çizgi; iç harfler (.c) vurgu renginde (--linkC) */
+export const TranslateIcon: React.FC<{ className?: string }> = ({ className = 'w-[22px] h-[22px]' }) => (
+  <svg className={`line trIc ${className}`} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.25" strokeLinecap="round" strokeLinejoin="round">
     <path d="M.5,2V18A1.5,1.5,0,0,0,2,19.5H17L10.5.5H2A1.5,1.5,0,0,0,.5,2Z" />
     <path d="M12,4.5H22A1.5,1.5,0,0,1,23.5,6V22A1.5,1.5,0,0,1,22,23.5H13.5l-1.5-4" />
     <line x1="17" x2="13.5" y1="19.5" y2="23.5" />
