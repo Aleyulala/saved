@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { FullscreenModal } from './FullscreenModal';
-import { X, Plus, Trash2, Edit2, Folder, Check } from 'lucide-react';
+import { StBody, StTop, StCard, StGroup, StAct, StRow, Ico, scrollToSection } from './SettingsKit';
 import { CollectionItem } from '../types';
 
 interface ManageCollectionsModalProps {
@@ -12,17 +12,18 @@ interface ManageCollectionsModalProps {
   onDeleteCollection: (id: number) => Promise<void>;
 }
 
-const PRESET_COLORS = [
-  '#38bdf8', // Sky
-  '#fbbf24', // Amber
-  '#4ade80', // Green
-  '#a78bfa', // Purple
-  '#f472b6', // Pink
-  '#f87171', // Red
-  '#2dd4bf', // Teal
-  '#fb923c'  // Orange
+const PRESET_COLORS: [string, string][] = [
+  ['#38bdf8', 'Gök'],
+  ['#fbbf24', 'Kehribar'],
+  ['#4ade80', 'Yeşil'],
+  ['#a78bfa', 'Mor'],
+  ['#f472b6', 'Pembe'],
+  ['#f87171', 'Kırmızı'],
+  ['#2dd4bf', 'Turkuaz'],
+  ['#fb923c', 'Turuncu']
 ];
 
+/** #Koleksiyonlar — Class › Ayarlar düzeni: üstte form bölümü, altında simge karolu koleksiyon satırları */
 export const ManageCollectionsModal: React.FC<ManageCollectionsModalProps> = ({
   isOpen,
   onClose,
@@ -34,175 +35,132 @@ export const ManageCollectionsModal: React.FC<ManageCollectionsModalProps> = ({
   const [editingId, setEditingId] = useState<number | null>(null);
   const [name, setName] = useState('');
   const [description, setDescription] = useState('');
-  const [color, setColor] = useState(PRESET_COLORS[0]);
+  const [color, setColor] = useState(PRESET_COLORS[0][0]);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   if (!isOpen) return null;
 
-  const handleStartEdit = (col: CollectionItem) => {
+  const startEdit = (col: CollectionItem) => {
     setEditingId(col.id!);
     setName(col.name);
     setDescription(col.description || '');
-    setColor(col.color || PRESET_COLORS[0]);
+    setColor(col.color || PRESET_COLORS[0][0]);
+    scrollToSection('form');
   };
 
-  const handleCancelEdit = () => {
+  const cancelEdit = () => {
     setEditingId(null);
     setName('');
     setDescription('');
-    setColor(PRESET_COLORS[0]);
+    setColor(PRESET_COLORS[0][0]);
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!name.trim()) return;
-
     try {
       setIsSubmitting(true);
-      if (editingId) {
-        await onUpdateCollection(editingId, {
-          name: name.trim(),
-          description: description.trim(),
-          color
-        });
-      } else {
-        await onAddCollection({
-          name: name.trim(),
-          description: description.trim(),
-          color
-        });
-      }
-      handleCancelEdit();
+      const data = { name: name.trim(), description: description.trim(), color };
+      if (editingId) await onUpdateCollection(editingId, data);
+      else await onAddCollection(data);
+      cancelEdit();
     } finally {
       setIsSubmitting(false);
     }
   };
 
   return (
-    <FullscreenModal id="manageCollectionsModal" title="#Koleksiyonlar" ariaLabel="Koleksiyonları yönet" maxWidth="max-w-lg" onClose={onClose}>
-        <div className="flex items-center justify-between px-6 py-4 border-b border-[#333333]">
-          <div className="flex items-center gap-2.5">
-            <div className="w-8 h-8 rounded-xl bg-[#38bdf8]/15 text-[#38bdf8] flex items-center justify-center">
-              <Folder className="w-4 h-4" />
-            </div>
-            <h2 className="text-base font-bold text-white">
-              Manage Collections
-            </h2>
-          </div>
-        </div>
+    <FullscreenModal id="manageCollectionsModal" title="#Koleksiyonlar" ariaLabel="Koleksiyonları yönet" maxWidth="max-w-[720px]" onClose={onClose}>
+      <StBody>
+        <StTop
+          title="Koleksiyonlar"
+          text="Bağlantılarını klasörler gibi grupla; her koleksiyona bir renk ve kısa açıklama verebilirsin."
+          nav={[['form', editingId ? 'Düzenle' : 'Yeni'], ['list', `Koleksiyonlar (${collections.length})`]]}
+        />
 
-        <div className="p-6 space-y-5">
-          <form onSubmit={handleSubmit} className="p-4 rounded-xl bg-[#171717] border border-[#383838] space-y-3">
-            <div className="text-xs font-bold uppercase tracking-wider text-neutral-400">
-              {editingId ? 'Edit Collection' : 'Create New Collection'}
-            </div>
-
-            <div>
+        <StCard id="form" icon={editingId ? 'edit' : 'folderPlus'} title={editingId ? 'Koleksiyonu düzenle' : 'Yeni koleksiyon'}>
+          <form className="stForm" onSubmit={handleSubmit}>
+            <StRow col htmlFor="colName" label="Ad">
               <input
+                id="colName"
+                className="stIn"
                 type="text"
                 required
                 value={name}
                 onChange={(e) => setName(e.target.value)}
-                placeholder="Collection name (e.g. Research, Tech, Recipes)"
-                className="w-full px-3 py-2 rounded-xl bg-[#212121] border border-[#383838] text-sm text-white focus:outline-none focus:border-[#38bdf8] transition-colors"
+                placeholder="Ör. Araştırma, Teknoloji, Tarifler"
               />
-            </div>
-
-            <div>
+            </StRow>
+            <StRow col htmlFor="colDesc" label="Açıklama" sub="İsteğe bağlı">
               <input
+                id="colDesc"
+                className="stIn"
                 type="text"
                 value={description}
                 onChange={(e) => setDescription(e.target.value)}
-                placeholder="Description (optional)"
-                className="w-full px-3 py-2 rounded-xl bg-[#212121] border border-[#383838] text-xs text-white focus:outline-none focus:border-[#38bdf8] transition-colors"
+                placeholder="Kısa açıklama"
               />
-            </div>
-
-            <div>
-              <div className="text-xs font-medium text-neutral-400 mb-1.5">Color</div>
-              <div className="flex flex-wrap gap-2">
-                {PRESET_COLORS.map((c) => (
+            </StRow>
+            <StRow label="Renk">
+              <div className="stSwatches" role="radiogroup" aria-label="Renk">
+                {PRESET_COLORS.map(([c, label]) => (
                   <button
                     key={c}
                     type="button"
-                    onClick={() => setColor(c)}
-                    className="w-6 h-6 rounded-full flex items-center justify-center transition-transform hover:scale-110 shadow-sm"
+                    role="radio"
+                    aria-checked={color === c}
+                    aria-label={label}
+                    title={label}
+                    className={'stSwatch' + (color === c ? ' on' : '')}
                     style={{ backgroundColor: c }}
+                    onClick={() => setColor(c)}
                   >
-                    {color === c && <Check className="w-3.5 h-3.5 text-black stroke-[3]" />}
+                    {color === c && <Ico name="check" size={14} />}
                   </button>
                 ))}
               </div>
-            </div>
-
-            <div className="flex items-center justify-end gap-2 pt-2">
+            </StRow>
+            <div className="stBtns">
               {editingId && (
-                <button
-                  type="button"
-                  onClick={handleCancelEdit}
-                  className="px-3 py-1.5 rounded-[12px] text-xs font-medium text-neutral-400 hover:bg-[#262626]"
-                >
-                  Cancel
+                <button type="button" className="stBtn" onClick={cancelEdit}>
+                  Vazgeç
                 </button>
               )}
-              <button
-                type="submit"
-                disabled={isSubmitting}
-                className="px-4 py-1.5 rounded-[12px] text-xs font-bold bg-[#7dd3fc] hover:bg-[#38bdf8] text-[#0f172a] shadow-xs"
-              >
-                {editingId ? 'Update' : 'Create Collection'}
+              <button type="submit" className="stBtn pri" disabled={isSubmitting || !name.trim()}>
+                {editingId ? 'Kaydet' : 'Koleksiyon oluştur'}
               </button>
             </div>
           </form>
+        </StCard>
 
-          <div>
-            <div className="text-xs font-bold uppercase tracking-wider text-neutral-400 mb-2">
-              Existing Collections ({collections.length})
-            </div>
-            <div className="space-y-2 max-h-56 overflow-y-auto pr-1">
-              {collections.map((col) => (
-                <div
-                  key={col.id}
-                  className="flex items-center justify-between p-3 rounded-xl bg-[#1a1a1a] border border-[#333333]"
-                >
-                  <div className="flex items-center gap-3 min-w-0">
-                    <span
-                      className="w-3 h-3 rounded-full shrink-0 shadow-sm"
-                      style={{ backgroundColor: col.color || '#38bdf8' }}
-                    />
-                    <div className="min-w-0">
-                      <div className="text-sm font-semibold text-white truncate">
-                        {col.name}
-                      </div>
-                      {col.description && (
-                        <div className="text-xs text-[#8e8e8e] truncate">
-                          {col.description}
-                        </div>
-                      )}
-                    </div>
+        <StCard id="list" icon="folder" title={`Koleksiyonlar (${collections.length})`}>
+          {collections.length === 0 ? (
+            <p className="stEmpty">Henüz koleksiyon yok. Yukarıdan ilkini oluştur.</p>
+          ) : (
+            <StGroup>
+              {collections.map((col) => {
+                const c = col.color || '#38bdf8';
+                return (
+                  /* Satırda iç içe düğme olmasın diye satırın kendisi düğme değil; düzenle / sil ayrı düğmeler */
+                  <div key={col.id} className="stItem stStatic">
+                    <span className="tIc" style={{ color: c, background: `color-mix(in srgb, ${c} 16%, transparent)` }}>
+                      <Ico name="folder" />
+                    </span>
+                    <span className="t">
+                      <b>{col.name}</b>
+                      <small>{col.description || 'Açıklama yok'}</small>
+                    </span>
+                    <span className="stActs">
+                      <StAct icon="edit" label={`${col.name} koleksiyonunu düzenle`} onClick={() => startEdit(col)} />
+                      <StAct icon="trash" danger label={`${col.name} koleksiyonunu sil`} onClick={() => col.id && onDeleteCollection(col.id)} />
+                    </span>
                   </div>
-
-                  <div className="flex items-center gap-1 shrink-0">
-                    <button
-                      onClick={() => handleStartEdit(col)}
-                      className="p-1.5 rounded-[12px] text-[#8e8e8e] hover:text-white hover:bg-[#282828] transition-colors"
-                      title="Edit"
-                    >
-                      <Edit2 className="w-3.5 h-3.5" />
-                    </button>
-                    <button
-                      onClick={() => col.id && onDeleteCollection(col.id)}
-                      className="p-1.5 rounded-[12px] text-[#8e8e8e] hover:text-rose-400 hover:bg-rose-950/30 transition-colors"
-                      title="Delete"
-                    >
-                      <Trash2 className="w-3.5 h-3.5" />
-                    </button>
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
-        </div>
+                );
+              })}
+            </StGroup>
+          )}
+        </StCard>
+      </StBody>
     </FullscreenModal>
   );
 };
