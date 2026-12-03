@@ -1,10 +1,11 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { CloseIcon, ChatBloggerIcon, SmsEditIcon } from './BloggerIcons';
+import { SOHBET_URL } from '../config';
 
 /**
  * nsone.xml LinkList06 'Bildiri' birebir karşılığı:
  * - Slayt 0: ALİ & NSONE sekmeleri (LinkList05 'Sekmeli Menü')
- * - Slayt 1: #Sohbet (href='#comments') → yorumlar/sohbet çekmecesini açar
+ * - Slayt 1: #Sohbet → negronshow muhabbet sayfası (yorumlar) yeni sekmede açılır; çerçeve (iframe) yok
  * - Slayt 2: #İletişim (href='#ContactForm2') → iletişim formunu açar
  * - Kapatınca localStorage'a yazılır, 1 gün (86400 sn) boyunca gizli kalır
  */
@@ -12,7 +13,6 @@ const DISMISS_KEY = 'SAVED_NOTIFICATION_DISMISS';
 const DISMISS_MAX_AGE_MS = 86400 * 1000;
 
 interface BloggerNotificationBarProps {
-  onOpenChat?: () => void;
   onOpenContact?: () => void;
 }
 
@@ -31,7 +31,6 @@ const isDismissed = (): boolean => {
 };
 
 export const BloggerNotificationBar: React.FC<BloggerNotificationBarProps> = ({
-  onOpenChat,
   onOpenContact
 }) => {
   const [isVisible, setIsVisible] = useState(() => !isDismissed());
@@ -130,16 +129,15 @@ export const BloggerNotificationBar: React.FC<BloggerNotificationBarProps> = ({
             </div>
           )}
 
-          {/* SLAYT 1: #Sohbet (href='#comments') → sohbet çekmecesini açar */}
+          {/* SLAYT 1: #Sohbet → negronshow muhabbet sayfasının yorum (sohbet) bölümü, yeni sekmede (çerçeve yok) */}
           {activeSlide === 1 && (
             <div className="bar-slide-in">
               <a
-                href={onOpenChat ? '#Sohbet' : 'https://matrix.to/#/#negronn-show:matrix.org'}
-                target={onOpenChat ? undefined : '_blank'}
-                rel={onOpenChat ? undefined : 'noopener noreferrer'}
-                onClick={onOpenChat ? (e) => { e.preventDefault(); onOpenChat(); } : undefined}
+                href={SOHBET_URL}
+                target="_blank"
+                rel="noopener noreferrer"
                 className="ntf-contact-text"
-                title="#Sohbet — Sohbet çekmecesini açar"
+                title="#Sohbet — negronshow muhabbet sayfasını açar"
               >
                 <ChatBloggerIcon className="" />
                 <span><span className="punct-mark">#</span>Sohbet</span>

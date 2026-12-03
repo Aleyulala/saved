@@ -22,6 +22,7 @@ import { CollectionItem, LinkItem, TagItem } from '../types';
 import { formatBlogDate, getDomain, getFaviconUrl } from '../utils/favicon';
 import { BrandLogoCard } from './BrandLogoCard';
 import { APPS_SCRIPT_URL, CONTACT_WIDGET_URL } from '../config';
+import { openContact } from '../utils/contact';
 
 interface BloggerRightSidebarProps {
   pinnedLinks: LinkItem[];
@@ -673,10 +674,20 @@ export const BloggerRightSidebar: React.FC<BloggerRightSidebarProps> = ({
                         </button>
                       </div>
                       <div className="tfxC">
-                        <div className="cmnt" title="Yorumlar">
+                        <button
+                          type="button"
+                          className="cmnt"
+                          title="Yorumlar — İletişim penceresini açar"
+                          aria-label={`${post.commentsCount ?? 0} yorum — İletişim penceresini açar`}
+                          onClick={(e) => {
+                            e.preventDefault();
+                            e.stopPropagation();
+                            openContact();
+                          }}
+                        >
                           <MessageNotif1Icon className="" />
                           <span>{post.commentsCount ?? 0}</span>
-                        </div>
+                        </button>
                       </div>
                     </div>
                   </div>

@@ -1939,6 +1939,9 @@ html.lgT:not(.thS) {
 .tfxC > * svg { width: var(--itmIc); height: var(--itmIc); stroke-width: 1.5; margin: 0 var(--itmPh); opacity: .8; }
 .tfxC .cmnt { padding: var(--itmPd); font-weight: 600; }
 .tfxC .cmnt span { margin: 0 var(--itmPh); }
+/* yorum sayacı düğme: İletişim penceresini açar */
+.tfxC button.cmnt { font: inherit; font-weight: 600; cursor: pointer; transition: color .2s, background .2s; }
+.tfxC button.cmnt:hover, .tfxC button.cmnt:focus-visible { color: var(--linkC, #9aa0a6); }
 .tfxC .bM { cursor: pointer; transition: all .25s cubic-bezier(0.16, 1, 0.3, 1); }
 .tfxC .bM:hover { padding: var(--itmPd); }
 .tfxC .bM .bMt { color: #989b9f;
@@ -2240,15 +2243,6 @@ body:has(#advSearchModal.is-open) .zmVideoBtn, body:has(#advSearchModal.is-open)
 }
 .adv-item-title .adv-pin-ico { display: inline-block; vertical-align: -1px; }
 
-/* --- #Sohbet tam ekran (Blogger yorum çekmecesi iframe'i) --- */
-.sohbetFs { position: fixed; inset: 0; z-index: 999999; display: flex; flex-direction: column; background: #1e1e1e; color: #fffdfc; }
-:root.lgT .sohbetFs { background: #fff; color: #1f1f1f; }
-.sohbetFrameWrap { position: relative; flex: 1 1 auto; min-height: 0; overflow: hidden; }
-.sohbetFrame { position: absolute; left: 0; top: 0; width: 100%; height: calc(100% + 66px); border: 0; background: transparent; }
-.sohbetBar { flex: 0 0 66px; box-sizing: border-box; display: flex; align-items: center; justify-content: space-between; padding: 0 20px max(0px, env(safe-area-inset-bottom)); background: #1e1e1e; border-top: 1px solid rgba(255, 255, 255, 0.08); position: relative; z-index: 2; }
-:root.lgT .sohbetBar { background: #fff; border-top-color: rgba(0, 0, 0, 0.08); }
-.sohbetTitle { font-size: 15px; font-weight: 700; letter-spacing: -0.2px; }
-
 /* --- Arama: sağ üst çarpı ve soldaki büyüteç yok; kapatma alttaki #Arama çubuğundan (blogdaki son hâl) --- */
 #advSearchModal .adv-close-btn, #advSearchModal .adv-input-ico { display: none !important; }
 #advSearchModal .adv-card { padding: 30px 16px 70px !important; }
@@ -2425,7 +2419,7 @@ html.lgT .aprX.cSheet > button:hover, html:not(.drK) .aprX.cSheet > button:hover
 }
 @media (prefers-reduced-motion: reduce) { .cSheet { animation: none !important; } }
 
-/* Searchbox (.advSheet) ve Sohbet (.sohbetSheet): hem PC hem mobilde aşağı sürüklemeli alt pencere */
+/* Searchbox (.advSheet): hem PC hem mobilde aşağı sürüklemeli alt pencere */
 #advSearchModal {
   justify-content: flex-end !important;
   align-items: center !important;
@@ -2453,34 +2447,6 @@ html.lgT #advSearchModal, html:not(.drK) #advSearchModal {
 html.lgT #advSearchModal .adv-card.cSheet.advSheet .advBottomBar,
 html:not(.drK) #advSearchModal .adv-card.cSheet.advSheet .advBottomBar {
   border-top-color: rgba(0, 0, 0, 0.08);
-}
-#SohbetFullscreen.sohbetBackdrop {
-  position: fixed !important;
-  inset: 0 !important;
-  z-index: 999999 !important;
-  display: flex !important;
-  align-items: flex-end !important;
-  justify-content: center !important;
-  background: rgba(0, 0, 0, 0.42) !important;
-  -webkit-backdrop-filter: blur(6px) !important;
-  backdrop-filter: blur(6px) !important;
-}
-html.lgT #SohbetFullscreen.sohbetBackdrop, html:not(.drK) #SohbetFullscreen.sohbetBackdrop {
-  background: rgba(15, 23, 42, 0.22) !important;
-}
-#SohbetFullscreen .sohbetSheet.cSheet {
-  max-width: 760px !important;
-  height: min(88dvh, 800px) !important;
-  max-height: min(88dvh, calc(100dvh - 44px)) !important;
-  border-radius: 16px 16px 0 0 !important;
-  padding: 0 !important;
-  overflow: hidden !important;
-}
-#SohbetFullscreen .sohbetSheet .sohbetFrameWrap {
-  flex: 1 1 auto;
-  min-height: 0;
-  overflow: hidden;
-  position: relative;
 }
 /* Blogger Kart Stili & Story/Slides Aydınlık/Karanlık Mod Uyumu */
 html.lgT .bloggerCardThumb, html:not(.drK) .bloggerCardThumb { background: #f1f3f4 !important; }

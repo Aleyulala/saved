@@ -25,6 +25,7 @@ import {
   LabsIcon
 } from './BloggerIcons';
 import { CollectionItem, TagItem } from '../types';
+import { openContact } from '../utils/contact';
 
 interface BloggerSidebarProps {
   currentTab: string;
@@ -595,19 +596,18 @@ export const BloggerSidebar: React.FC<BloggerSidebarProps> = ({
                 : 'opacity-0 translate-x-full pointer-events-none'
             }`}
           >
-            <a
-              href="https://negronshow.blogspot.com/p/muhabbet.html"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="flex items-center gap-2 text-xs text-white hover:text-[var(--linkC,#9aa0a6)] font-semibold transition-colors"
-              title="Muhabbet Odası & Yorumlar"
+            <button
+              type="button"
+              onClick={openContact}
+              className="flex items-center gap-2 text-xs text-white hover:text-[var(--linkC,#9aa0a6)] font-semibold transition-colors cursor-pointer"
+              title="Yorumlar — İletişim penceresini açar"
             >
               <div className="relative flex items-center justify-center">
                 <MessageNotif1Icon className="w-3.5 h-3.5 text-[var(--linkC,#9aa0a6)] shrink-0" />
                 <span className="sidebar-dot absolute -top-1 -right-1 w-1.5 h-1.5 rounded-full bg-[var(--linkC,#9aa0a6)]" />
               </div>
               <span className="tracking-wide">Yorumlar</span>
-            </a>
+            </button>
             <button
               type="button"
               onClick={() => setFooterSlideIndex(0)}

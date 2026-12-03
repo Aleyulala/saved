@@ -36,6 +36,7 @@ import { getAuthorData } from '../utils/bloggerAuthors';
 import { extractPostMedia } from '../utils/mediaExtractor';
 import { LinkCard } from './LinkCard';
 import { BrandLogoCard } from './BrandLogoCard';
+import { openContact } from '../utils/contact';
 
 interface BloggerPostViewProps {
   link: LinkItem;
@@ -342,10 +343,16 @@ export const BloggerPostView: React.FC<BloggerPostViewProps> = ({
             )}
           </button>
 
-          <div className="flex items-center gap-1.5 text-[#989b9f]" title={`${link.commentsCount ?? 0} Yorum`}>
+          <button
+            type="button"
+            onClick={openContact}
+            className="flex items-center gap-1.5 text-[#989b9f] hover:text-white transition-colors cursor-pointer"
+            title={`${link.commentsCount ?? 0} Yorum — İletişim penceresini açar`}
+            aria-label={`${link.commentsCount ?? 0} yorum — İletişim penceresini açar`}
+          >
             <ChatBloggerIcon className="w-4 h-4" />
             <span className="text-[11px] font-bold">{link.commentsCount ?? 0}</span>
-          </div>
+          </button>
 
           <button
             type="button"
