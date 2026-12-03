@@ -35,6 +35,7 @@ import {
   DocumentIcon
 } from './BloggerIcons';
 import { BrandLogoCard } from './BrandLogoCard';
+import { openContact } from '../utils/contact';
 
 interface DashboardViewProps {
   links: LinkItem[];
@@ -56,7 +57,6 @@ interface DashboardViewProps {
   onMoveToTrash: (id: number) => void;
   onEditLink: (link: LinkItem) => void;
   onOpenMedia?: (items: MediaItem[], initialIndex?: number) => void;
-  onOpenChat?: () => void;
   onOpenContact?: () => void;
 }
 
@@ -80,7 +80,6 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
   onMoveToTrash,
   onEditLink,
   onOpenMedia,
-  onOpenChat,
   onOpenContact
 }) => {
   const activeLinks = links.filter(l => !l.isTrash && !l.isArchived);
@@ -222,7 +221,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
     <div className="space-y-6 pb-12">
       
       {/* 1. Blogger Üst Bildiri Çubuğu (.ntcW) */}
-      <BloggerNotificationBar onOpenChat={onOpenChat} onOpenContact={onOpenContact} />
+      <BloggerNotificationBar onOpenContact={onOpenContact} />
 
       {/* 2. Blogger Plus UI Hero Showcase Carousel (.sldW) */}
       <section aria-label="Hero Carousel" className="w-full">
@@ -280,10 +279,20 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                   </button>
                 </div>
                 <div className="tfxC">
-                  <div className="cmnt" title="Yorumlar">
+                  <button
+                    type="button"
+                    className="cmnt"
+                    title="Yorumlar — İletişim penceresini açar"
+                    aria-label={`${pinnedPost.commentsCount ?? 0} yorum — İletişim penceresini açar`}
+                    onClick={(e) => {
+                      e.preventDefault();
+                      e.stopPropagation();
+                      openContact();
+                    }}
+                  >
                     <MessageNotif1Icon className="" />
                     <span>{pinnedPost.commentsCount ?? 0}</span>
-                  </div>
+                  </button>
                 </div>
               </div>
             </div>

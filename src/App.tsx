@@ -19,7 +19,7 @@ import { ManageTagsModal } from './components/ManageTagsModal';
 import { LinkDetailModal } from './components/LinkDetailModal';
 import { ImportExportModal } from './components/ImportExportModal';
 import { SettingsModal } from './components/SettingsModal';
-import { SohbetModal } from './components/SohbetModal';
+import { OPEN_CONTACT_EVENT } from './utils/contact';
 import { CookieNotice } from './components/CookieNotice';
 import { BloggerFooter } from './components/BloggerFooter';
 import { BloggerPostView } from './components/BloggerPostView';
@@ -68,23 +68,6 @@ export const App: React.FC = () => {
     return 'dashboard';
   });
   const [selectedPost, setSelectedPost] = useState<LinkItem | null>(null);
-  const [isSohbetOpen, setIsSohbetOpen] = useState<boolean>(() => {
-    try { return /^#(sohbet|comments)$/i.test(window.location.hash); } catch { return false; }
-  });
-
-  // #Sohbet / #comments bağlantıları tam ekran sohbeti açar
-  useEffect(() => {
-    const onClick = (e: MouseEvent) => {
-      const a = (e.target as HTMLElement | null)?.closest?.('a');
-      const href = a?.getAttribute('href') || '';
-      if (/^#(sohbet|comments)$/i.test(href)) {
-        e.preventDefault();
-        setIsSohbetOpen(true);
-      }
-    };
-    document.addEventListener('click', onClick);
-    return () => document.removeEventListener('click', onClick);
-  }, []);
   const [selectedCollectionId, setSelectedCollectionId] = useState<number | null>(null);
   const [selectedTag, setSelectedTag] = useState<string | null>(null);
   const [resetPageTrigger, setResetPageTrigger] = useState<number>(0);
@@ -129,6 +112,12 @@ export const App: React.FC = () => {
   const [isRightDrawerOpen, setIsRightDrawerOpen] = useState(false);
   // #İletişim → Nsone Bot spotlight sinyali (her artış açık pencereyi tetikler)
   const [contactOpenSignal, setContactOpenSignal] = useState(0);
+  // Her yorum düğmesi (kartlar, yazı sayfası, çekmece) İletişim penceresini açar: utils/contact.ts → openContact()
+  useEffect(() => {
+    const open = () => setContactOpenSignal((prev) => prev + 1);
+    window.addEventListener(OPEN_CONTACT_EVENT, open);
+    return () => window.removeEventListener(OPEN_CONTACT_EVENT, open);
+  }, []);
   const [isAddModalOpen, setIsAddModalOpen] = useState(false);
   const [editingLink, setEditingLink] = useState<LinkItem | null>(null);
   const [detailLink, setDetailLink] = useState<LinkItem | null>(null);
@@ -527,7 +516,6 @@ export const App: React.FC = () => {
 
   return (
     <div className="flex flex-col h-screen w-screen overflow-hidden bg-[#1e1e1e] text-[#fffdfc] font-sans antialiased">
-      {isSohbetOpen && <SohbetModal onClose={() => setIsSohbetOpen(false)} />}
       <CookieNotice onOpenPolicy={() => setActiveView('privacy')} />
       
       {/* 1. ÜST BAR: Blogger Header (.mainH - Fixed at Top) */}
@@ -668,7 +656,6 @@ export const App: React.FC = () => {
                       setIsAddModalOpen(true);
                     }}
                     onOpenMedia={handleOpenMedia}
-                    onOpenChat={() => setIsSohbetOpen(true)}
                     onOpenContact={() => {
                       setContactOpenSignal((prev) => prev + 1);
                     }}
@@ -932,8 +919,7 @@ export const App: React.FC = () => {
         onOpenSearch={() => {
           setIsSearchOverlayOpen(true);
         }}
-        onOpenChat={() => setIsSohbetOpen(true)}
-        isChatOpen={isSohbetOpen}
+        onOpenContact={() => setContactOpenSignal((prev) => prev + 1)}
       />
 
       {/* Blogger Float Sistemi: Hızlı İşlemler (.qeF) & Başa Dön / İlerleme (.tTb) */}

@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { FullscreenModal } from './FullscreenModal';
-import { X, Plus, Star, CheckCircle2, Archive, Link as LinkIcon, Folder, Tag, FileText, Rss, Sparkles, Check } from 'lucide-react';
+import { StBody, StTop, StCard, StGroup, StItem, StRow, StSwitch, Ico } from './SettingsKit';
 import { CollectionItem, LinkItem, TagItem } from '../types';
 import { getDomain } from '../utils/favicon';
 import { resolveRss, discoverRss, getCandidateRssUrls } from '../utils/rssResolver';
@@ -150,72 +150,46 @@ export const AddEditLinkModal: React.FC<AddEditLinkModalProps> = ({
     }
   };
 
-  return (
-    <FullscreenModal id="editLinkModal" title={editingLink ? '#Düzenle' : '#Yeni Bağlantı'} ariaLabel={editingLink ? 'Bağlantıyı düzenle' : 'Yeni bağlantı'} maxWidth="max-w-lg" onClose={onClose}>
-        {/* Header */}
-        <div className="flex items-center justify-between px-4 py-4 border-b border-[#333333]">
-          <div className="flex items-center gap-2.5">
-            <div className="w-8 h-8 rounded-xl bg-[#38bdf8]/15 text-[#38bdf8] flex items-center justify-center">
-              <LinkIcon className="w-4 h-4" />
-            </div>
-            <h2 className="text-base font-bold text-white">
-              {editingLink ? 'Edit Link' : 'New Link'}
-            </h2>
-          </div>
-        </div>
+  const domain = url.trim() ? getDomain(url.trim().startsWith('http') ? url.trim() : 'https://' + url.trim()) : '';
 
-        {/* Form */}
-        <form onSubmit={handleSubmit} className="p-4 space-y-4">
-          <div>
-            <label className="block text-xs font-semibold text-neutral-300 uppercase tracking-wider mb-1.5">
-              URL *
-            </label>
+  return (
+    <FullscreenModal id="editLinkModal" title={editingLink ? '#Düzenle' : '#Yeni Bağlantı'} ariaLabel={editingLink ? 'Bağlantıyı düzenle' : 'Yeni bağlantı'} maxWidth="max-w-[720px]" onClose={onClose}>
+      <StBody as="form" onSubmit={handleSubmit}>
+        <StTop
+          title={editingLink ? 'Bağlantıyı düzenle' : 'Yeni bağlantı'}
+          text={domain ? `${domain} · adres, akış, görsel, koleksiyon ve etiketler` : 'Adres, akış, görsel, koleksiyon ve etiketler. Yalnızca adres zorunlu.'}
+          nav={[['link', 'Bağlantı'], ['rss', 'Akış'], ['image', 'Görsel'], ['org', 'Koleksiyon'], ['notes', 'Not']]}
+        />
+
+        <StCard id="link" icon="link" title="Bağlantı">
+          <StRow col htmlFor="lnkUrl" label="Adres *">
             <input
+              id="lnkUrl"
+              className="stIn"
               type="text"
+              inputMode="url"
               required
               autoFocus
               value={url}
               onChange={(e) => setUrl(e.target.value)}
               onBlur={handleUrlBlur}
-              placeholder="https://example.com"
-              className="w-full px-3.5 py-2.5 rounded-xl bg-[#171717] border border-[#383838] text-sm text-white focus:outline-none focus:border-[#38bdf8] transition-colors"
+              placeholder="https://ornek.com"
             />
-          </div>
+          </StRow>
+          <StRow col htmlFor="lnkTitle" label="Başlık" sub="Boş bırakırsan alan adı kullanılır">
+            <input id="lnkTitle" className="stIn" type="text" value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Sayfa başlığı" />
+          </StRow>
+          <StRow col htmlFor="lnkDesc" label="Açıklama">
+            <textarea id="lnkDesc" className="stIn" rows={2} value={description} onChange={(e) => setDescription(e.target.value)} placeholder="Kısa özet…" />
+          </StRow>
+        </StCard>
 
-          <div>
-            <label className="block text-xs font-semibold text-neutral-300 uppercase tracking-wider mb-1.5">
-              Title
-            </label>
-            <input
-              type="text"
-              value={title}
-              onChange={(e) => setTitle(e.target.value)}
-              placeholder="Webpage title"
-              className="w-full px-3.5 py-2.5 rounded-xl bg-[#171717] border border-[#383838] text-sm text-white focus:outline-none focus:border-[#38bdf8] transition-colors"
-            />
-          </div>
-
-          {/* RSS / Atom Akış Adresi & Otomatik RSS Bulucu */}
-          <div>
-            <div className="flex items-center justify-between mb-1.5">
-              <label className="flex items-center gap-1.5 text-xs font-semibold text-neutral-300 uppercase tracking-wider">
-                <Rss className="w-3.5 h-3.5 text-amber-500" />
-                <span>RSS / Atom Akış Adresi</span>
-              </label>
-              <button
-                type="button"
-                onClick={() => handleAutoFindRss()}
-                disabled={isFindingRss}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-[12px] bg-[#252526] hover:bg-[#333333] border border-[#383838] text-xs font-semibold text-[#38bdf8] hover:text-[#7dd3fc] cursor-pointer disabled:opacity-60 disabled:cursor-wait"
-                title="URL'den RSS akışını otomatik tespit et"
-              >
-                <Sparkles className="w-3.5 h-3.5" />
-                <span>{isFindingRss ? 'Aranıyor…' : 'RSS Bul'}</span>
-              </button>
-            </div>
-
-            <div className="relative">
+        <StCard id="rss" icon="rss" title="RSS / Atom akışı">
+          <StRow col htmlFor="lnkRss" label="Akış adresi" sub="İsteğe bağlı · yazılar ve yeni içerikler buradan okunur">
+            <div className="stInline">
               <input
+                id="lnkRss"
+                className="stIn mono"
                 type="text"
                 value={rss}
                 onChange={(e) => {
@@ -223,143 +197,107 @@ export const AddEditLinkModal: React.FC<AddEditLinkModalProps> = ({
                   setRssFound(false);
                   setRssNotFound(false);
                 }}
-                placeholder="https://example.com/feed (opsiyonel)"
-                className="w-full pl-3.5 pr-28 py-2.5 rounded-xl bg-[#171717] border border-[#383838] text-sm text-white focus:outline-none focus:border-[#38bdf8] transition-colors font-mono text-xs"
+                placeholder="https://ornek.com/feed"
               />
-              {rssFound && (
-                <span className="absolute right-2.5 top-1/2 -translate-y-1/2 inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-emerald-500/20 text-emerald-400 text-[10px] font-bold">
-                  <Check className="w-3 h-3" />
-                  Bulundu
-                </span>
-              )}
+              {rssFound && <span className="stChip on">Bulundu</span>}
             </div>
-
-            {/* Aday RSS Önerileri */}
-            {showCandidates && url.trim() && (
-              <div className="mt-2 p-2.5 rounded-xl bg-[#171717] border border-[#383838] space-y-1.5">
-                <div className="flex items-center justify-between text-[11px] text-[#989b9f]">
-                  <span>{rssNotFound ? 'Otomatik akış bulunamadı. Olası adresler (tıklayıp seçin):' : 'Önerilen Akış Formatları (Tıklayıp Seçin):'}</span>
-                  <button 
-                    type="button" 
-                    onClick={() => setShowCandidates(false)}
-                    className="hover:text-white cursor-pointer px-1"
+          </StRow>
+          <StGroup>
+            <StItem
+              icon="spark"
+              title={isFindingRss ? 'Aranıyor…' : 'RSS bul'}
+              sub="Adresten akışı kendiliğinden bul (bilinen kurallar, sayfadaki bağlantılar, yaygın adresler)"
+              disabled={isFindingRss || !url.trim()}
+              onClick={() => handleAutoFindRss()}
+            />
+          </StGroup>
+          {showCandidates && url.trim() && (
+            <div className="stRow stCol">
+              <span className="stL">
+                <b>{rssNotFound ? 'Akış bulunamadı' : 'Önerilen akış adresleri'}</b>
+                <small>{rssNotFound ? 'Olası adreslerden birini seç ya da kendin yaz' : 'Birini seçmek için dokun'}</small>
+              </span>
+              <div className="stChips">
+                {getCandidateRssUrls(url).slice(0, 6).map((cand) => (
+                  <button
+                    key={cand}
+                    type="button"
+                    className="stChip stChipBtn mono"
+                    title={cand}
+                    onClick={() => {
+                      setRss(cand);
+                      setRssFound(true);
+                      setShowCandidates(false);
+                    }}
                   >
-                    ×
+                    {cand.replace(/^https?:\/\/[^/]+/, '') || cand}
                   </button>
-                </div>
-                <div className="flex flex-wrap gap-1.5">
-                  {getCandidateRssUrls(url).slice(0, 6).map((cand) => (
-                    <button
-                      key={cand}
-                      type="button"
-                      onClick={() => {
-                        setRss(cand);
-                        setRssFound(true);
-                        setShowCandidates(false);
-                      }}
-                      className="px-2 py-1 rounded-[12px] bg-[#252526] hover:bg-[#333333] hover:text-[#38bdf8] text-[11px] font-mono text-[#d4d4d4] transition-colors truncate max-w-[220px] cursor-pointer"
-                      title={cand}
-                    >
-                      {cand.replace(/^https?:\/\/[^/]+/, '') || cand}
-                    </button>
-                  ))}
-                </div>
-              </div>
-            )}
-          </div>
-
-          <div>
-            <label className="block text-xs font-semibold text-neutral-300 uppercase tracking-wider mb-1.5">
-              Description
-            </label>
-            <textarea
-              rows={2}
-              value={description}
-              onChange={(e) => setDescription(e.target.value)}
-              placeholder="Brief summary..."
-              className="w-full px-3.5 py-2 rounded-xl bg-[#171717] border border-[#383838] text-sm text-white focus:outline-none focus:border-[#38bdf8] transition-colors resize-none"
-            />
-          </div>
-
-          {/* Özel Görsel / Fotoğraf URL */}
-          <div>
-            <div className="flex items-center justify-between mb-1.5">
-              <label className="text-xs font-semibold text-neutral-300 uppercase tracking-wider">
-                Özel Görsel / Fotoğraf URL
-              </label>
-              {thumbnail && (
-                <button
-                  type="button"
-                  onClick={() => setThumbnail('')}
-                  className="text-[11px] text-[#989b9f] hover:text-red-400 transition-colors cursor-pointer"
-                >
-                  Görseli Kaldır
+                ))}
+                <button type="button" className="stChip stChipBtn" onClick={() => setShowCandidates(false)}>
+                  Kapat
                 </button>
-              )}
+              </div>
             </div>
-            <input
-              type="url"
-              value={thumbnail}
-              onChange={(e) => setThumbnail(e.target.value)}
-              placeholder="https://... doğrudan görsel veya kapak fotoğrafı bağlantısı (opsiyonel)"
-              className="w-full px-3.5 py-2.5 rounded-xl bg-[#171717] border border-[#383838] text-sm text-white focus:outline-none focus:border-[#38bdf8] transition-colors"
-            />
-            {thumbnail.trim() && (
-              <div className="mt-2 relative w-full h-24 rounded-xl overflow-hidden bg-[#171717] border border-[#383838]">
+          )}
+        </StCard>
+
+        <StCard id="image" icon="image" title="Kapak görseli">
+          <StRow col htmlFor="lnkImg" label="Görsel adresi" sub="İsteğe bağlı · doğrudan görsel ya da kapak fotoğrafı bağlantısı">
+            <input id="lnkImg" className="stIn" type="url" value={thumbnail} onChange={(e) => setThumbnail(e.target.value)} placeholder="https://…/kapak.jpg" />
+          </StRow>
+          {thumbnail.trim() && (
+            <>
+              <div className="stThumb">
                 <img
                   src={thumbnail}
                   alt="Önizleme"
-                  className="w-full h-full object-cover"
                   onError={(e) => {
                     (e.target as HTMLElement).style.display = 'none';
                   }}
                 />
               </div>
-            )}
-          </div>
+              <StGroup>
+                <StItem icon="trash" danger title="Görseli kaldır" sub="Kart, sitenin simgesiyle gösterilir" onClick={() => setThumbnail('')} />
+              </StGroup>
+            </>
+          )}
+        </StCard>
 
-          <div>
-            <label className="block text-xs font-semibold text-neutral-300 uppercase tracking-wider mb-1.5">
-              Collection
-            </label>
+        <StCard id="org" icon="folder" title="Koleksiyon ve etiketler">
+          <StRow htmlFor="lnkCol" label="Koleksiyon">
             <select
+              id="lnkCol"
+              className="stIn stSel"
               value={collectionId || ''}
               onChange={(e) => setCollectionId(e.target.value ? Number(e.target.value) : null)}
-              className="w-full px-3.5 py-2.5 rounded-xl bg-[#171717] border border-[#383838] text-sm text-white focus:outline-none focus:border-[#38bdf8] transition-colors cursor-pointer"
             >
-              <option value="">No Collection</option>
+              <option value="">Koleksiyon yok</option>
               {collections.map((col) => (
                 <option key={col.id} value={col.id}>
                   {col.name}
                 </option>
               ))}
             </select>
-          </div>
-
-          <div>
-            <label className="block text-xs font-semibold text-neutral-300 uppercase tracking-wider mb-1.5">
-              Tags
-            </label>
-            <div className="flex flex-wrap gap-1.5 mb-2">
-              {tags.map((tag) => (
-                <span
-                  key={tag}
-                  className="inline-flex items-center gap-1 px-2.5 py-1 rounded-[12px] bg-[#38bdf8]/15 text-[#7dd3fc] text-xs font-medium border border-[#38bdf8]/20"
-                >
-                  #{tag}
-                  <button
-                    type="button"
-                    onClick={() => handleRemoveTag(tag)}
-                    className="hover:text-rose-400"
-                  >
-                    <X className="w-3 h-3" />
-                  </button>
-                </span>
-              ))}
-            </div>
-            <div className="flex gap-2">
+          </StRow>
+          <StRow col htmlFor="lnkTag" label="Etiketler" sub="Yazıp Enter'a ya da virgüle bas">
+            {tags.length > 0 && (
+              <div className="stChips">
+                {tags.map((tag) => (
+                  <span key={tag} className="stChip on">
+                    #{tag}
+                    <button type="button" className="stChipX" aria-label={`#${tag} etiketini kaldır`} onClick={() => handleRemoveTag(tag)}>
+                      <Ico name="x" size={12} />
+                    </button>
+                  </span>
+                ))}
+              </div>
+            )}
+            <div className="stInline">
               <input
+                id="lnkTag"
+                className="stIn"
                 type="text"
+                list="lnkTagList"
                 value={tagInput}
                 onChange={(e) => setTagInput(e.target.value)}
                 onKeyDown={(e) => {
@@ -368,64 +306,36 @@ export const AddEditLinkModal: React.FC<AddEditLinkModalProps> = ({
                     handleAddTag(tagInput);
                   }
                 }}
-                placeholder="Type tag and press Enter..."
-                className="flex-1 px-3.5 py-2 rounded-xl bg-[#171717] border border-[#383838] text-xs text-white focus:outline-none focus:border-[#38bdf8] transition-colors"
+                placeholder="etiket"
               />
-              <button
-                type="button"
-                onClick={() => handleAddTag(tagInput)}
-                className="px-3 py-2 rounded-xl bg-[#333333] hover:bg-[#404040] text-xs font-medium text-white transition-colors"
-              >
-                Add
+              <datalist id="lnkTagList">
+                {allTags.filter((t) => !tags.includes(t.name)).map((t) => (
+                  <option key={t.name} value={t.name} />
+                ))}
+              </datalist>
+              <button type="button" className="stBtn" onClick={() => handleAddTag(tagInput)} disabled={!tagInput.trim()}>
+                Ekle
               </button>
             </div>
-          </div>
+          </StRow>
+          <StSwitch label="Ana sayfaya sabitle" sub="Sabitlenmiş gönderi olarak en üstte görünür" checked={isPinned} onChange={setIsPinned} />
+        </StCard>
 
-          <div>
-            <label className="block text-xs font-semibold text-neutral-300 uppercase tracking-wider mb-1.5">
-              Notes (Markdown)
-            </label>
-            <textarea
-              rows={2}
-              value={notes}
-              onChange={(e) => setNotes(e.target.value)}
-              placeholder="Personal markdown notes..."
-              className="w-full px-3.5 py-2 rounded-xl bg-[#171717] border border-[#383838] text-xs text-white focus:outline-none focus:border-[#38bdf8] transition-colors font-mono resize-none"
-            />
-          </div>
+        <StCard id="notes" icon="note" title="Notlar">
+          <StRow col htmlFor="lnkNotes" label="Kişisel notlar" sub="Markdown yazabilirsin; yalnızca bu cihazda saklanır">
+            <textarea id="lnkNotes" className="stIn mono" rows={3} value={notes} onChange={(e) => setNotes(e.target.value)} placeholder="Notlar…" />
+          </StRow>
+        </StCard>
 
-          <div className="pt-2">
-            <label className="flex items-center gap-2 cursor-pointer text-xs font-medium text-neutral-300">
-              <input
-                type="checkbox"
-                checked={isPinned}
-                onChange={(e) => setIsPinned(e.target.checked)}
-                className="w-4 h-4 rounded text-[#38bdf8] focus:ring-[#38bdf8] bg-[#171717] border-[#383838]"
-              />
-              <span className="flex items-center gap-1.5">
-                <Star className="w-3.5 h-3.5 text-amber-400" />
-                Pin to Dashboard
-              </span>
-            </label>
-          </div>
-
-          <div className="flex items-center justify-end gap-3 pt-4 border-t border-[#333333]">
-            <button
-              type="button"
-              onClick={onClose}
-              className="px-4 py-2 rounded-xl text-xs font-medium text-neutral-400 hover:text-white hover:bg-[#333333] transition-colors"
-            >
-              Cancel
-            </button>
-            <button
-              type="submit"
-              disabled={isSubmitting}
-              className="px-5 py-2 rounded-xl text-xs font-bold bg-[#7dd3fc] hover:bg-[#38bdf8] text-[#0f172a] shadow-sm disabled:opacity-50 transition-all"
-            >
-              {editingLink ? 'Save Changes' : 'Create Link'}
-            </button>
-          </div>
-        </form>
+        <div className="stBtns stEnd">
+          <button type="button" className="stBtn" onClick={onClose}>
+            Vazgeç
+          </button>
+          <button type="submit" className="stBtn pri" disabled={isSubmitting || !url.trim()}>
+            {editingLink ? 'Değişiklikleri kaydet' : 'Bağlantıyı ekle'}
+          </button>
+        </div>
+      </StBody>
     </FullscreenModal>
   );
 };

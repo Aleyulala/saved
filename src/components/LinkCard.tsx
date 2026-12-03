@@ -13,6 +13,7 @@ import {
   MessageNotif1Icon
 } from './BloggerIcons';
 import { BrandLogoCard } from './BrandLogoCard';
+import { openContact } from '../utils/contact';
 
 interface LinkCardProps {
   link: LinkItem;
@@ -111,10 +112,20 @@ export const LinkCard: React.FC<LinkCardProps> = ({
             </button>
           </div>
           <div className="tfxC">
-            <div className="cmnt" title="Yorumlar">
+            <button
+              type="button"
+              className="cmnt"
+              title="Yorumlar — İletişim penceresini açar"
+              aria-label={`${comments} yorum — İletişim penceresini açar`}
+              onClick={(e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                openContact();
+              }}
+            >
               <MessageNotif1Icon className="" />
               <span>{comments}</span>
-            </div>
+            </button>
           </div>
         </div>
 

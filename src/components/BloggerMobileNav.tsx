@@ -3,7 +3,7 @@ import {
   HomeIcon, 
   SearchNormalIcon, 
   AppsGridIcon,
-  ChatBloggerIcon,
+  SmsEditIcon,
   ArrowUp4Icon 
 } from './BloggerIcons';
 
@@ -12,9 +12,9 @@ interface BloggerMobileNavProps {
   onSelectTab: (tab: 'dashboard' | 'links' | 'pinned') => void;
   onOpenDrawer: () => void;
   onOpenSearch: () => void;
-  /** #Sohbet: bildirim şeridindeki #Sohbet slaytıyla aynı sohbet penceresini açar */
-  onOpenChat: () => void;
-  isChatOpen?: boolean;
+  /** #İletişim: bildirim şeridindeki #İletişim slaytıyla aynı Nsone Bot iletişim penceresini açar
+      (#Sohbet şeritteki yazı slaytında kalır) */
+  onOpenContact: () => void;
 }
 
 export const BloggerMobileNav: React.FC<BloggerMobileNavProps> = ({
@@ -22,8 +22,7 @@ export const BloggerMobileNav: React.FC<BloggerMobileNavProps> = ({
   onSelectTab,
   onOpenDrawer,
   onOpenSearch,
-  onOpenChat,
-  isChatOpen = false
+  onOpenContact
 }) => {
   const handleScrollTop = () => {
     window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -52,13 +51,14 @@ export const BloggerMobileNav: React.FC<BloggerMobileNavProps> = ({
       onClick: onOpenDrawer,
       isSpecial: true
     },
-    /* Yukarı en sağda; bir önceki yerde (eskiden Tema) şeritteki #Sohbet tuşu. Tema üst çubuktaki Ay düğmesinde. */
+    /* Yukarı en sağda; bir önceki yerde #İletişim. #Sohbet şeritteki yazı slaytında; tema üst çubuktaki Ay düğmesinde.
+       İletişim penceresi tam ekran açıldığı için burada etkin durum gösterilmez. */
     {
-      id: 'chat',
-      label: '#Sohbet',
-      icon: ChatBloggerIcon,
-      isActive: isChatOpen,
-      onClick: onOpenChat
+      id: 'contact',
+      label: '#İletişim',
+      icon: SmsEditIcon,
+      isActive: false,
+      onClick: onOpenContact
     },
     {
       id: 'top',
