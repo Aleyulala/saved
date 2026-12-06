@@ -72,7 +72,14 @@ export const LinkCard: React.FC<LinkCardProps> = ({
   return (
     <article 
       onClick={handleCardClick}
-      className="group relative bg-transparent border-0 shadow-none transition-all duration-200 flex flex-col justify-between cursor-pointer select-none"
+      tabIndex={0}
+      onKeyDown={(e) => {
+        if ((e.key === 'Enter' || e.key === ' ') && e.target === e.currentTarget) {
+          e.preventDefault();
+          handleCardClick();
+        }
+      }}
+      className="group relative bg-transparent border-0 shadow-none transition-all duration-200 flex flex-col justify-between cursor-pointer select-none rounded-[12px]"
     >
       
       {/* 1. Blogger Post Thumbnail (.pThmb — Temiz köşesiz rozetsiz Blogger 1:1 görsel) */}
@@ -102,6 +109,7 @@ export const LinkCard: React.FC<LinkCardProps> = ({
               className={`bM bm-button${link.isPinned ? ' added' : ''}`}
               title={link.isPinned ? 'Kaydedildi' : 'Kaydet'}
               aria-label={link.isPinned ? 'Kaydedildi' : 'Kaydet'}
+              aria-pressed={Boolean(link.isPinned)}
             >
               {link.isPinned ? (
                 <ArchiveTickIcon className="" />
@@ -166,7 +174,7 @@ export const LinkCard: React.FC<LinkCardProps> = ({
         </div>
 
         {/* Alt Bilgi: Tarih + Daha (.pInf) */}
-        <div className="pt-1 flex items-center justify-between text-[11px] text-[#71717a]">
+        <div className="pt-1 flex items-center justify-between text-[11px] hig-card-meta text-[#a1a6ae]">
           <span>{formatDate(link.createdAt)}</span>
 
           <span className="text-xs text-[#989b9f] group-hover:text-[var(--linkC,#9aa0a6)] opacity-0 group-hover:opacity-100 transition-opacity font-medium">

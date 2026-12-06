@@ -2692,3 +2692,141 @@ html.lgT body .fsSheet.cSheet, html:not(.drK) body .fsSheet.cSheet {
 @media (max-width: 640px) {
   html body .fsSheet.cSheet { max-width: none !important; border-radius: 14px 14px 0 0 !important; }
 }
+
+/* ==========================================================================
+   Apple HIG Refinement (dickwu/apple-design-skill: liquid-glass, accessibility,
+   buttons, tab-bars, motion, color) — preserves Blogger / NESCİONE layout
+   ========================================================================== */
+
+/* 1. Liquid Glass solely on floating functional bars (never on content cards) */
+header.hig-glass-bar {
+  background-color: rgba(30, 30, 30, 0.80) !important;
+  -webkit-backdrop-filter: blur(24px) saturate(140%);
+  backdrop-filter: blur(24px) saturate(140%);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06) !important;
+}
+
+.mob-nav-bar.hig-glass-bar {
+  background-color: rgba(30, 30, 30, 0.84) !important;
+  -webkit-backdrop-filter: blur(24px) saturate(140%);
+  backdrop-filter: blur(24px) saturate(140%);
+  border-top: 1px solid rgba(255, 255, 255, 0.07) !important;
+}
+
+:root.lgT header.hig-glass-bar {
+  background-color: rgba(255, 255, 255, 0.84) !important;
+  border-bottom: 1px solid rgba(0, 0, 0, 0.07) !important;
+}
+
+:root.lgT .mob-nav-bar.hig-glass-bar {
+  background-color: rgba(255, 255, 255, 0.88) !important;
+  border-top: 1px solid rgba(0, 0, 0, 0.07) !important;
+}
+
+/* 2. WCAG AA contrast (>= 4.5:1) for card metadata in light & dark mode */
+:root.lgT .hig-card-meta {
+  color: #525860 !important;
+}
+
+/* 3. Keyboard focus ring when TV virtual-dot navigation is not active */
+:root:not(.tv-nav-active) :is(a, button, [role="button"], [role="menuitem"], [role="menuitemradio"], article[tabindex="0"]):focus-visible {
+  box-shadow: 0 0 0 2px var(--tv-nav-ring, #60cdff) !important;
+}
+
+/* 4. Coarse-pointer 44x44 pt hit regions on touch screens while preserving desktop alignment */
+@media (pointer: coarse), (max-width: 799px) {
+  .head-action-btn {
+    width: 38px;
+    height: 38px;
+  }
+  .head-action-btn::after {
+    content: "";
+    position: absolute;
+    inset: -3px;
+  }
+  .stNav button,
+  .stAct,
+  .popClose {
+    min-height: 40px;
+  }
+}
+
+/* 5. Tactile press feedback (HIG buttons.md) */
+.bM:active,
+.cmnt:active,
+.stBtn:active:not(:disabled) {
+  transform: scale(0.97);
+}
+
+/* 6. System accessibility states: Reduced Transparency, Increased Contrast, Reduced Motion */
+@media (prefers-reduced-transparency: reduce) {
+  header.hig-glass-bar,
+  .mob-nav-bar.hig-glass-bar,
+  .head-search-pill,
+  .fsBackdrop,
+  .shBackdrop,
+  #advSearchModal,
+  .head-context-backdrop {
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+  }
+  header.hig-glass-bar,
+  .mob-nav-bar.hig-glass-bar {
+    background-color: #1e1e1e !important;
+  }
+  :root.lgT header.hig-glass-bar,
+  :root.lgT .mob-nav-bar.hig-glass-bar {
+    background-color: #ffffff !important;
+  }
+  .head-search-pill {
+    background: #252526 !important;
+  }
+  :root.lgT .head-search-pill {
+    background: #f0f4f9 !important;
+  }
+}
+
+@media (prefers-contrast: more) {
+  :root {
+    --text-muted: #d4d8de;
+    --darkTa: #d4d8de;
+    --contentL: rgba(255, 255, 255, 0.28);
+  }
+  :root.lgT {
+    --text-muted: #2c3137;
+    --contentL: rgba(0, 0, 0, 0.28);
+  }
+  .hig-card-meta {
+    color: #d4d8de !important;
+  }
+  :root.lgT .hig-card-meta {
+    color: #2c3137 !important;
+  }
+  header.hig-glass-bar,
+  .mob-nav-bar.hig-glass-bar,
+  .head-search-pill,
+  .stIn,
+  .stBtn {
+    border-color: rgba(255, 255, 255, 0.28) !important;
+  }
+  :root.lgT header.hig-glass-bar,
+  :root.lgT .mob-nav-bar.hig-glass-bar,
+  :root.lgT .head-search-pill,
+  :root.lgT .stIn,
+  :root.lgT .stBtn {
+    border-color: rgba(0, 0, 0, 0.28) !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto !important;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

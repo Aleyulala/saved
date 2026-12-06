@@ -317,7 +317,7 @@ export const BloggerHeader: React.FC<BloggerHeaderProps> = ({
   const translateSheet = useSheet<HTMLDivElement>(() => setIsTranslateOpen(false));
 
   return (
-    <header className={`sticky top-0 ${hasContextOpen ? 'z-[60]' : 'z-40'} w-full h-[60px] bg-[#1e1e1e] border-0 flex items-center select-none`}>
+    <header className={`hig-glass-bar sticky top-0 ${hasContextOpen ? 'z-[60]' : 'z-40'} w-full h-[60px] bg-[#1e1e1e] border-0 flex items-center select-none`}>
       
       {/* 1. Sol Bölüm (.headL — XML 1:1: Desktop/El Konsolunda sabit 230px genişlik, padding-left 20px) */}
       <div className="flex items-center min-[896px]:w-[230px] shrink-0 pl-4 min-[896px]:pl-5">
@@ -356,6 +356,15 @@ export const BloggerHeader: React.FC<BloggerHeaderProps> = ({
       <div className="hidden min-[800px]:flex absolute left-1/2 min-[896px]:left-[calc(50%+42px)] -translate-x-1/2 w-full max-w-[440px] px-2.5 min-w-0 z-10 items-center justify-center h-full pointer-events-none">
         <div
           onClick={onOpenSearchModal}
+          role="button"
+          tabIndex={0}
+          aria-label="Ara (Ctrl+K)"
+          onKeyDown={(e) => {
+            if ((e.key === 'Enter' || e.key === ' ') && e.target === e.currentTarget) {
+              e.preventDefault();
+              onOpenSearchModal?.();
+            }
+          }}
           className="head-search-pill relative flex items-center w-full h-9 rounded-[12px] px-3.5 gap-2.5 bg-[#252526] pointer-events-auto hover:bg-[#28282b] border border-white/[0.08] hover:border-[rgba(96,205,255,0.4)] cursor-pointer group select-none transition-all duration-200"
           title="Gelişmiş Arama & Bul Paneli (Ctrl+K)"
         >
@@ -426,6 +435,7 @@ export const BloggerHeader: React.FC<BloggerHeaderProps> = ({
                 className={`head-action-btn ${isProfileOpen ? 'is-active' : ''}`}
                 title="Yazarlar &amp; Profil"
                 aria-label="Yazarlar"
+                aria-expanded={isProfileOpen}
               >
                 <Profile1Icon className="w-4 h-4" />
               </button>
@@ -577,6 +587,7 @@ export const BloggerHeader: React.FC<BloggerHeaderProps> = ({
                 className={`head-action-btn ${isAppearanceOpen ? 'is-active' : ''}`}
                 title="Görünüm ve Tema Ayarları"
                 aria-label="Görünüm ve Tema Modu"
+                aria-expanded={isAppearanceOpen}
               >
                 <SunMoonIcon className="w-4 h-4" isDark={isDark} />
               </button>
@@ -585,9 +596,9 @@ export const BloggerHeader: React.FC<BloggerHeaderProps> = ({
               {isAppearanceOpen && !isThemePaletteOpen && (
                 <div className="aprX cSheet" data-text="Görünüm" role="menu" ref={appearanceSheet}>
                   <SheetGrip />
-                  <button type="button" role="menuitemradio" aria-label="Aydınlık" aria-pressed={currentMode === 'light'} onClick={() => applyThemeMode('light')} />
-                  <button type="button" role="menuitemradio" aria-label="Karanlık" aria-pressed={currentMode === 'dark'} onClick={() => applyThemeMode('dark')} />
-                  <button type="button" role="menuitemradio" aria-label="Sistem" aria-pressed={currentMode === 'system'} onClick={() => applyThemeMode('system')} />
+                  <button type="button" role="menuitemradio" aria-label="Aydınlık" aria-checked={currentMode === 'light'} aria-pressed={currentMode === 'light'} onClick={() => applyThemeMode('light')} />
+                  <button type="button" role="menuitemradio" aria-label="Karanlık" aria-checked={currentMode === 'dark'} aria-pressed={currentMode === 'dark'} onClick={() => applyThemeMode('dark')} />
+                  <button type="button" role="menuitemradio" aria-label="Sistem" aria-checked={currentMode === 'system'} aria-pressed={currentMode === 'system'} onClick={() => applyThemeMode('system')} />
                   <button type="button" role="menuitem" aria-label="Tema" onClick={() => setIsThemePaletteOpen(true)} />
                 </div>
               )}
@@ -624,6 +635,7 @@ export const BloggerHeader: React.FC<BloggerHeaderProps> = ({
                 className={`head-action-btn ${isTranslateOpen ? 'is-active' : ''}`}
                 title="Dili Çevir"
                 aria-label="Dili Çevir"
+                aria-expanded={isTranslateOpen}
               >
                 <TranslateIcon />
               </button>
