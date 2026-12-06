@@ -72,8 +72,8 @@ export const BloggerMobileNav: React.FC<BloggerMobileNavProps> = ({
   return (
     <nav className="min-[897px]:hidden fixed bottom-0 inset-x-0 z-40 select-none pb-safe">
       {/* Blogger .mobC container */}
-      <div className="mob-nav-bar relative w-full bg-[#1e1e1e] px-2 py-1.5">
-        <ul className="flex items-center justify-around h-[42px] m-0 p-0 list-none">
+      <div className="mob-nav-bar hig-glass-bar relative w-full bg-[#1e1e1e] px-2 py-1.5">
+        <ul className="flex items-center justify-around h-[44px] m-0 p-0 list-none">
           {navItems.map((item) => {
             const Icon = item.icon;
 
@@ -85,8 +85,9 @@ export const BloggerMobileNav: React.FC<BloggerMobileNavProps> = ({
                 <button
                   onClick={item.onClick}
                   aria-label={item.label}
+                  aria-current={item.isActive ? 'page' : undefined}
                   title={item.label}
-                  className={`group relative inline-flex items-center justify-center w-10 h-10 bg-transparent border-0 rounded-none shadow-none outline-none transition-colors duration-150 active:opacity-70 ${
+                  className={`group relative inline-flex items-center justify-center min-w-[44px] min-h-[44px] w-11 h-11 bg-transparent border-0 rounded-[12px] shadow-none outline-none transition-all duration-150 active:scale-95 active:opacity-75 ${
                     item.isActive
                       ? 'text-[var(--linkC,#9aa0a6)]'
                       : item.isSpecial

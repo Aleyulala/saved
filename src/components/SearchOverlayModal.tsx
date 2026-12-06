@@ -27,7 +27,6 @@ const SEARCH_ENGINES = [
   { name: 'GitHub', url: 'https://github.com/search?q=' },
   { name: 'Hacker News', url: 'https://news.ycombinator.com/' },
   { name: 'Y Combinator', url: 'https://www.ycombinator.com/companies?query=' },
-  { name: 'YouTube', url: 'https://www.youtube.com/results?search_query=' },
   { name: 'DuckDuckGo', url: 'https://duckduckgo.com/?q=' },
   { name: 'Perplexity', url: 'https://www.perplexity.ai/search?q=' },
   { name: 'Yandex', url: 'https://yandex.com/search/?text=' },

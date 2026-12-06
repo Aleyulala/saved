@@ -65,6 +65,7 @@ export const BloggerSidebar: React.FC<BloggerSidebarProps> = ({
   const [gelistiriciOpen, setGelistiriciOpen] = useState(false);
   const [footerSlideIndex, setFooterSlideIndex] = useState(0);
   const [socSlideIndex, setSocSlideIndex] = useState(0);
+  const [isMotionPaused, setIsMotionPaused] = useState(false);
 
   const sidebarSocialLinks = [
     { name: 'Instagram', href: 'https://www.instagram.com/aleyul.ala/', icon: InstagramIcon },
@@ -77,22 +78,30 @@ export const BloggerSidebar: React.FC<BloggerSidebarProps> = ({
 
   React.useEffect(() => {
     const timer = setInterval(() => {
+      if (isMotionPaused || window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
       setFooterSlideIndex(prev => (prev + 1) % 3);
     }, 4500);
     return () => clearInterval(timer);
-  }, []);
+  }, [isMotionPaused]);
 
   React.useEffect(() => {
     const timer = setInterval(() => {
+      if (isMotionPaused || window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
       setSocSlideIndex(prev => (prev + 1) % 6);
     }, 5000);
     return () => clearInterval(timer);
-  }, []);
+  }, [isMotionPaused]);
 
   // 1. ÇEKMECE KAPALIYKEN: Daraltılmış 75px Mini Bar (negron.xml 1:1 Masaüstü Rail Modu)
   if (isCollapsed) {
     return (
-      <aside className="w-[75px] bg-[#1e1e1e] border-0 flex flex-col justify-between h-[calc(100vh-60px)] shrink-0 select-none transition-all duration-300 ease-in-out relative z-30">
+      <aside
+        onMouseEnter={() => setIsMotionPaused(true)}
+        onMouseLeave={() => setIsMotionPaused(false)}
+        onFocusCapture={() => setIsMotionPaused(true)}
+        onBlurCapture={() => setIsMotionPaused(false)}
+        className="w-[75px] bg-[#1e1e1e] border-0 flex flex-col justify-between h-[calc(100vh-60px)] shrink-0 select-none transition-all duration-300 ease-in-out relative z-30"
+      >
         
         {/* Üst Menü İkonları (.mnMen .mnMn Rail — negron.xml 1:1: padding 20px 0, 40px butonlar, 18px ikonlar) */}
         <div className="py-5 flex-1 overflow-visible flex flex-col items-center">
@@ -290,7 +299,13 @@ export const BloggerSidebar: React.FC<BloggerSidebarProps> = ({
 
   // 2. ÇEKMECE AÇIKKEN: Genişletilmiş 230px Tam Menü (negronn.xml 1:1)
   return (
-    <aside className="w-[230px] bg-[#1e1e1e] border-0 flex flex-col justify-between h-[calc(100vh-60px)] shrink-0 text-xs select-none transition-all duration-300 ease-in-out">
+    <aside
+      onMouseEnter={() => setIsMotionPaused(true)}
+      onMouseLeave={() => setIsMotionPaused(false)}
+      onFocusCapture={() => setIsMotionPaused(true)}
+      onBlurCapture={() => setIsMotionPaused(false)}
+      className="w-[230px] bg-[#1e1e1e] border-0 flex flex-col justify-between h-[calc(100vh-60px)] shrink-0 text-xs select-none transition-all duration-300 ease-in-out"
+    >
       
       {/* Menü Öğeleri (.mnMen) */}
       <div className="p-3 space-y-4 overflow-y-auto flex-1">
