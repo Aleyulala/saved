@@ -76,11 +76,11 @@ export const BloggerFooter: React.FC<BloggerFooterProps> = ({
               {/* RSS Feed Bağlantısı (GitHub Native Atom / RSS Akışı) */}
               <div className="pt-1">
                 <a
-                  href="https://github.com/Aleyulala/saved/commits/main.atom"
+                  href="https://script.google.com/macros/s/AKfycbyaUSFxtkX8oUuB5OksKBqPIarPwpV_DRiCvpyElHYUG3m-l1Rv1vw_GTsIjYt4vJ5V/exec?source=ali"
                   target="_blank"
                   rel="noopener noreferrer"
                   className="inline-flex items-center gap-1.5 text-xs text-[#989b9f] hover:text-[var(--linkC,#9aa0a6)] transition-colors"
-                  title="GitHub SAVED RSS/Atom Akışı"
+                  title="Feed"
                 >
                   <Rss className="w-3.5 h-3.5" />
                   <span>Feed</span>
