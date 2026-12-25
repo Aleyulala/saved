@@ -1,41 +1,12 @@
-import { BloggerPager } from './BloggerPager';
-import React, { useRef, useState, useMemo, useEffect } from 'react';
-import { 
-  Home, 
-  Hash, 
-  Clock, 
-  ChevronLeft,
-  ChevronRight, 
-  SlidersHorizontal,
-  Plus,
-  Calendar,
-  Newspaper
-} from 'lucide-react';
+import React, { useState, useMemo, useEffect } from 'react';
 import { CollectionItem, LinkItem } from '../types';
-import { formatBlogDate, getDomain, getFaviconUrl } from '../utils/favicon';
-import { getAuthorData } from '../utils/bloggerAuthors';
-import { DashboardItem } from './DashboardItem';
 import { LinkCard } from './LinkCard';
 import { BloggerHeroSlider } from './BloggerHeroSlider';
-import { BloggerOffTopicSlider } from './BloggerOffTopicSlider';
 import { BloggerNotificationBar } from './BloggerNotificationBar';
+import { BloggerPager } from './BloggerPager';
 import { MediaItem } from './UniversalMediaModal';
-import { 
-  Link21Icon, 
-  Folder2Icon, 
-  FolderFavoriteIcon,
-  Verify1Icon,
-  EyeIcon,
-  ChatBloggerIcon,
-  MessageNotif1Icon,
-  ArchiveIcon,
-  ArchiveAddIcon,
-  ArchiveTickIcon,
-  RankingIcon,
-  DocumentIcon
-} from './BloggerIcons';
-import { BrandLogoCard } from './BrandLogoCard';
-import { openContact } from '../utils/contact';
+import { Akis } from './Akis';
+import { Cizim, Serit, bloklar, cizimSec } from './Kare';
 
 interface DashboardViewProps {
   links: LinkItem[];
@@ -88,14 +59,14 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
   const sortedCollections = useMemo(() => {
     const list = [...collections];
     list.sort((a, b) => {
-      const isA = a.name.toLowerCase().includes('konu');
-      const isB = b.name.toLowerCase().includes('konu');
+      const isA = a.name.toLowerCase().includes('konu dışı');
+      const isB = b.name.toLowerCase().includes('konu dışı');
       if (isA && !isB) return -1;
       if (!isA && isB) return 1;
       return 0;
     });
 
-    if (!list.some(c => c.name.toLowerCase().includes('konu'))) {
+    if (!list.some(c => c.name.toLowerCase().includes('konu dışı'))) {
       list.unshift({
         id: -999,
         name: 'Konu Dışı',
@@ -108,10 +79,10 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
     return list;
   }, [collections]);
 
-  // Featured Pinned Post (first pinned Linkwarden bookmark)
-  const pinnedPost = activeLinks.find(l => l.isPinned && l.thumbnail) || activeLinks.find(l => l.isPinned) || activeLinks[0];
+  // Sabitlenen bağlantılar (en çok 15 kare: üç dolu blok); son sabitlenen başta
+  const pinned = useMemo(() => activeLinks.filter(l => l.isPinned).sort((a, b) => (b.pinnedAt ?? b.updatedAt) - (a.pinnedAt ?? a.updatedAt)).slice(0, 15), [links]);
 
-  // Group links by collection with Konu Dışı fallback guarantee
+  // Koleksiyonların gerçek üyeleri (karelerdeki sayılar buradan gelir)
   const linksByCollection = useMemo(() => {
     const map: Record<number, LinkItem[]> = {};
     activeLinks.forEach(l => {
@@ -120,22 +91,8 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
         map[l.collectionId].push(l);
       }
     });
-
-    // Konu Dışı koleksiyonunun bağlantılarını garantile
-    const konuCol = sortedCollections.find(c => c.name.toLowerCase().includes('konu'));
-    if (konuCol && konuCol.id) {
-      if (!map[konuCol.id] || map[konuCol.id].length === 0) {
-        const fallback = activeLinks.filter(l => 
-          l.tags.some(t => t.toLowerCase().includes('konu') || t.toLowerCase().includes('forum') || t.toLowerCase().includes('sozluk') || t.toLowerCase().includes('topluluk')) ||
-          l.title.toLowerCase().includes('forum') ||
-          l.title.toLowerCase().includes('sohbet') ||
-          (l.collectionId && collectionMap.get(l.collectionId)?.name.toLowerCase() === 'forum')
-        );
-        map[konuCol.id] = fallback.length > 0 ? fallback : activeLinks.slice(0, 10);
-      }
-    }
     return map;
-  }, [activeLinks, sortedCollections, collectionMap]);
+  }, [links]);
 
   // Sayfalama (Blogger Plus UI 1 2 3 4 5... Pager Motoru)
   const POSTS_PER_PAGE = 6;
@@ -169,34 +126,35 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
     return () => window.removeEventListener('popstate', handleUrlChange);
   }, []);
 
-  // Toplam sayfa sayısı (en az 5 sayfa sekmesi sunacak şekilde dinamik)
-  const totalPages = useMemo(() => {
-    const availableCount = activeLinks.filter(l => pinnedPost ? l.id !== pinnedPost.id : true).length;
-    const postPages = Math.ceil(Math.max(1, availableCount) / POSTS_PER_PAGE);
-    const catPages = Math.max(1, sortedCollections.length);
-    return Math.max(5, Math.min(catPages, postPages));
-  }, [activeLinks, pinnedPost, sortedCollections.length]);
+  const totalPages = Math.max(1, Math.ceil(activeLinks.length / POSTS_PER_PAGE));
 
   // Geçerli sayfanın gönderileri (En Son Yayınlar: Sayfaya göre 6'şar 6'şar değişir)
   const latestPosts = useMemo(() => {
-    const available = activeLinks.filter(l => pinnedPost ? l.id !== pinnedPost.id : true);
+    const available = [...activeLinks].sort((x, y) => y.createdAt - x.createdAt);
     const startIdx = (currentPage - 1) * POSTS_PER_PAGE;
     const slice = available.slice(startIdx, startIdx + POSTS_PER_PAGE);
     if (slice.length === 0) {
       return available.slice(0, POSTS_PER_PAGE);
     }
     return slice;
-  }, [activeLinks, pinnedPost, currentPage]);
+  }, [links, currentPage]);
 
   // "Konu Dışı" slaydı: Blogger'daki gibi her sayfada, En Son Yayınlar ile sayfalama arasında görünür
   const konuCollection = useMemo(
-    () => sortedCollections.find(c => c.name.toLowerCase().includes('konu')),
+    () => sortedCollections.find(c => c.name.toLowerCase().includes('konu dışı')),
     [sortedCollections]
   );
-  const konuLinks = useMemo(
-    () => (konuCollection?.id ? (linksByCollection[konuCollection.id] || []).slice(0, 12) : []),
-    [konuCollection, linksByCollection]
-  );
+  const konuGercek = (konuCollection?.id && linksByCollection[konuCollection.id]) || null;
+  // Koleksiyon boşsa forum ve sohbet bağlantıları gösterilir; o zaman "Tümü" bütün bağlantılara gider
+  const konuLinks = useMemo(() => {
+    if (konuGercek) return konuGercek.slice(0, 12);
+    const yedek = activeLinks.filter(l =>
+      l.tags.some(t => /konu|forum|sozluk|topluluk/.test(t.toLowerCase())) ||
+      /forum|sohbet/.test(l.title.toLowerCase()) ||
+      (l.collectionId && collectionMap.get(l.collectionId)?.name.toLowerCase() === 'forum')
+    );
+    return (yedek.length > 0 ? yedek : activeLinks).slice(0, 12);
+  }, [konuGercek, links, collectionMap]);
 
   const handlePageChange = (newPage: number) => {
     if (newPage < 1 || newPage > totalPages || newPage === currentPage) return;
@@ -211,171 +169,91 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
       window.history.pushState({}, '', url.toString());
     } catch {}
 
-    const anchor = document.getElementById('latestPostsAnchor');
-    if (anchor) {
-      anchor.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    }
+    const az = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    document.getElementById('latestPostsAnchor')?.scrollIntoView({ behavior: az ? 'instant' : 'smooth', block: 'start' });
   };
 
+  const simdi = new Date();
+  const saat = simdi.getHours();
+  const selam = saat < 5 ? 'İyi geceler' : saat < 11 ? 'Günaydın' : saat < 18 ? 'İyi günler' : 'İyi akşamlar';
+  const rastgele = () => { const l = activeLinks[Math.floor(Math.random() * activeLinks.length)]; if (l) onOpenPostPage(l); };
+  const koleksiyonlar = useMemo(
+    () => collections.map(c => ({ c, n: (c.id && linksByCollection[c.id]?.length) || 0 })).sort((x, y) => y.n - x.n).slice(0, 15),
+    [collections, linksByCollection]
+  );
+  const kisayol: [string, number, string, () => void][] = [
+    ['Tümü', activeLinks.length, 'kristal', () => onNavigateTab?.('links')],
+    ['Sabit', pinnedCount, 'bayrak', () => onNavigateTab?.('pinned')],
+    ['Koleksiyon', collections.length, 'kup', () => onNavigateTab?.('collections_list')],
+    ['Etiket', tagsCount, 'hedef', () => onNavigateTab?.('tags_list')]
+  ];
+  const TAM: Record<string, string> = { 'Tümü': 'Tüm bağlantılar', Sabit: 'Sabitlenenler', Koleksiyon: 'Koleksiyonlar', Etiket: 'Etiketler' };
+
   return (
-    <div className="space-y-6 pb-12">
-      
-      {/* 1. Blogger Üst Bildiri Çubuğu (.ntcW) */}
+    <div className="svAna">
+      <h1 className="sr-only">NESCİONE</h1>
+
+      {/* Başlangıç ekranı: eylemler, canlı kare, selam */}
+      <div className="svPano svUst">
+        <div className="svBlok svIs">
+          <button type="button" className="svKr orta dolu" onClick={onOpenNewLink}><Cizim ad="arti" /><b>Yeni bağlantı</b></button>
+          {kisayol.map(([ad, n, cz, f]) => (
+            <button key={ad} type="button" className="svKr kucuk" onClick={f} title={TAM[ad]} aria-label={`${TAM[ad]}: ${n}`}><Cizim ad={cz} /><i>{n}</i><b>{ad}</b></button>
+          ))}
+        </div>
+        <BloggerHeroSlider collections={collections} onSelectCollection={onViewCollection} onFilterTag={onSelectTag} onOpenMedia={onOpenMedia} />
+        <div className="svBlok svSelam">
+          <div className="svKr orta svGun"><Cizim ad={saat >= 5 && saat < 18 ? 'gunes' : 'ay'} /><b>{selam}</b><small>{simdi.toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', weekday: 'long' })}</small></div>
+          <button type="button" className="svKr orta hafif" onClick={rastgele} disabled={!activeLinks.length}><Cizim ad="simsek" /><b>Şansıma aç</b><small>{activeLinks.length} bağlantıdan biri</small></button>
+        </div>
+      </div>
+
       <BloggerNotificationBar onOpenContact={onOpenContact} />
 
-      {/* 2. Blogger Plus UI Hero Showcase Carousel (.sldW) */}
-      <section aria-label="Hero Carousel" className="w-full">
-        <BloggerHeroSlider
-          collections={collections}
-          onSelectCollection={onViewCollection}
-          onFilterTag={onSelectTag}
-          onOpenMedia={onOpenMedia}
-        />
-      </section>
-
-      {/* 3. Sabitlenmiş Gönderi (Pinned Post - 1:1 Blogger Stili) */}
-      {pinnedPost && (
-        <section aria-label="Sabitlenmiş Gönderi" className="space-y-[21px] pb-4">
-          <div className="flex items-center gap-2">
-            <RankingIcon className="w-5 h-5 text-[var(--linkC,#9aa0a6)]" />
-            <h2 className="text-sm sm:text-base font-bold text-white">
-              Sabitlenmiş Gönderi
-            </h2>
+      {pinned.length > 0 && (
+        <section className="svBol" aria-label="Sabitlenenler">
+          <div className="svB"><h2>Sabitlenenler</h2><button type="button" className="svHep" onClick={() => onNavigateTab?.('pinned')}>Tümü</button></div>
+          <div className="svPano">
+            {bloklar(pinned).map((k, i) => (
+              <div className="svBlok" key={i}>{k.map(({ boy, x }) => <LinkCard key={x.id} link={x} boy={boy} collection={x.collectionId ? collectionMap.get(x.collectionId) : undefined} onOpenPostPage={onOpenPostPage} onTogglePin={onTogglePin} />)}</div>
+            ))}
           </div>
-
-          <article 
-            onClick={() => onOpenPostPage(pinnedPost)}
-            className="group relative bg-transparent border-0 transition-all duration-200 cursor-pointer flex flex-col md:flex-row gap-4 md:gap-[17px] select-none items-stretch"
-          >
-            {/* Sol Görsel / Thumbnail (Blogger FeaturedPost01 1:1 — Temiz görsel, köşe rozet yığını yok) */}
-            <div className="relative w-full md:w-[300px] aspect-[16/9] rounded-[12px] bg-[#1e1e1e] overflow-hidden shrink-0">
-              <div className="pinGrd" aria-hidden="true" />
-              {pinnedPost.thumbnail ? (
-                <img
-                  src={pinnedPost.thumbnail}
-                  alt={pinnedPost.title}
-                  className="w-full h-full object-cover thmb-zoom"
-                  loading="lazy"
-                />
-              ) : (
-                <BrandLogoCard url={pinnedPost.url} title={pinnedPost.title} size="card" />
-              )}
-
-              {/* Blogger XML 1:1 Yer İmleri / Kaydet Butonu (.bm-button — yalnızca üzerine gelince veya kaydedilmişse) */}
-              <div className="tfxM T">
-                <div className="tfxC">
-                  <button
-                    type="button"
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      if (onTogglePin && pinnedPost.id) onTogglePin(pinnedPost.id, pinnedPost.isPinned);
-                    }}
-                    className={`bM bm-button${pinnedPost.isPinned ? ' added' : ''}`}
-                    title={pinnedPost.isPinned ? 'Kaydedildi' : 'Kaydet'}
-                    aria-label={pinnedPost.isPinned ? 'Kaydedildi' : 'Kaydet'}
-                  >
-                    {pinnedPost.isPinned ? <ArchiveTickIcon className="" /> : <ArchiveAddIcon className="" />}
-                    <span className="bMt">{pinnedPost.isPinned ? 'Kaydedildi' : 'Kaydet'}</span>
-                  </button>
-                </div>
-                <div className="tfxC">
-                  <button
-                    type="button"
-                    className="cmnt"
-                    title="Yorumlar — İletişim penceresini açar"
-                    aria-label={`${pinnedPost.commentsCount ?? 0} yorum — İletişim penceresini açar`}
-                    onClick={(e) => {
-                      e.preventDefault();
-                      e.stopPropagation();
-                      openContact();
-                    }}
-                  >
-                    <MessageNotif1Icon className="" />
-                    <span>{pinnedPost.commentsCount ?? 0}</span>
-                  </button>
-                </div>
-              </div>
-            </div>
-
-            {/* Sağ Metin İçeriği (negron.xml 1:1 kutusuz doğrudan akış) */}
-            <div className="pt-0.5 md:pt-4 md:pb-[13px] flex flex-col justify-between flex-1 gap-2.5 min-w-0">
-              <div className="space-y-1.5">
-                <div className="text-[13px] text-[var(--linkC,#9aa0a6)] hover:underline lowercase font-medium">
-                  {pinnedPost.tags[0] || (pinnedPost.collectionId ? collectionMap.get(pinnedPost.collectionId)?.name.toLowerCase() : 'genel')}
-                </div>
-
-                <h3 className="text-lg sm:text-xl font-bold text-white group-hover:text-[var(--linkC,#9aa0a6)] leading-snug transition-colors line-clamp-2">
-                  {pinnedPost.title}
-                </h3>
-
-                {pinnedPost.description && (
-                  <p className="text-[14px] text-[#989b9f] leading-[21px] line-clamp-2">
-                    {pinnedPost.description}
-                  </p>
-                )}
-              </div>
-
-              {/* Alt Satır: Güncellendi Rozeti + Tarih + Daha */}
-              <div className="pt-2 flex items-center justify-between text-xs text-[#9ca3af]">
-                <div className="flex items-center gap-2">
-                  <span className="text-[10px] px-2 py-0.5 rounded bg-[#5f6368] text-white font-semibold">
-                    Güncellendi
-                  </span>
-                  <span className="text-[11px] text-[#71717a]">{formatBlogDate(pinnedPost.createdAt, true)}</span>
-                </div>
-
-                <span className="text-xs text-[#989b9f] group-hover:text-[var(--linkC,#9aa0a6)] group-hover:underline font-medium">
-                  Daha
-                </span>
-              </div>
-            </div>
-          </article>
         </section>
       )}
 
-      {/* Çapa: Sayfa Değiştiğinde Buraya Kay */}
-      <div id="latestPostsAnchor" className="scroll-mt-24" />
-
-      {/* 5. En Son Yayınlar (Latest Posts - 3 Sütunlu Blogger Grid) */}
-      <section aria-label="En Son Yayınlar" className="space-y-3 pt-2">
-        <div className="flex items-center justify-between">
-          <div className="flex items-center gap-2">
-            <DocumentIcon className="w-5 h-5 text-[var(--linkC,#9aa0a6)]" />
-            <h2 className="text-sm sm:text-base font-bold text-white tracking-wide">
-              En Son Yayınlar
-            </h2>
+      {koleksiyonlar.length > 0 && (
+        <section className="svBol" aria-label="Koleksiyonlar">
+          <div className="svB"><h2>Koleksiyonlar</h2><button type="button" className="svHep" onClick={() => onNavigateTab?.('collections_list')}>Tümü</button></div>
+          <div className="svPano">
+            {bloklar(koleksiyonlar).map((k, i) => (
+              <div className="svBlok" key={i}>{k.map(({ boy, x }) => (
+                <button key={x.c.id} type="button" className={`svKr ${boy}${boy === 'kucuk' ? '' : ' hafif'}`} onClick={() => x.c.id && onViewCollection(x.c.id)} title={x.c.name} aria-label={`${x.c.name}: ${x.n} bağlantı`}>
+                  <Cizim ad={cizimSec(x.c.name)} /><i>{x.n}</i><b>{x.c.name}</b>
+                </button>
+              ))}</div>
+            ))}
           </div>
-        </div>
-
-        <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-x-[18px] gap-y-[36px]">
-          {latestPosts.map((post) => (
-            <LinkCard
-              key={post.id}
-              link={post}
-              collection={post.collectionId ? collectionMap.get(post.collectionId) : undefined}
-              onOpenPostPage={onOpenPostPage}
-              onTogglePin={onTogglePin}
-            />
-          ))}
-        </div>
-      </section>
-
-      {/* 5b. Konu Dışı Slaytı (Blogger .sldW kart kaydırıcısı) */}
-      {konuCollection && konuLinks.length > 0 && (
-        <BloggerOffTopicSlider
-          collection={konuCollection}
-          links={konuLinks}
-          onViewAll={() => {
-            if (konuCollection.id && konuCollection.id > 0) onViewCollection(konuCollection.id);
-            else onViewAllRecent();
-          }}
-          onOpenPostPage={onOpenPostPage}
-        />
+        </section>
       )}
 
-      {/* 6. Blogger Plus UI numaralı sayfalama ile birebir aynı (BloggerPager) */}
-      <BloggerPager current={currentPage} total={totalPages} onChange={handlePageChange} />
+      {/* Çapa: sayfa değişince buraya kayılır */}
+      <div id="latestPostsAnchor" />
+      <section className="svBol" aria-label="En son eklenenler">
+        <div className="svB"><h2>En son eklenenler</h2><button type="button" className="svHep" onClick={onViewAllRecent}>Tümü</button></div>
+        <div className="svPano">
+          {[0, 2, 4].map(i => latestPosts.slice(i, i + 2)).filter(k => k.length).map((k, i) => (
+            <div className="svBlok" key={i}>{k.map(p => <LinkCard key={p.id} link={p} boy={k.length > 1 ? 'orta' : 'genis'} collection={p.collectionId ? collectionMap.get(p.collectionId) : undefined} onOpenPostPage={onOpenPostPage} onTogglePin={onTogglePin} />)}</div>
+          ))}
+        </div>
+        <BloggerPager current={currentPage} total={totalPages} onChange={handlePageChange} />
+      </section>
 
+      <Akis arada={konuCollection && konuLinks.length > 0 ? (
+        <Serit id="akKonu" baslik={konuCollection.name} adet={konuLinks.length}
+          ek={<button type="button" className="svHep" onClick={() => (konuGercek && konuCollection.id ? onViewCollection(konuCollection.id) : onViewAllRecent())}>Tümü</button>}>
+          {konuLinks.map(l => <LinkCard key={l.id} link={l} onOpenPostPage={onOpenPostPage} onTogglePin={onTogglePin} />)}
+        </Serit>
+      ) : null} />
     </div>
   );
 };

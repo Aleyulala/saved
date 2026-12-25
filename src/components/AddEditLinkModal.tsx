@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { FullscreenModal } from './FullscreenModal';
 import { StBody, StTop, StCard, StGroup, StItem, StRow, StSwitch, Ico } from './SettingsKit';
+import { ozNot } from '../utils/kayit';
 import { CollectionItem, LinkItem, TagItem } from '../types';
 import { getDomain } from '../utils/favicon';
 import { resolveRss, discoverRss, getCandidateRssUrls } from '../utils/rssResolver';
@@ -51,7 +52,7 @@ export const AddEditLinkModal: React.FC<AddEditLinkModalProps> = ({
       setShowCandidates(false);
       setCollectionId(editingLink.collectionId);
       setTags(editingLink.tags || []);
-      setNotes(editingLink.notes || '');
+      setNotes(ozNot(editingLink.notes));
       setIsPinned(editingLink.isPinned || false);
     } else {
       setUrl('');
@@ -153,7 +154,7 @@ export const AddEditLinkModal: React.FC<AddEditLinkModalProps> = ({
   const domain = url.trim() ? getDomain(url.trim().startsWith('http') ? url.trim() : 'https://' + url.trim()) : '';
 
   return (
-    <FullscreenModal id="editLinkModal" title={editingLink ? '#Düzenle' : '#Yeni Bağlantı'} ariaLabel={editingLink ? 'Bağlantıyı düzenle' : 'Yeni bağlantı'} maxWidth="max-w-[720px]" onClose={onClose}>
+    <FullscreenModal id="editLinkModal" title={editingLink ? 'Düzenle' : 'Yeni bağlantı'} ariaLabel={editingLink ? 'Bağlantıyı düzenle' : 'Yeni bağlantı'} maxWidth="max-w-[720px]" onClose={onClose}>
       <StBody as="form" onSubmit={handleSubmit}>
         <StTop
           title={editingLink ? 'Bağlantıyı düzenle' : 'Yeni bağlantı'}

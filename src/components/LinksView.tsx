@@ -1,24 +1,10 @@
 import { BloggerPager } from './BloggerPager';
 import React, { useState, useEffect } from 'react';
-import { 
-  Search, 
-  LayoutGrid, 
-  List, 
-  ArrowUpDown, 
-  Plus, 
-  Bookmark, 
-  Folder,
-  Hash,
-  Star,
-  Trash2,
-  ChevronLeft,
-  ChevronRight,
-  ChevronsLeft,
-  ChevronsRight
-} from 'lucide-react';
+import { Search, LayoutGrid, List, Plus, Trash2 } from 'lucide-react';
 import { CollectionItem, LinkItem, SortOption, ViewMode } from '../types';
 import { LinkCard } from './LinkCard';
 import { MobileLinkItem } from './MobileLinkItem';
+import { Cizim } from './Kare';
 
 interface LinksViewProps {
   title: string;
@@ -86,165 +72,61 @@ export const LinksView: React.FC<LinksViewProps> = ({
     if (page < 1 || page > totalPages || page === currentPage) return;
     setCurrentPage(page);
     const container = document.getElementById('mainScrollContainer') || window;
-    container.scrollTo({ top: 0, behavior: 'smooth' });
+    container.scrollTo({ top: 0, behavior: 'instant' });
   };
 
+  const ikili = Array.from({ length: Math.ceil(paginatedLinks.length / 2) }, (_, i) => paginatedLinks.slice(i * 2, i * 2 + 2));
+  const kol = (l: LinkItem) => (l.collectionId ? collectionMap.get(l.collectionId) : undefined);
+
   return (
-    <div className="space-y-5 pb-24 md:pb-12">
-      
-      {/* Top Header Row */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div>
-          <div className="flex items-center gap-2.5">
-            <h1 className="text-xl sm:text-2xl font-light text-white tracking-tight">
-              {title}
-            </h1>
-            <span className="text-xs font-semibold px-2.5 py-0.5 rounded-[12px] bg-[#252526] border border-transparent text-[#a3a3a3] font-mono">
-              {links.length}
-            </span>
-          </div>
-          {subtitle && (
-            <p className="text-xs text-[#a3a3a3] mt-1">{subtitle}</p>
-          )}
+    <div className="svAna svListe">
+      <div>
+        <div className="svB svBas">
+          <h1>{title}</h1>
+          <span className="svN">{links.length}</span>
+          {isTrashView && onEmptyTrash && links.length > 0 && <button type="button" className="svYeni sil" onClick={onEmptyTrash} title="Çöpü boşalt" aria-label="Çöpü boşalt"><Trash2 /><span>Boşalt</span></button>}
+          {!isTrashView && <button type="button" className="svYeni" onClick={onOpenNewLink} title="Yeni bağlantı"><Plus /><span>Yeni</span></button>}
         </div>
-
-        {/* Action Controls */}
-        <div className="flex items-center gap-2">
-          {isTrashView && onEmptyTrash && links.length > 0 && (
-            <button
-              onClick={onEmptyTrash}
-              className="flex items-center gap-1.5 px-3 py-1.5 rounded-[12px] bg-rose-500/10 text-rose-400 border border-transparent text-xs font-medium hover:bg-rose-500/20 transition-colors cursor-pointer"
-            >
-              <Trash2 className="w-3.5 h-3.5" />
-              <span>Çöpü Boşalt</span>
-            </button>
-          )}
-
-          {/* Sort Dropdown */}
-          <div className="relative">
-            <select
-              value={sortBy}
-              onChange={(e) => onSortByChange(e.target.value as SortOption)}
-              className="appearance-none pl-8 pr-7 py-1.5 rounded-[12px] bg-[#252526] border border-transparent text-xs text-[#d4d4d4] hover:bg-[#2d2d30] cursor-pointer focus:outline-none focus:ring-1 focus:ring-[#38bdf8]"
-            >
-              <option value="date_desc">En Yeni</option>
-              <option value="date_asc">En Eski</option>
-              <option value="title_asc">Başlık (A-Z)</option>
-              <option value="title_desc">Başlık (Z-A)</option>
-              <option value="domain">Alan Adı</option>
-            </select>
-            <ArrowUpDown className="w-3.5 h-3.5 absolute left-2.5 top-1/2 -translate-y-1/2 text-[#737373] pointer-events-none" />
-          </div>
-
-          {/* View Mode Toggle */}
-          <div className="flex items-center bg-[#252526] border border-transparent p-0.5 rounded-[12px]">
-            <button
-              onClick={() => onViewModeChange('grid')}
-              className={`p-1.5 rounded-[12px] text-xs transition-colors cursor-pointer ${
-                viewMode === 'grid'
-                  ? 'bg-[#333333] text-[#38bdf8] shadow-xs'
-                  : 'text-[#737373] hover:text-white'
-              }`}
-              title="Kart Görünümü"
-            >
-              <LayoutGrid className="w-3.5 h-3.5" />
-            </button>
-            <button
-              onClick={() => onViewModeChange('list')}
-              className={`p-1.5 rounded-[12px] text-xs transition-colors cursor-pointer ${
-                viewMode === 'list'
-                  ? 'bg-[#333333] text-[#38bdf8] shadow-xs'
-                  : 'text-[#737373] hover:text-white'
-              }`}
-              title="Liste Görünümü"
-            >
-              <List className="w-3.5 h-3.5" />
-            </button>
-          </div>
-
-          {/* New Link Button */}
-          {!isTrashView && (
-            <button
-              onClick={onOpenNewLink}
-              className="flex items-center gap-1.5 px-3 py-1.5 rounded-[12px] bg-[#7dd3fc] hover:bg-[#38bdf8] text-[#0f172a] font-bold text-xs shadow-sm shadow-sky-500/20 active:scale-98 transition-all cursor-pointer"
-            >
-              <Plus className="w-4 h-4 stroke-[2.5]" />
-              <span className="hidden sm:inline">Yeni Bağlantı</span>
-            </button>
-          )}
+        {subtitle && <p className="svAlt1">{subtitle}</p>}
+        <div className="svArac">
+          <label className="svArk"><Search aria-hidden="true" /><input type="text" value={searchQuery} onChange={(e) => onSearchChange(e.target.value)} placeholder="Başlık, adres ya da açıklama" aria-label="Bağlantılarda ara" /></label>
+          <select value={sortBy} onChange={(e) => onSortByChange(e.target.value as SortOption)} aria-label="Sıralama">
+            <option value="date_desc">En yeni</option>
+            <option value="date_asc">En eski</option>
+            <option value="title_asc">A'dan Z'ye</option>
+            <option value="title_desc">Z'den A'ya</option>
+            <option value="domain">Alan adı</option>
+          </select>
+          <button type="button" className={`svKd${viewMode === 'grid' ? ' on' : ''}`} aria-pressed={viewMode === 'grid'} onClick={() => onViewModeChange('grid')} title="Kareler" aria-label="Kareler"><LayoutGrid /></button>
+          <button type="button" className={`svKd${viewMode === 'list' ? ' on' : ''}`} aria-pressed={viewMode === 'list'} onClick={() => onViewModeChange('list')} title="Liste" aria-label="Liste"><List /></button>
         </div>
       </div>
 
-      {/* Search Bar */}
-      <div className="relative">
-        <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-[#737373]">
-          <Search className="w-4 h-4" />
-        </div>
-        <input
-          type="text"
-          value={searchQuery}
-          onChange={(e) => onSearchChange(e.target.value)}
-          placeholder="Bağlantı başlığı, URL veya açıklamasında ara..."
-          className="w-full pl-10 pr-4 py-2 text-xs rounded-[12px] bg-[#252526] border border-transparent focus:border-[#38bdf8]/50 text-white placeholder-[#737373] focus:outline-none transition-colors"
-        />
-      </div>
-
-      {/* Grid or List of Paginated Links */}
       {paginatedLinks.length > 0 ? (
         viewMode === 'grid' ? (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
-            {paginatedLinks.map((link) => (
-              <LinkCard
-                key={link.id}
-                link={link}
-                collection={link.collectionId ? collectionMap.get(link.collectionId) : undefined}
-                onTogglePin={onTogglePin}
-                onToggleRead={onToggleRead}
-                onToggleArchive={onToggleArchive}
-                onMoveToTrash={onMoveToTrash}
-                onRestoreFromTrash={onRestoreFromTrash}
-                onPermanentDelete={onPermanentDelete}
-                onEdit={onEditLink}
-                onOpenDetail={onOpenDetail}
-              />
+          <div className="svPano">
+            {ikili.map((k, i) => (
+              <div className="svBlok" key={i}>
+                {k.map((link) => (
+                  <LinkCard key={link.id} link={link} boy={k.length > 1 ? 'orta' : 'genis'} collection={kol(link)} onTogglePin={onTogglePin} onRestoreFromTrash={onRestoreFromTrash} onPermanentDelete={onPermanentDelete} onOpenDetail={onOpenDetail} />
+                ))}
+              </div>
             ))}
           </div>
         ) : (
-          <div className="space-y-2">
-            {paginatedLinks.map((link) => (
-              <MobileLinkItem
-                key={link.id}
-                link={link}
-                collection={link.collectionId ? collectionMap.get(link.collectionId) : undefined}
-                onOpenDetail={onOpenDetail}
-              />
-            ))}
+          <div className="svYer">
+            {paginatedLinks.map((link) => <MobileLinkItem key={link.id} link={link} collection={kol(link)} onOpenDetail={onOpenDetail} onRestoreFromTrash={onRestoreFromTrash} onPermanentDelete={onPermanentDelete} />)}
           </div>
         )
       ) : (
-        <div className="text-center py-16 px-4 bg-[#252526]/40 border border-dashed border-[#333333] rounded-[12px]">
-          <Bookmark className="w-8 h-8 text-[#525252] mx-auto mb-3" />
-          <p className="text-sm font-medium text-[#d4d4d4] mb-1">
-            {searchQuery ? 'Aramayla eşleşen bağlantı bulunamadı' : 'Burada henüz bir bağlantı yok'}
-          </p>
-          <p className="text-xs text-[#737373] mb-4">
-            Yeni bir yer imi ekleyerek başlayabilirsiniz.
-          </p>
-          {!searchQuery && !isTrashView && (
-            <button
-              onClick={onOpenNewLink}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-[12px] bg-[#7dd3fc] text-[#0f172a] font-bold text-xs cursor-pointer"
-            >
-              <Plus className="w-4 h-4" />
-              <span>Yeni Bağlantı</span>
-            </button>
-          )}
+        <div className="svBos">
+          <Cizim ad={searchQuery ? 'hedef' : 'kristal'} />
+          <p>{searchQuery ? 'Aramayla eşleşen bağlantı yok.' : isTrashView ? 'Çöp kutusu boş.' : 'Burada henüz bağlantı yok.'}</p>
+          {!searchQuery && !isTrashView && <button type="button" className="svDg" onClick={onOpenNewLink}>Yeni bağlantı</button>}
         </div>
       )}
 
-      {/* Blogger Plus UI numaralı sayfalama ile birebir aynı (BloggerPager) */}
       <BloggerPager current={currentPage} total={totalPages} onChange={handlePageChange} />
-
     </div>
   );
 };

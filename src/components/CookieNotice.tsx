@@ -46,15 +46,14 @@ export const CookieNotice: React.FC<CookieNoticeProps> = ({ onOpenPolicy }) => {
   if (!open) return null;
 
   return (
-    <FullscreenModal id="cookieNotice" title="#Çerez" ariaLabel="Çerez Politikası" maxWidth="max-w-[520px]" onClose={accept}>
-      <h2 className="text-lg font-bold text-white px-1 pb-3">Çerez Politikası</h2>
-      <p className="px-1 text-[15px] leading-[1.8] text-[#d4d4d4]">
+    <FullscreenModal id="cookieNotice" title="Çerezler" ariaLabel="Çerez Politikası" maxWidth="max-w-[520px]" onClose={accept}>
+      <p className="px-1 text-[15px] leading-[1.8] text-yazi">
         Tercihlerinizi hatırlamak ve sitemizi kullanma deneyiminizi iyileştirmek için tarayıcınızda yerel depolama ve çerezler kullanıyoruz; buna Google Çeviri dil tercihi de dahildir.
         <button
           type="button"
           data-cookie-accept
           onClick={accept}
-          className="inline ml-1.5 p-0 bg-transparent border-0 font-bold text-[var(--linkC,#60cdff)] hover:underline cursor-pointer rounded focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--linkC,#60cdff)] focus-visible:outline-offset-2"
+          className="inline ml-1.5 p-0 bg-transparent border-0 font-bold text-[var(--ay)] hover:underline cursor-pointer rounded-[4px] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--linkC,#60cdff)] focus-visible:outline-offset-2"
         >
           Tamam, anladım.
         </button>
@@ -63,7 +62,7 @@ export const CookieNotice: React.FC<CookieNoticeProps> = ({ onOpenPolicy }) => {
         <a
           href="?view=privacy"
           onClick={(e) => { e.preventDefault(); setOpen(false); onOpenPolicy(); }}
-          className="inline-flex items-center gap-1.5 mt-4 px-1 text-sm font-semibold text-[var(--linkC,#60cdff)] no-underline hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--linkC,#60cdff)] focus-visible:outline-offset-2 rounded"
+          className="inline-flex items-center gap-1.5 mt-4 px-1 text-sm font-semibold text-[var(--ay)] no-underline hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--linkC,#60cdff)] focus-visible:outline-offset-2 rounded-[4px]"
         >
           Çerez Politikası <span className="text-lg leading-none">›</span>
         </a>

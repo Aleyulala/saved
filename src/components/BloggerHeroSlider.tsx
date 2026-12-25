@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { CollectionItem } from '../types';
-import { TagBloggerIcon } from './BloggerIcons';
+import { Cizim, Ok, useSerit } from './Kare';
 import { MediaItem } from './UniversalMediaModal';
 
 export interface BloggerSlide {
@@ -122,6 +122,9 @@ const FALLBACK_IMAGE = 'https://images.unsplash.com/photo-1526374965328-7f61d4dc
 
 
 
+/* resim gelmezse arkada görünen çizimler, slayt sırasıyla */
+const CIZ = ['resim', 'yildiz', 'kol', 'cip', 'kulaklik', 'kitap', 'roket', 'hedef', 'kristal', 'kupa'];
+
 interface BloggerHeroSliderProps {
   collections?: CollectionItem[];
   onSelectCollection?: (id: number) => void;
@@ -129,266 +132,102 @@ interface BloggerHeroSliderProps {
   onOpenMedia?: (items: MediaItem[], initialIndex?: number) => void;
 }
 
+/** Geniş canlı kare: parmağı izler, sıradaki resim kenardan görünür, yalnız "1 / 10" yazar. */
 export const BloggerHeroSlider: React.FC<BloggerHeroSliderProps> = ({
   collections = [],
   onSelectCollection,
   onFilterTag,
   onOpenMedia
 }) => {
-  const [currentIndex, setCurrentIndex] = useState(0);
-  const [isPaused, setIsPaused] = useState(false);
-  // Tam ekran medya açıkken arka plan slaytı durur (kayan pencerede devam eder) — Blogger startAutoPlay ile aynı
+  const n = BLOGGER_SLIDES.length;
+  const { yol, no } = useSerit(n);
+  const [dur, setDur] = useState(false);
+  // Tam ekran medya açıkken arkadaki kare durur (kayan pencerede devam eder)
   const [modalOpen, setModalOpen] = useState(false);
   useEffect(() => {
     const on = (e: Event) => { const d = (e as CustomEvent<{ open: boolean; floating: boolean }>).detail; setModalOpen(!!d && d.open && !d.floating); };
     window.addEventListener('saved-modal', on);
     return () => window.removeEventListener('saved-modal', on);
   }, []);
-  // Blogger .sld-car-nav (updateHeroNav) 1:1: aktif çizgi butonu gezinme YÖNÜNÜ gösterir
-  const [navDir, setNavDir] = useState<1 | -1>(1);
-  const touchStartX = useRef<number | null>(null);
-  const touchEndX = useRef<number | null>(null);
-  const didDrag = useRef(false);
 
-  const activeSlide = BLOGGER_SLIDES[currentIndex];
+  const az = () => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+  // Art arda basınca sayım, henüz bitmemiş kaydırmanın gideceği kareden sürer; elle kaydırınca görünen kareye döner
+  const hedef = useRef<number | null>(null);
+  const hedefZ = useRef<number | undefined>(undefined);
+  useEffect(() => () => window.clearTimeout(hedefZ.current), []);
+  const git = (i: number) => {
+    const h = ((i % n) + n) % n;
+    const o = yol.current, k = o?.children[h] as HTMLElement | undefined;
+    if (!o || !k) return;
+    const uzak = Math.abs(h - (hedef.current ?? no)) > 1;
+    hedef.current = h;
+    window.clearTimeout(hedefZ.current);
+    hedefZ.current = window.setTimeout(() => { hedef.current = null; }, 700);
+    o.scrollTo({ left: k.offsetLeft, behavior: az() || uzak ? 'instant' : 'smooth' });
+  };
+  const adim = (d: number) => git((hedef.current ?? no) + d);
 
-  // Auto-play interval
+  // Kendiliğinden geçiş: dokununca, üzerine gelince, sekme gizliyken ve kare ekranda değilken durur
+  const noRef = useRef(0);
+  noRef.current = no;
+  const gitRef = useRef(git);
+  gitRef.current = git;
   useEffect(() => {
-    if (isPaused || modalOpen) return;
+    if (dur || modalOpen || az()) return;
+    const z = window.setInterval(() => {
+      const r = yol.current?.getBoundingClientRect();
+      if (document.hidden || !r || r.bottom < 60 || r.top > window.innerHeight) return;
+      gitRef.current((noRef.current + 1) % n);
+    }, 6000);
+    return () => window.clearInterval(z);
+  }, [dur, modalOpen, n, yol, no]);
+  const devam = useRef<number | undefined>(undefined);
+  const beklet = () => { window.clearTimeout(devam.current); setDur(true); };
+  const birak = () => { window.clearTimeout(devam.current); devam.current = window.setTimeout(() => setDur(false), 4000); };
+  useEffect(() => () => window.clearTimeout(devam.current), []);
 
-    const timer = setInterval(() => {
-      setCurrentIndex((prev) => (prev + 1) % BLOGGER_SLIDES.length);
-      setNavDir(1);
-    }, 5000);
+  const goster = (i: number) => onOpenMedia?.(BLOGGER_SLIDES.map((s) => ({ type: 'image' as const, url: s.imageUrl, title: s.title })), i);
 
-    return () => clearInterval(timer);
-  }, [isPaused, modalOpen, currentIndex]);
-
-  const handlePrev = (e?: React.MouseEvent) => {
-    if (e) e.stopPropagation();
-    setNavDir(-1);
-    setCurrentIndex((prev) => (prev - 1 + BLOGGER_SLIDES.length) % BLOGGER_SLIDES.length);
+  const kategori = (slide: BloggerSlide) => {
+    const c = slide.collectionName && collections.find((x) => x.name.toLowerCase() === slide.collectionName?.toLowerCase());
+    if (c && c.id && onSelectCollection) onSelectCollection(c.id);
+    else onFilterTag?.(slide.category);
   };
 
-  const handleNext = (e?: React.MouseEvent) => {
-    if (e) e.stopPropagation();
-    setNavDir(1);
-    setCurrentIndex((prev) => (prev + 1) % BLOGGER_SLIDES.length);
-  };
-
-  // Touch Swipe handlers
-  const resumeTimer = useRef<number | undefined>(undefined);
-  const handleTouchStart = (e: React.TouchEvent) => {
-    touchStartX.current = e.touches[0].clientX;
-    touchEndX.current = null;
-    didDrag.current = false;
-    window.clearTimeout(resumeTimer.current);
-    setIsPaused(true);
-  };
-
-  const handleTouchMove = (e: React.TouchEvent) => {
-    touchEndX.current = e.touches[0].clientX;
-    if (touchStartX.current !== null && Math.abs(touchStartX.current - touchEndX.current) > 10) {
-      didDrag.current = true;
-    }
-  };
-
-  const handleTouchEnd = () => {
-    resumeTimer.current = window.setTimeout(() => setIsPaused(false), 1000);
-    if (!touchStartX.current || !touchEndX.current) return;
-    const diff = touchStartX.current - touchEndX.current;
-    const threshold = 28;
-
-    if (diff > threshold) {
-      handleNext();
-    } else if (diff < -threshold) {
-      handlePrev();
-    }
-
-    touchStartX.current = null;
-    touchEndX.current = null;
-  };
-
-  // Mouse Drag handlers for desktop
-  const mouseStartX = useRef<number | null>(null);
-  const isMouseDown = useRef(false);
-
-  const handleMouseDown = (e: React.MouseEvent) => {
-    if (e.button !== 0 || (e.target as HTMLElement).closest('a, button, input, label')) return;
-    isMouseDown.current = true;
-    mouseStartX.current = e.clientX;
-    didDrag.current = false;
-  };
-
-  const handleMouseMove = (e: React.MouseEvent) => {
-    if (!isMouseDown.current || mouseStartX.current === null) return;
-    if (Math.abs(mouseStartX.current - e.clientX) > 8) didDrag.current = true;
-  };
-
-  const handleMouseUp = (e?: React.MouseEvent) => {
-    if (isMouseDown.current && mouseStartX.current !== null && e && didDrag.current) {
-      const diff = mouseStartX.current - e.clientX;
-      if (Math.abs(diff) > 28) {
-        if (diff > 0) handleNext();
-        else handlePrev();
-      }
-    }
-    isMouseDown.current = false;
-    mouseStartX.current = null;
-  };
-
-  // Klavye: ← → slayt, F tam ekran (Blogger sldW keydown)
-  const handleKeyDown = (e: React.KeyboardEvent) => {
+  const tus = (e: React.KeyboardEvent) => {
     if (e.ctrlKey || e.metaKey || e.altKey) return;
-    if (e.key === 'ArrowLeft') { e.preventDefault(); handlePrev(); }
-    else if (e.key === 'ArrowRight') { e.preventDefault(); handleNext(); }
-    else if (e.key === 'f' || e.key === 'F') { e.preventDefault(); handleOpenViewer(currentIndex); }
-  };
-
-  const handleOpenViewer = (index: number) => {
-    if (onOpenMedia) {
-      const items: MediaItem[] = BLOGGER_SLIDES.map((s) => ({
-        type: 'image',
-        url: s.imageUrl,
-        title: s.title
-      }));
-      onOpenMedia(items, index);
-    }
-  };
-
-  const handleSlideClick = (index: number) => {
-    if (didDrag.current) return;
-    handleOpenViewer(index);
-  };
-
-  // Navigate to category/collection on click
-  const handleCategoryClick = (e: React.MouseEvent, slide: BloggerSlide) => {
-    e.stopPropagation();
-    if (slide.collectionName && onSelectCollection && collections.length > 0) {
-      const targetCol = collections.find(
-        (c) => c.name.toLowerCase() === slide.collectionName?.toLowerCase()
-      );
-      if (targetCol && targetCol.id) {
-        onSelectCollection(targetCol.id);
-        return;
-      }
-    }
-    if (onFilterTag) {
-      onFilterTag(slide.category);
-    }
+    if (e.key === 'ArrowLeft') { e.preventDefault(); adim(-1); }
+    else if (e.key === 'ArrowRight') { e.preventDefault(); adim(1); }
+    else if (e.key === 'f' || e.key === 'F') { e.preventDefault(); goster(no); }
   };
 
   return (
-    <div className="w-full relative select-none">
-      <div 
-        className="sldW hero-dark-overlay relative w-full overflow-hidden rounded-[12px] bg-[#000000] shadow-[0_4px_20px_rgba(0,0,0,0.12)] group aspect-video cursor-pointer touch-pan-y"
-        onMouseEnter={() => setIsPaused(true)}
-        onMouseLeave={() => {
-          setIsPaused(false);
-          isMouseDown.current = false;
-          mouseStartX.current = null;
-        }}
-        tabIndex={0}
-        role="region"
-        aria-roledescription="carousel"
-        aria-label="Öne çıkanlar"
-        onKeyDown={handleKeyDown}
-        onDragStart={(e) => e.preventDefault()}
-        onTouchStart={handleTouchStart}
-        onTouchMove={handleTouchMove}
-        onTouchEnd={handleTouchEnd}
-        onMouseDown={handleMouseDown}
-        onMouseMove={handleMouseMove}
-        onMouseUp={handleMouseUp}
-        onClick={() => handleSlideClick(currentIndex)}
-      >
-        {/* Slides list */}
-        {BLOGGER_SLIDES.map((slide, idx) => {
-          const isActive = idx === currentIndex;
-          return (
-            <div
-              key={slide.id}
-              className={`sldA absolute inset-0 w-full h-full ${isActive ? 'is-active' : ''}`}
-              aria-hidden={!isActive}
-            >
-              {/* Görsel yüklenemezse görünen degrade zemin */}
-              <div className="absolute inset-0 bg-gradient-to-br from-[#2a2a2e] via-[#1e1e1e] to-[#141416]" />
-              {/* Wallpaper Image (Responsive, razor-sharp, cover) */}
-              <img
-                src={slide.imageUrl}
-                alt={slide.title}
-                className="sldI w-full h-full object-cover object-center"
-                loading={idx === 0 ? 'eager' : 'lazy'}
-                draggable={false}
+    <div className="sldW svSld" role="region" aria-roledescription="carousel" aria-label="Öne çıkanlar" onKeyDown={tus}
+      onMouseEnter={beklet} onMouseLeave={() => setDur(false)} onTouchStart={() => { hedef.current = null; beklet(); }} onTouchEnd={birak} onTouchCancel={birak} onFocusCapture={beklet} onBlurCapture={birak}>
+      <div className="svSldY" ref={yol}>
+        {BLOGGER_SLIDES.map((s, i) => (
+          <figure key={s.id} className="svSldK" aria-hidden={i !== no}>
+            <button type="button" className="svSldR" tabIndex={i === no ? 0 : -1} aria-label={`${s.title}: resmi büyüt`} onClick={() => goster(i)}>
+              <Cizim ad={CIZ[i % CIZ.length]} />
+              <img src={s.imageUrl} alt="" loading={i < 2 ? 'eager' : 'lazy'} draggable={false} referrerPolicy="no-referrer"
                 onError={(e) => {
-                  const target = e.target as HTMLImageElement;
-                  // 1) yedek görsel, 2) o da yüklenmezse görseli gizle (arkadaki degrade görünür)
-                  if (target.dataset.fb !== '1' && target.src !== FALLBACK_IMAGE) {
-                    target.dataset.fb = '1';
-                    target.src = FALLBACK_IMAGE;
-                  } else {
-                    target.style.visibility = 'hidden';
-                  }
-                }}
-              />
-
-              {/* Gradient overlay for contrast */}
-              <div className="sldGrad" />
-            </div>
-          );
-        })}
-
-        {/* Top-Right: Fullscreen / Zoom Lightbox Action Button (.zmVideoBtn 1:1 Blogger) */}
-        <div className="absolute top-3 right-3 sm:top-4 sm:right-4 z-20 opacity-0 group-hover:opacity-100 transition-opacity duration-200">
-          <button
-            type="button"
-            onClick={(e) => {
-              e.stopPropagation();
-              handleOpenViewer(currentIndex);
-            }}
-            className="hero-zoom-btn w-8 h-8 sm:w-9 sm:h-9 rounded-[12px] bg-[rgba(28,30,38,0.78)] hover:bg-[#333333] border border-white/10 text-white flex items-center justify-center transition-all duration-200 active:scale-95 shadow-md backdrop-blur-md cursor-pointer"
-            title="Tam Ekran Vitrini"
-            aria-label="Tam Ekran Vitrini"
-          >
-            <svg viewBox="0 0 24 24" className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth="2">
-              <path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7" />
-            </svg>
-          </button>
-        </div>
-
-        {/* Alt-Sol: .sldTitleWrap > .sldL (16px halka) + .sldT (başlık / alt başlık) — ali-v3.xml 1:1 */}
-        <div className="sldTitleWrap">
-          <button
-            type="button"
-            onClick={(e) => handleCategoryClick(e, activeSlide)}
-            className="sldL"
-            title={activeSlide.collectionName || activeSlide.category}
-            aria-label={activeSlide.collectionName || activeSlide.category}
-          />
-          <div className="sldT">
-            <span className="t">{activeSlide.title}</span>
-            {activeSlide.subtitle && <span className="c">{activeSlide.subtitle}</span>}
-          </div>
-        </div>
-
-        {/* Alt-Orta: .sld-car-nav > .car-btn (28x8, aktif 36) */}
-        <div className="car-nav">
-          <button
-            type="button"
-            onClick={handlePrev}
-            className={`car-btn${navDir === -1 ? ' active' : ''}`}
-            aria-label="Önceki Çizgi Buton"
-            title="Önceki Slayt"
-          />
-          <button
-            type="button"
-            onClick={handleNext}
-            className={`car-btn${navDir === 1 ? ' active' : ''}`}
-            aria-label="Sonraki Çizgi Buton"
-            title="Sonraki Slayt"
-          />
-        </div>
-
+                  const t = e.currentTarget;
+                  // 1) yedek görsel, 2) o da yüklenmezse resim gizlenir, arkadaki çizim görünür
+                  if (t.dataset.fb !== '1' && t.src !== FALLBACK_IMAGE) { t.dataset.fb = '1'; t.src = FALLBACK_IMAGE; }
+                  else t.style.visibility = 'hidden';
+                }} />
+            </button>
+            <figcaption>
+              <span><b>{s.title}</b>{s.subtitle && <small>{s.subtitle}</small>}</span>
+              <button type="button" tabIndex={i === no ? 0 : -1} title={s.collectionName || s.category} aria-label={`${s.collectionName || s.category} bağlantılarını aç`} onClick={() => kategori(s)}><Ok yon={1} /></button>
+            </figcaption>
+          </figure>
+        ))}
+      </div>
+      <span className="svSldN" aria-hidden="true">{no + 1} / {n}</span>
+      <div className="svSldO">
+        <button type="button" title="Önceki" aria-label="Önceki resim" onClick={() => adim(-1)}><Ok yon={-1} /></button>
+        <button type="button" title="Sonraki" aria-label="Sonraki resim" onClick={() => adim(1)}><Ok yon={1} /></button>
       </div>
     </div>
   );

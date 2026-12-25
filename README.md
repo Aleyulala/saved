@@ -13,7 +13,7 @@
 - 🚀 **Giriş Sayfası Yok:** Uygulamayı açtığınız anda hazır. Hesap açma, şifre girme veya oturum yönetimi gerekmez.
 - 🌐 **GitHub Pages Uyumlu:** Tamamen statik istemci tarafı (SPA) mimarisi. Sıfır maliyetle doğrudan GitHub Pages veya herhangi bir statik sunucuda çalışır.
 - 💾 **IndexedDB ile Yerel Depolama:** Verileriniz (`Dexie.js` ile reaktif olarak) tarayıcınızın güvenli yerel hafızasında saklanır. Hiçbir veri harici sunuculara iletilmez.
-- 🗂️ **Koleksiyonlar & Etiketler:** Yer imlerinizi özel renkli koleksiyonlar ve `#etiket`ler ile düzenleyin.
+- 🗂️ **Koleksiyonlar & Etiketler:** Yer imlerinizi koleksiyonlar ve `#etiket`ler ile düzenleyin.
 - 📖 **Okuma Listesi & Arşiv:** Okumak istediğiniz içerikleri "Okuma Listesi"nde tutun, tamamlandığında işaretleyin veya arşivleyin.
 - 🔄 **Tam Veri Taşınabilirliği (İçe/Dışa Aktarma):**
   - **Netscape Bookmark HTML:** Chrome, Firefox, Safari, Edge, Raindrop ve Linkwarden ile tam uyumlu yer imi içe ve dışa aktarımı.

@@ -40,7 +40,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({ isOpen, onClose, o
   };
 
   return (
-    <FullscreenModal id="settingsModal" title="#Ayarlar" ariaLabel="Ayarlar" maxWidth="max-w-[720px]" onClose={onClose}>
+    <FullscreenModal id="settingsModal" title="Ayarlar" ariaLabel="Ayarlar" maxWidth="max-w-[720px]" onClose={onClose}>
       <StBody>
         <StTop
           title="Ayarlar"

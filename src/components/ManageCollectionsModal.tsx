@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { FullscreenModal } from './FullscreenModal';
-import { StBody, StTop, StCard, StGroup, StAct, StRow, Ico, scrollToSection } from './SettingsKit';
+import { StBody, StTop, StCard, StGroup, StAct, StRow, scrollToSection } from './SettingsKit';
+import { Cizim, cizimSec } from './Kare';
 import { CollectionItem } from '../types';
 
 interface ManageCollectionsModalProps {
@@ -70,11 +71,11 @@ export const ManageCollectionsModal: React.FC<ManageCollectionsModalProps> = ({
   };
 
   return (
-    <FullscreenModal id="manageCollectionsModal" title="#Koleksiyonlar" ariaLabel="Koleksiyonları yönet" maxWidth="max-w-[720px]" onClose={onClose}>
+    <FullscreenModal id="manageCollectionsModal" title="Koleksiyonlar" ariaLabel="Koleksiyonları yönet" maxWidth="max-w-[720px]" onClose={onClose}>
       <StBody>
         <StTop
           title="Koleksiyonlar"
-          text="Bağlantılarını klasörler gibi grupla; her koleksiyona bir renk ve kısa açıklama verebilirsin."
+          text="Bağlantılarını klasörler gibi grupla; her koleksiyona kısa bir açıklama verebilirsin."
           nav={[['form', editingId ? 'Düzenle' : 'Yeni'], ['list', `Koleksiyonlar (${collections.length})`]]}
         />
 
@@ -101,25 +102,6 @@ export const ManageCollectionsModal: React.FC<ManageCollectionsModalProps> = ({
                 placeholder="Kısa açıklama"
               />
             </StRow>
-            <StRow label="Renk">
-              <div className="stSwatches" role="radiogroup" aria-label="Renk">
-                {PRESET_COLORS.map(([c, label]) => (
-                  <button
-                    key={c}
-                    type="button"
-                    role="radio"
-                    aria-checked={color === c}
-                    aria-label={label}
-                    title={label}
-                    className={'stSwatch' + (color === c ? ' on' : '')}
-                    style={{ backgroundColor: c }}
-                    onClick={() => setColor(c)}
-                  >
-                    {color === c && <Ico name="check" size={14} />}
-                  </button>
-                ))}
-              </div>
-            </StRow>
             <div className="stBtns">
               {editingId && (
                 <button type="button" className="stBtn" onClick={cancelEdit}>
@@ -139,12 +121,11 @@ export const ManageCollectionsModal: React.FC<ManageCollectionsModalProps> = ({
           ) : (
             <StGroup>
               {collections.map((col) => {
-                const c = col.color || '#38bdf8';
                 return (
                   /* Satırda iç içe düğme olmasın diye satırın kendisi düğme değil; düzenle / sil ayrı düğmeler */
                   <div key={col.id} className="stItem stStatic">
-                    <span className="tIc" style={{ color: c, background: `color-mix(in srgb, ${c} 16%, transparent)` }}>
-                      <Ico name="folder" />
+                    <span className="tIc">
+                      <Cizim ad={cizimSec(col.name)} />
                     </span>
                     <span className="t">
                       <b>{col.name}</b>

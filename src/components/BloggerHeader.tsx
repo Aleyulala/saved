@@ -13,15 +13,17 @@ import {
   EditPostIcon
 } from './BloggerIcons';
 import { LinkItem } from '../types';
-import { getFaviconUrl } from '../utils/favicon';
+import { getDomain } from '../utils/favicon';
 import { BLOGGER_AUTHORS } from '../utils/bloggerAuthors';
 import { useSheet, SheetGrip } from '../utils/sheet';
+import { Cizim } from './Kare';
+import { SiteLogo } from './BrandLogoCard';
 
 const THEME_COLORS = [
-  { id: 0, hex: '#9aa0a6', name: 'Gri (Varsayılan)' },
+  { id: 0, hex: '#9aa0a6', name: 'Gri' },
   { id: 1, hex: '#ea4335', name: 'Kırmızı' },
   { id: 2, hex: '#1e8e3e', name: 'Yeşil' },
-  { id: 3, hex: '#4285f4', name: 'Mavi' },
+  { id: 3, hex: '#4285f4', name: 'Parlak Mavi' },
   { id: 4, hex: '#f9ab00', name: 'Sarı' },
   { id: 5, hex: '#9334e6', name: 'Mor' },
   { id: 6, hex: '#e52592', name: 'Pembe' },
@@ -29,12 +31,29 @@ const THEME_COLORS = [
   { id: 8, hex: '#fa7b17', name: 'Turuncu' },
   { id: 9, hex: '#00897b', name: 'Teal' },
   { id: 10, hex: '#3949ab', name: 'İndigo' },
-  { id: 11, hex: '#1a73e8', name: 'Google Mavi' },
+  { id: 11, hex: '#1a73e8', name: 'Mavi (varsayılan)' },
   { id: 12, hex: '#188038', name: 'Koyu Yeşil' },
   { id: 13, hex: '#1967d2', name: 'Derin Mavi' },
   { id: 14, hex: '#a142f4', name: 'Açık Mor' },
   { id: 15, hex: '#d93025', name: 'Koyu Kırmızı' },
 ];
+
+/** Rengin parlaklığı yüksekse üstüne koyu yazı gelir */
+const koyuYazi = (hex: string): boolean => {
+  const k = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255).map((v) => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4));
+  return 0.2126 * k[0] + 0.7152 * k[1] + 0.0722 * k[2] > 0.184;
+};
+/** Varsayılan renk bütün sitelerimizde aynı mavidir. Eskiden kendiliğinden gri açılan okur bir kez maviye geçer;
+    sonradan griyi seçen gri kalır. */
+const VARSAYILAN = 11;
+const RENK_BAYRAK = 'saved_renk_v1';
+const ilkRenk = (id: number): number => {
+  let yeni = true;
+  try { yeni = localStorage.getItem(RENK_BAYRAK) !== '1'; localStorage.setItem(RENK_BAYRAK, '1'); } catch { /* yok say */ }
+  if (id > 0 && THEME_COLORS[id]) return id;
+  return yeni ? VARSAYILAN : 0;
+};
+const YAZILI: Record<'light' | 'dark' | 'system', [string, string]> = { light: ['Aydınlık', 'gunes'], dark: ['Karanlık', 'ay'], system: ['Sistem', 'cip'] };
 
 const LANGUAGES = [
   { code: 'tr', name: 'Türkçe', native: 'Türkçe' },
@@ -92,10 +111,8 @@ export const BloggerHeader: React.FC<BloggerHeaderProps> = ({
   const [selectedLang, setSelectedLang] = useState<string>('tr');
   const [isDark, setIsDark] = useState<boolean>(true);
   const [isAppearanceOpen, setIsAppearanceOpen] = useState(false);
-  const [isThemePaletteOpen, setIsThemePaletteOpen] = useState(false);
   const [currentMode, setCurrentMode] = useState<'dark' | 'light' | 'system'>('dark');
   const [currentThemeIndex, setCurrentThemeIndex] = useState<number>(0);
-  const [currentThemeColor, setCurrentThemeColor] = useState<string>('#9aa0a6');
   const [isProfileOpen, setIsProfileOpen] = useState(false);
   const translateRef = useRef<HTMLDivElement>(null);
   const appearanceRef = useRef<HTMLDivElement>(null);
@@ -104,7 +121,6 @@ export const BloggerHeader: React.FC<BloggerHeaderProps> = ({
   const [isBookmarkOpen, setIsBookmarkOpen] = useState(false);
 
   const applyThemeColor = (color: string, themeId: number = 0) => {
-    setCurrentThemeColor(color);
     setCurrentThemeIndex(themeId);
     document.documentElement.style.setProperty('--tv-nav-ring', color);
     document.documentElement.style.setProperty('--linkB', color);
@@ -112,6 +128,8 @@ export const BloggerHeader: React.FC<BloggerHeaderProps> = ({
     document.documentElement.style.setProperty('--text-primary', color);
     document.documentElement.style.setProperty('--theme-color', color);
     document.documentElement.style.setProperty('--c', color);
+    // Dolu karelerin üstündeki yazı: açık renkte koyu, koyu renkte beyaz
+    document.documentElement.style.setProperty('--acfg', koyuYazi(color) ? '#000000' : '#ffffff');
 
     // Update root class thX
     const root = document.documentElement;
@@ -129,9 +147,9 @@ export const BloggerHeader: React.FC<BloggerHeaderProps> = ({
       const prev = JSON.parse(localStorage.getItem('PLUS_UI_APPEARANCE') || '{}');
       prev.theme = themeId;
       localStorage.setItem('PLUS_UI_APPEARANCE', JSON.stringify(prev));
-    } catch {}
-    localStorage.setItem('saved_theme_color', color);
-    localStorage.setItem('saved_theme_id', String(themeId));
+      localStorage.setItem('saved_theme_color', color);
+      localStorage.setItem('saved_theme_id', String(themeId));
+    } catch { /* depolama kapalı ya da dolu: renk bu açılışta geçerli */ }
   };
 
   const applyThemeMode = (mode: 'dark' | 'light' | 'system') => {
@@ -156,9 +174,26 @@ export const BloggerHeader: React.FC<BloggerHeaderProps> = ({
       const prev = JSON.parse(localStorage.getItem('PLUS_UI_APPEARANCE') || '{}');
       prev.mode = mode;
       localStorage.setItem('PLUS_UI_APPEARANCE', JSON.stringify(prev));
-    } catch {}
-    localStorage.setItem('saved_theme', mode);
+      localStorage.setItem('saved_theme', mode);
+    } catch { /* depolama kapalı ya da dolu: kip bu açılışta geçerli */ }
+    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', root.classList.contains('lgT') ? '#E4E5E8' : '#0E0F11');
   };
+
+  // "Sistem" seçiliyken telefonun aydınlık/karanlık ayarı değişince sayfa da değişir
+  useEffect(() => {
+    if (currentMode !== 'system') return;
+    const m = window.matchMedia?.('(prefers-color-scheme: dark)');
+    const f = () => applyThemeMode('system');
+    m?.addEventListener?.('change', f);
+    return () => m?.removeEventListener?.('change', f);
+  }, [currentMode]);
+
+  // Sayfanın altındaki "Görünümü düzenle" karesi bu pencereyi açar
+  useEffect(() => {
+    const ac = () => { setIsProfileOpen(false); setIsTranslateOpen(false); setIsBookmarkOpen(false); setIsAppearanceOpen(true); };
+    window.addEventListener('saved:gorunum', ac);
+    return () => window.removeEventListener('saved:gorunum', ac);
+  }, []);
 
   // Initialize theme from PLUS_UI_APPEARANCE / localStorage
   // Mobil alt menüdeki ay (tema) butonu bu olayı gönderir
@@ -178,24 +213,17 @@ export const BloggerHeader: React.FC<BloggerHeaderProps> = ({
         } else {
           applyThemeMode('dark');
         }
-        if (typeof parsed.theme === 'number' && parsed.theme !== 0 && THEME_COLORS[parsed.theme]) {
-          applyThemeColor(THEME_COLORS[parsed.theme].hex, parsed.theme);
-        } else {
-          applyThemeColor('#9aa0a6', 0);
-        }
+        const id = ilkRenk(typeof parsed.theme === 'number' ? parsed.theme : 0);
+        applyThemeColor(THEME_COLORS[id].hex, id);
       } else {
         const savedMode = (localStorage.getItem('saved_theme') as any) || 'dark';
         applyThemeMode(savedMode);
-        const savedId = localStorage.getItem('saved_theme_id');
-        if (savedId !== null && Number(savedId) > 0 && THEME_COLORS[Number(savedId)]) {
-          applyThemeColor(THEME_COLORS[Number(savedId)].hex, Number(savedId));
-        } else {
-          applyThemeColor('#9aa0a6', 0);
-        }
+        const id = ilkRenk(Number(localStorage.getItem('saved_theme_id')) || 0);
+        applyThemeColor(THEME_COLORS[id].hex, id);
       }
     } catch {
       applyThemeMode('dark');
-      applyThemeColor('#9aa0a6', 0);
+      applyThemeColor(THEME_COLORS[VARSAYILAN].hex, VARSAYILAN);
     }
 
     // Check existing Google Translate cookie
@@ -313,116 +341,27 @@ export const BloggerHeader: React.FC<BloggerHeaderProps> = ({
   const hasContextOpen = isAppearanceOpen || isProfileOpen || isTranslateOpen || isBookmarkOpen;
   /* Telefonda açılır menüler alttan açılan sayfa: tutamaçtan ya da başlıktan aşağı çekince kapanır */
   const profileSheet = useSheet<HTMLDivElement>(() => setIsProfileOpen(false));
-  const appearanceSheet = useSheet<HTMLDivElement>(() => { setIsThemePaletteOpen(false); setIsAppearanceOpen(false); });
+  const appearanceSheet = useSheet<HTMLDivElement>(() => setIsAppearanceOpen(false));
   const translateSheet = useSheet<HTMLDivElement>(() => setIsTranslateOpen(false));
 
+  const kapat = () => { setIsProfileOpen(false); setIsAppearanceOpen(false); setIsTranslateOpen(false); setIsBookmarkOpen(false); };
+  const Bas = ({ ad, f }: { ad: string; f: () => void }) => (
+    <div className="popH svPnH"><span>{ad}</span><button type="button" className="svX" aria-label="Kapat" title="Kapat" onClick={f}><CloseIcon className="" /></button></div>
+  );
+
   return (
-    <header className={`hig-glass-bar sticky top-0 ${hasContextOpen ? 'z-[60]' : 'z-40'} w-full h-[60px] bg-[#1e1e1e] border-0 flex items-center select-none`}>
-      
-      {/* 1. Sol Bölüm (.headL — XML 1:1: Desktop/El Konsolunda sabit 230px genişlik, padding-left 20px) */}
-      <div className="flex items-center min-[896px]:w-[230px] shrink-0 pl-4 min-[896px]:pl-5">
-        <button
-          onClick={onToggleSidebar}
-          className="head-action-btn shrink-0"
-          aria-label="Menüyü Aç/Kapat"
-          title="Menüyü Aç/Kapat"
-        >
-          <MenuHamburgerIcon className="w-4 h-4" />
-        </button>
+    <header className={`svUst0 ${hasContextOpen ? 'z-[60]' : 'z-40'}`}>
+      <button type="button" onClick={onToggleSidebar} className="svKd svUstM" aria-label="Menü" title="Menü"><MenuHamburgerIcon className="" /></button>
+      <a href="./" className="svAd" onClick={(e) => { e.preventDefault(); onGoHome(); }} title="Ana sayfa" aria-label="NESCİONE, ana sayfa">NESCİONE</a>
 
-        <a 
-          href="./"
-          onClick={(e) => {
-            e.preventDefault();
-            onGoHome();
-          }}
-          className="cursor-pointer inline-flex items-center group select-none ml-[5px] no-underline"
-          title="Ana Sayfaya Git (NESCİONE)"
-          aria-label="Ana Sayfa"
-        >
-          {/* Typographic Wordmark (Yazı Logo — NESCİONE) */}
-          <span className="font-sans font-medium text-[15px] sm:text-[16px] tracking-[0.04em] uppercase text-white group-hover:text-[var(--linkC,#9aa0a6)] transition-colors duration-300 leading-none">
-            NESCİONE
-          </span>
-          <span className="inline-flex items-center justify-center ml-2 text-white group-hover:text-[var(--linkC,#9aa0a6)] transition-colors duration-300 shrink-0 leading-none" aria-hidden="true">
-            <svg className="w-[14px] h-[14px] text-current stroke-current" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" style={{ shapeRendering: 'geometricPrecision' }}>
-              <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5" />
-            </svg>
-          </span>
-        </a>
+      <div className="svAra">
+        <button type="button" onClick={onOpenSearchModal} title="Ara (Ctrl+K)" aria-label="Ara"><SearchNormalIcon className="" /><span>{searchQuery || 'Ara'}</span>{!searchQuery && <kbd>Ctrl K</kbd>}</button>
+        {searchQuery && <button type="button" className="svAraX" onClick={() => onSearchChange('')} title="Aramayı temizle" aria-label="Aramayı temizle"><CloseIcon className="" /></button>}
       </div>
 
-      {/* 2. Orta Bölüm: Blogger Arama Hapı (Ekranın TAM GEOMETRİK ORTASINDA: absolute left-1/2 -translate-x-1/2 — Blogger 1:1) */}
-      <div className="hidden min-[800px]:flex absolute left-1/2 min-[896px]:left-[calc(50%+42px)] -translate-x-1/2 w-full max-w-[440px] px-2.5 min-w-0 z-10 items-center justify-center h-full pointer-events-none">
-        <div
-          onClick={onOpenSearchModal}
-          role="button"
-          tabIndex={0}
-          aria-label="Ara (Ctrl+K)"
-          onKeyDown={(e) => {
-            if ((e.key === 'Enter' || e.key === ' ') && e.target === e.currentTarget) {
-              e.preventDefault();
-              onOpenSearchModal?.();
-            }
-          }}
-          className="head-search-pill relative flex items-center w-full h-9 rounded-[12px] px-3.5 gap-2.5 bg-[#252526] pointer-events-auto hover:bg-[#28282b] border border-white/[0.08] hover:border-[rgba(96,205,255,0.4)] cursor-pointer group select-none transition-all duration-200"
-          title="Gelişmiş Arama & Bul Paneli (Ctrl+K)"
-        >
-          <span className="text-[#989b9f] group-hover:text-[var(--linkC,#9aa0a6)] transition-colors pointer-events-none shrink-0 flex items-center justify-center">
-            <SearchNormalIcon className="w-[15px] h-[15px]" />
-          </span>
+      {hasContextOpen && <div onClick={kapat} className="head-context-backdrop fixed inset-0 z-40" aria-hidden="true" />}
 
-          <span className="flex-1 text-xs text-[#989b9f] text-left truncate">
-            {searchQuery || 'Bul...'}
-          </span>
-
-          {searchQuery ? (
-            <button
-              type="button"
-              onClick={(e) => {
-                e.stopPropagation();
-                onSearchChange('');
-              }}
-              className="text-[#989b9f] hover:text-white transition-colors shrink-0 cursor-pointer"
-              title="Aramayı Temizle"
-              aria-label="Aramayı Temizle"
-            >
-              <CloseIcon className="w-3.5 h-3.5" />
-            </button>
-          ) : (
-            <kbd className="inline-flex items-center px-[7px] py-[2px] rounded-[4px] text-[9px] font-mono bg-[#1e1e1e] text-[#989b9f] border border-white/[0.06] shrink-0">
-              Ctrl K
-            </kbd>
-          )}
-        </div>
-      </div>
-
-      {/* Backdrop Blur Overlay (.fCls — negron.xml 1:1 context menu açılınca arka planı bulanıklaştırır) */}
-      {hasContextOpen && (
-        <div
-          onClick={() => {
-            setIsProfileOpen(false);
-            setIsAppearanceOpen(false);
-            setIsTranslateOpen(false);
-            setIsBookmarkOpen(false);
-          }}
-          className="head-context-backdrop fixed inset-0 z-40 transition-opacity duration-200"
-          aria-hidden="true"
-        />
-      )}
-
-      {/* 3. Sağ Bölüm: Blogger XML 1:1 .headIc Butonları */}
-      <div className={`flex items-center justify-end shrink-0 pr-3 sm:pr-[15px] gap-1 ml-auto ${hasContextOpen ? '' : 'z-20'}`}>
-        {/* Mobilde Arama Butonu (<800px .headIc .isSrh) */}
-        <button
-          onClick={onOpenSearchModal}
-          className="min-[800px]:hidden head-action-btn"
-          title="Ara"
-          aria-label="Ara"
-        >
-          <SearchNormalIcon className="w-4 h-4" />
-        </button>
-            
+      <div className={`svUstS ${hasContextOpen ? '' : 'z-20'}`}>
             {/* 1. Buton: Yazarlar & Profil (.isPrf - Blogger XML 1:1 yalnızca liste/ana sayfada, yazı detayında yerini .isEditPost alır) */}
             {!isPostDetail && (
             <div className={`relative ${isProfileOpen ? 'z-50' : ''}`} ref={profileRef}>
@@ -432,24 +371,19 @@ export const BloggerHeader: React.FC<BloggerHeaderProps> = ({
                   setIsTranslateOpen(false);
                   setIsProfileOpen(prev => !prev);
                 }}
-                className={`head-action-btn ${isProfileOpen ? 'is-active' : ''}`}
+                className={`svKd ${isProfileOpen ? 'on' : ''}`}
                 title="Yazarlar &amp; Profil"
                 aria-label="Yazarlar"
                 aria-expanded={isProfileOpen}
               >
-                <Profile1Icon className="w-4 h-4" />
+                <Profile1Icon className="" />
               </button>
 
               {/* Blogger XML 1:1 Profil / Yazarlar Açılır Kartı */}
               {isProfileOpen && (
                 <div className="popX popAuthors cSheet" role="dialog" aria-label="Yazarlar" ref={profileSheet}>
                   <SheetGrip />
-                  <div className="popH">
-                    <span>Yazarlar</span>
-                    <button type="button" className="popClose" aria-label="Kapat" onClick={() => setIsProfileOpen(false)}>
-                      <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><line x1="18" y1="6" x2="6" y2="18" /><line x1="6" y1="6" x2="18" y2="18" /></svg>
-                    </button>
-                  </div>
+                  <Bas ad="Yazarlar" f={() => setIsProfileOpen(false)} />
                   <div className="prfC fixC teamPrfWrap popBody flex flex-col gap-2.5">
                     {Object.values(BLOGGER_AUTHORS).map((author) => (
                       <a
@@ -457,23 +391,23 @@ export const BloggerHeader: React.FC<BloggerHeaderProps> = ({
                         href={author.url}
                         target="_blank"
                         rel="noreferrer"
-                        className="prfAuthorBlock block px-3.5 py-3 rounded-[12px] bg-transparent border border-white/[0.07] no-underline text-inherit hover:bg-white/5 transition-all duration-200"
+                        className="prfAuthorBlock block px-3.5 py-3 rounded-[4px] bg-transparent border border-transparent no-underline text-inherit hover:bg-kutu2 transition-all duration-200"
                       >
                         <div className="prfTopRow flex items-center gap-3">
                           <img
                             src={author.avatar}
                             alt={author.name}
-                            className="im w-[39px] h-[39px] rounded-full object-cover shrink-0 border border-white/15"
+                            className="im w-[39px] h-[39px] rounded-full object-cover shrink-0 border border-transparent"
                           />
                           <div className="prfHeadMeta flex flex-col min-w-0">
-                            <span className="prfName flex items-center gap-1 text-[13px] font-bold text-white">
+                            <span className="prfName flex items-center gap-1 text-[13px] font-bold text-yazi">
                               {author.name}
-                              <Verify1Icon className="w-3.5 h-3.5 text-[var(--linkC,#9aa0a6)] shrink-0" />
+                              <Verify1Icon className="w-3.5 h-3.5 text-vurgu shrink-0" />
                             </span>
-                            <span className="prfRole text-[11px] font-medium text-[#989b9f]">{author.role}</span>
+                            <span className="prfRole text-[12px] font-medium text-soluk">{author.role}</span>
                           </div>
                         </div>
-                        <p className="prfBio mt-1.5 mb-0 text-[11.5px] leading-[1.4] text-[#989b9f]">{author.bio}</p>
+                        <p className="prfBio mt-1.5 mb-0 text-[12px] leading-[1.4] text-soluk">{author.bio}</p>
                       </a>
                     ))}
                   </div>
@@ -492,84 +426,27 @@ export const BloggerHeader: React.FC<BloggerHeaderProps> = ({
                   setIsTranslateOpen(false);
                   setIsBookmarkOpen(prev => !prev);
                 }}
-                className={`head-action-btn ${isBookmarkOpen ? 'is-active' : ''}`}
+                className={`svKd ${isBookmarkOpen ? 'on' : ''}`}
                 title="Yer İmleri"
                 aria-label="Yer İmleri"
                 aria-expanded={isBookmarkOpen}
               >
-                <ArchiveIcon className="w-4 h-4" />
+                <ArchiveIcon className="" />
               </button>
 
               {isBookmarkOpen && (
-                <FullscreenModal title="#Yer İmleri" ariaLabel="Yazıları Yer İmlerine Ekle" maxWidth="max-w-xl" onClose={() => setIsBookmarkOpen(false)}>
-                <div className="wBkmX bkmFull">
-                  <div className="bkmWrap">
-                    <div className="bkmH" data-text="Yazıları Yer İmlerine Ekle">
+                <FullscreenModal title="Yer imleri" ariaLabel="Yer imleri" maxWidth="max-w-xl" onClose={() => setIsBookmarkOpen(false)}>
+                <div className="svYer">
+                  {bookmarkedLinks.length === 0 ? (
+                    <div className="svBos"><Cizim ad="bayrak" /><p>Henüz sabitlenmiş bağlantı yok.</p><button type="button" className="svDg" onClick={() => { setIsBookmarkOpen(false); onGoHome(); }}>Ana sayfaya dön</button></div>
+                  ) : bookmarkedLinks.map((l) => (
+                    <div key={l.id} className="svSat">
+                      <button type="button" className="svSatA" onClick={() => { setIsBookmarkOpen(false); if (onOpenBookmarkedPost) onOpenBookmarkedPost(l); else onOpenPinned?.(); }}>
+                        <SiteLogo url={l.url} /><span><b>{l.title || l.url}</b><small>{getDomain(l.url)}</small></span>
+                      </button>
+                      <button type="button" className="svSatX" title="Sabitlemeyi kaldır" aria-label={`${l.title || l.url}: sabitlemeyi kaldır`} onClick={() => { if (onRemoveBookmark && l.id) onRemoveBookmark(l.id, true); }}><CloseIcon className="" /></button>
                     </div>
-                    <div className="bkmC" id="dBmPs">
-                      {bookmarkedLinks.length === 0 ? (
-                        <div className="n">
-                          <svg className="line" viewBox="0 0 24 24" fill="none" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
-                            <g transform="translate(3.650100, 2.749900)">
-                              <path d="M16.51,5.55 L10.84,0.15 C10.11,0.05 9.29,0 8.39,0 C2.1,0 -1.95399252e-14,2.32 -1.95399252e-14,9.25 C-1.95399252e-14,16.19 2.1,18.5 8.39,18.5 C14.69,18.5 16.79,16.19 16.79,9.25 C16.79,7.83 16.7,6.6 16.51,5.55 Z" />
-                              <path d="M10.2839,0.0827 L10.2839,2.7437 C10.2839,4.6017 11.7899,6.1067 13.6479,6.1067 L16.5989,6.1067" />
-                            </g>
-                          </svg>
-                          <p>
-                            <span className="noBookmarkText">Henüz favori makale listeniz yok...</span>
-                          </p>
-                          <button
-                            type="button"
-                            className="viewAllArticles"
-                            onClick={() => {
-                              setIsBookmarkOpen(false);
-                              onGoHome();
-                            }}
-                          >
-                            <span className="viewAllText">Tüm yazıları gör</span>
-                          </button>
-                        </div>
-                      ) : (
-                        bookmarkedLinks.map((l) => (
-                          <div
-                            key={l.id}
-                            className="item"
-                            onClick={() => {
-                              setIsBookmarkOpen(false);
-                              if (onOpenBookmarkedPost) onOpenBookmarkedPost(l);
-                              else if (onOpenPinned) onOpenPinned();
-                            }}
-                          >
-                            <div className="pThmb">
-                              {l.thumbnail ? (
-                                <img src={l.thumbnail} alt={l.title} referrerPolicy="no-referrer" loading="lazy" />
-                              ) : (
-                                <div style={{ width: '100%', height: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                                  <img src={getFaviconUrl(l.url)} alt="" style={{ width: 28, height: 28, objectFit: 'contain', borderRadius: 6 }} onError={(e) => { (e.target as HTMLElement).style.display = 'none'; }} />
-                                </div>
-                              )}
-                            </div>
-                            <div className="itmC">
-                              <div className="itmTtl">{l.title || l.url}</div>
-                              <div className="pLbls">{(l.tags && l.tags[0]) || 'genel'}</div>
-                              <button
-                                type="button"
-                                className="del"
-                                title="Yer imini kaldır"
-                                aria-label="Yer imini kaldır"
-                                onClick={(e) => {
-                                  e.stopPropagation();
-                                  if (onRemoveBookmark && l.id) onRemoveBookmark(l.id, true);
-                                }}
-                              >
-                                <CloseIcon className="" />
-                              </button>
-                            </div>
-                          </div>
-                        ))
-                      )}
-                    </div>
-                  </div>
+                  ))}
                 </div>
                 </FullscreenModal>
               )}
@@ -581,44 +458,33 @@ export const BloggerHeader: React.FC<BloggerHeaderProps> = ({
                 onClick={() => {
                   setIsProfileOpen(false);
                   setIsTranslateOpen(false);
-                  setIsThemePaletteOpen(false);
                   setIsAppearanceOpen(prev => !prev);
                 }}
-                className={`head-action-btn ${isAppearanceOpen ? 'is-active' : ''}`}
+                className={`svKd ${isAppearanceOpen ? 'on' : ''}`}
                 title="Görünüm ve Tema Ayarları"
                 aria-label="Görünüm ve Tema Modu"
                 aria-expanded={isAppearanceOpen}
               >
-                <SunMoonIcon className="w-4 h-4" isDark={isDark} />
+                <SunMoonIcon className="" isDark={isDark} />
               </button>
 
-              {/* Blogger XML 1:1 Görünüm paneli (.aprW) — ikonsuz metin düğmeleri + aktif onay işareti */}
-              {isAppearanceOpen && !isThemePaletteOpen && (
-                <div className="aprX cSheet" data-text="Görünüm" role="menu" ref={appearanceSheet}>
+              {/* Görünüm: üç kare kip, altında tema renkleri */}
+              {isAppearanceOpen && (
+                <div className="popX svGor cSheet" role="dialog" aria-label="Görünüm" ref={appearanceSheet}>
                   <SheetGrip />
-                  <button type="button" role="menuitemradio" aria-label="Aydınlık" aria-checked={currentMode === 'light'} aria-pressed={currentMode === 'light'} onClick={() => applyThemeMode('light')} />
-                  <button type="button" role="menuitemradio" aria-label="Karanlık" aria-checked={currentMode === 'dark'} aria-pressed={currentMode === 'dark'} onClick={() => applyThemeMode('dark')} />
-                  <button type="button" role="menuitemradio" aria-label="Sistem" aria-checked={currentMode === 'system'} aria-pressed={currentMode === 'system'} onClick={() => applyThemeMode('system')} />
-                  <button type="button" role="menuitem" aria-label="Tema" onClick={() => setIsThemePaletteOpen(true)} />
-                </div>
-              )}
-
-              {/* Tema renkleri (.thmW > .thmP) */}
-              {isAppearanceOpen && isThemePaletteOpen && (
-                <div className="thmX cSheet" data-text="Tema" ref={appearanceSheet}>
-                  <SheetGrip />
-                  <div className="thmP">
-                    {THEME_COLORS.map(c => (
-                      <button
-                        key={c.id}
-                        type="button"
-                        className={currentThemeIndex === c.id ? 'on' : ''}
-                        style={{ ['--c' as string]: c.hex } as React.CSSProperties}
-                        onClick={() => applyThemeColor(c.hex, c.id)}
-                        title={c.name}
-                        aria-label={c.name}
-                      />
-                    ))}
+                  <Bas ad="Görünüm" f={() => setIsAppearanceOpen(false)} />
+                  <div className="popBody">
+                    <div className="svGorK" role="radiogroup" aria-label="Aydınlık ya da karanlık">
+                      {(['light', 'dark', 'system'] as const).map((m) => (
+                        <button key={m} type="button" role="radio" aria-checked={currentMode === m} onClick={() => applyThemeMode(m)}><Cizim ad={YAZILI[m][1]} /><b>{YAZILI[m][0]}</b></button>
+                      ))}
+                    </div>
+                    <h3>Tema rengi</h3>
+                    <div className="svGorR" role="radiogroup" aria-label="Tema rengi">
+                      {THEME_COLORS.map((c) => (
+                        <button key={c.id} type="button" role="radio" aria-checked={currentThemeIndex === c.id} style={{ ['--r' as string]: c.hex } as React.CSSProperties} onClick={() => applyThemeColor(c.hex, c.id)} title={c.name} aria-label={c.name} />
+                      ))}
+                    </div>
                   </div>
                 </div>
               )}
@@ -632,18 +498,18 @@ export const BloggerHeader: React.FC<BloggerHeaderProps> = ({
                   setIsAppearanceOpen(false);
                   setIsTranslateOpen(prev => !prev);
                 }}
-                className={`head-action-btn ${isTranslateOpen ? 'is-active' : ''}`}
+                className={`svKd ${isTranslateOpen ? 'on' : ''}`}
                 title="Dili Çevir"
                 aria-label="Dili Çevir"
                 aria-expanded={isTranslateOpen}
               >
-                <TranslateIcon />
+                <TranslateIcon className="" />
               </button>
 
               {isTranslateOpen && (
                 <div className="popX popTrans cSheet" role="menu" aria-label="Çeviri" ref={translateSheet}>
                   <SheetGrip />
-                  <div className="popH"><span>Çeviri</span></div>
+                  <Bas ad="Çeviri" f={() => setIsTranslateOpen(false)} />
                   <div className="popBody popList">
                     {LANGUAGES.map(lang => (
                       <button
@@ -672,11 +538,11 @@ export const BloggerHeader: React.FC<BloggerHeaderProps> = ({
                   setIsTranslateOpen(false);
                   onOpenNewLink();
                 }}
-                className="head-action-btn isEditPost"
+                className="svKd isEditPost"
                 title={postTitle ? `Bağlantıyı Düzenle: ${postTitle}` : 'Konuyu Düzenle'}
                 aria-label="Bağlantıyı Düzenle"
               >
-                <EditPostIcon className="w-4 h-4" />
+                <EditPostIcon className="" />
               </button>
             )}
           </div>

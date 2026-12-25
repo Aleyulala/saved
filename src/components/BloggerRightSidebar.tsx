@@ -1,28 +1,11 @@
 import React, { useRef, useState, useEffect, useMemo } from 'react';
 import { FullscreenModal } from './FullscreenModal';
 import { createPortal } from 'react-dom';
-import { 
-  PulseIcon, 
-  CloseIcon,
-  Verify1Icon,
-  EyeIcon,
-  MessageNotif1Icon,
-  ArchiveIcon,
-  ArchiveAddIcon,
-  ArchiveTickIcon,
-  TagBloggerIcon,
-  ChatBloggerIcon
-} from './BloggerIcons';
-import { 
-  Calendar, 
-  Send,
-  MessageCircle
-} from 'lucide-react';
+import { CloseIcon, ChatBloggerIcon } from './BloggerIcons';
 import { CollectionItem, LinkItem, TagItem } from '../types';
-import { formatBlogDate, getDomain, getFaviconUrl } from '../utils/favicon';
-import { BrandLogoCard } from './BrandLogoCard';
+import { getDomain } from '../utils/favicon';
+import { SiteLogo } from './BrandLogoCard';
 import { APPS_SCRIPT_URL, CONTACT_WIDGET_URL } from '../config';
-import { openContact } from '../utils/contact';
 
 interface BloggerRightSidebarProps {
   pinnedLinks: LinkItem[];
@@ -61,14 +44,6 @@ export const BloggerRightSidebar: React.FC<BloggerRightSidebarProps> = ({
   onCloseDrawer,
   contactOpenSignal = 0
 }) => {
-  // Tags track horizontal slider
-  const tagsTrackRef = useRef<HTMLDivElement>(null);
-  const [tagCanScrollLeft, setTagCanScrollLeft] = useState(false);
-  const [tagCanScrollRight, setTagCanScrollRight] = useState(true);
-  const isDraggingTags = useRef(false);
-  const startTagsX = useRef(0);
-  const startScrollLeft = useRef(0);
-
   // Nsone Bot Carousel Slider states
   const [currentStep, setCurrentStep] = useState<number>(0);
   const [contactName, setContactName] = useState('');
@@ -117,7 +92,8 @@ export const BloggerRightSidebar: React.FC<BloggerRightSidebarProps> = ({
 
     const onGlobalClick = (ev: MouseEvent) => {
       const target = (ev.target as HTMLElement)?.closest('a');
-      if (!target) return;
+      // "Sitelerimiz" karesi sitenin kendisini yeni sekmede açar; öbür Chat bağlantıları pencereyi açar
+      if (!target || target.closest('#akSite')) return;
       const href = target.getAttribute('href') || '';
       if (
         href === '#ContactForm2' ||
@@ -186,43 +162,6 @@ export const BloggerRightSidebar: React.FC<BloggerRightSidebarProps> = ({
   const emailInputRef = useRef<HTMLInputElement>(null);
   const msgInputRef = useRef<HTMLTextAreaElement>(null);
   const submitBtnRef = useRef<HTMLButtonElement>(null);
-
-  const checkTagScroll = () => {
-    if (!tagsTrackRef.current) return;
-    const { scrollLeft, scrollWidth, clientWidth } = tagsTrackRef.current;
-    setTagCanScrollLeft(scrollLeft > 4);
-    setTagCanScrollRight(scrollLeft < scrollWidth - clientWidth - 4);
-  };
-
-  useEffect(() => {
-    checkTagScroll();
-  }, [tags]);
-
-  const handleTagsMouseDown = (e: React.MouseEvent) => {
-    isDraggingTags.current = true;
-    startTagsX.current = e.pageX - (tagsTrackRef.current?.offsetLeft || 0);
-    startScrollLeft.current = tagsTrackRef.current?.scrollLeft || 0;
-  };
-
-  const handleTagsMouseMove = (e: React.MouseEvent) => {
-    if (!isDraggingTags.current || !tagsTrackRef.current) return;
-    e.preventDefault();
-    const x = e.pageX - (tagsTrackRef.current.offsetLeft || 0);
-    const walk = (x - startTagsX.current) * 1.5;
-    tagsTrackRef.current.scrollLeft = startScrollLeft.current - walk;
-    checkTagScroll();
-  };
-
-  const handleTagsMouseUpOrLeave = () => {
-    isDraggingTags.current = false;
-  };
-
-  const scrollTags = (direction: 'left' | 'right') => {
-    if (!tagsTrackRef.current) return;
-    const offset = direction === 'left' ? -180 : 180;
-    tagsTrackRef.current.scrollBy({ left: offset, behavior: 'smooth' });
-    setTimeout(checkTagScroll, 300);
-  };
 
   // Prepare popular posts (top 5 Linkwarden links)
   const popularPosts = useMemo(() => {
@@ -407,29 +346,29 @@ export const BloggerRightSidebar: React.FC<BloggerRightSidebarProps> = ({
     <>
       {/* Nsone Bot Başlığı */}
       <div className="flex items-center gap-3 pb-3 mb-3 pr-10">
-        <div className="relative w-10 h-10 rounded-full bg-[var(--linkC,#9aa0a6)]/20 flex items-center justify-center text-[var(--linkC,#9aa0a6)] shrink-0">
+        <div className="relative w-10 h-10 rounded-full bg-hafif flex items-center justify-center text-vurgu shrink-0">
           <ChatBloggerIcon className="w-5 h-5" />
           <span
-            className="absolute bottom-0 right-0 w-2.5 h-2.5 rounded-full bg-emerald-500 border-2 border-[#252526] shadow-[0_0_8px_rgba(16,185,129,0.6)]"
+            className="absolute bottom-0 right-0 w-2.5 h-2.5 rounded-full bg-hafif border-2 border-transparent"
             title="Çevrimiçi"
           />
         </div>
         <div className="flex flex-col">
-          <span className="font-bold text-white text-sm leading-tight">Nsone Bot</span>
-          <span className="text-emerald-400 text-[11px] font-medium leading-tight">{typingDone ? 'Çevrimiçi' : 'yazıyor...'}</span>
+          <span className="font-bold text-yazi text-sm leading-tight">Nsone Bot</span>
+          <span className="text-vurgu text-[12px] font-medium leading-tight">{typingDone ? 'Çevrimiçi' : 'yazıyor...'}</span>
         </div>
       </div>
 
       {/* Nsone Bot Tane Tane Mesaj Baloncukları (yazıyor... → sırayla belirir) */}
       <div className="flex flex-col gap-1.5 max-w-[96%] mb-3.5">
         {!typingDone && (
-          <div className="cf-typing rounded-[18px_18px_18px_4px] bg-white/[0.06] px-3.5 py-3 w-fit">
+          <div className="cf-typing rounded-[4px] bg-kutu px-3.5 py-3 w-fit">
             <i /><i /><i />
           </div>
         )}
         <div
           style={{ transitionDelay: typingDone ? '0ms' : '0ms' }}
-          className={`rounded-[18px_18px_18px_4px] bg-white/[0.06] p-2.5 px-3.5 text-xs text-slate-200 leading-relaxed shadow-sm transition-all duration-300 ${
+          className={`rounded-[4px] bg-kutu p-2.5 px-3.5 text-xs text-yazi leading-relaxed transition-all duration-300 ${
             typingDone ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-2'
           }`}
         >
@@ -437,7 +376,7 @@ export const BloggerRightSidebar: React.FC<BloggerRightSidebarProps> = ({
         </div>
         <div
           style={{ transitionDelay: typingDone ? '120ms' : '0ms' }}
-          className={`rounded-[4px_18px_18px_4px] bg-white/[0.06] p-2.5 px-3.5 text-xs text-slate-200 leading-relaxed shadow-sm transition-all duration-300 ${
+          className={`rounded-[4px] bg-kutu p-2.5 px-3.5 text-xs text-yazi leading-relaxed transition-all duration-300 ${
             typingDone ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-2'
           }`}
         >
@@ -445,14 +384,14 @@ export const BloggerRightSidebar: React.FC<BloggerRightSidebarProps> = ({
         </div>
         <div
           style={{ transitionDelay: typingDone ? '240ms' : '0ms' }}
-          className={`rounded-[4px_18px_18px_4px] bg-white/[0.06] p-2.5 px-3.5 text-xs text-slate-200 leading-relaxed shadow-sm transition-all duration-300 ${
+          className={`rounded-[4px] bg-kutu p-2.5 px-3.5 text-xs text-yazi leading-relaxed transition-all duration-300 ${
             typingDone ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-2'
           }`}
         >
           <div>Size e-posta adresinizden en kısa sürede dönüş yapacağız.</div>
-          <div className="flex items-center justify-end gap-1 text-[10px] text-white/50 mt-1">
+          <div className="flex items-center justify-end gap-1 text-[12px] text-yazi mt-1">
             <span>Şimdi</span>
-            <svg className="w-3.5 h-3.5 stroke-[#38bdf8] fill-none" strokeWidth="2" viewBox="0 0 24 24">
+            <svg className="w-3.5 h-3.5 stroke-current fill-none" strokeWidth="2" viewBox="0 0 24 24">
               <path d="M18 6L7 17l-5-5M22 10l-7.5 7.5L13 16" />
             </svg>
           </div>
@@ -460,7 +399,7 @@ export const BloggerRightSidebar: React.FC<BloggerRightSidebarProps> = ({
       </div>
 
       {sentSuccess ? (
-        <div className="p-3.5 rounded-xl bg-emerald-500/15 text-emerald-400 text-xs text-center font-medium animate-in fade-in">
+        <div className="p-3.5 rounded-[4px] bg-hafif text-vurgu text-xs text-center font-medium animate-in fade-in">
           Mesajınız başarıyla iletildi! En kısa sürede dönüş yapacağız.
         </div>
       ) : (
@@ -589,7 +528,7 @@ export const BloggerRightSidebar: React.FC<BloggerRightSidebarProps> = ({
 
           {/* Hata Bildirimi */}
           {errorMessage && (
-            <div className="mt-2.5 p-2 rounded-[12px] bg-red-500/10 text-red-400 text-xs text-center font-medium">
+            <div className="mt-2.5 p-2 rounded-[4px] bg-hatah text-hata text-xs text-center font-medium">
               {errorMessage}
             </div>
           )}
@@ -598,184 +537,28 @@ export const BloggerRightSidebar: React.FC<BloggerRightSidebarProps> = ({
     </>
   );
 
-  // showDrawerHeader: "Sağ Panel / Kapat" başlığı yalnızca mobil çekmecede görünür, sayfa akışında değil
-  const renderContent = (showDrawerHeader: boolean) => (
-    <div className="space-y-6 text-xs text-[#a1a1aa] select-none">
-      
-      {/* Mobile Drawer Header (Only when opened as drawer on mobile) */}
-      {showDrawerHeader && onCloseDrawer && (
-        <div className="flex items-center justify-between pb-3 lg:hidden">
-          <div className="flex items-center gap-2">
-            <span className="w-2.5 h-2.5 rounded-full bg-[var(--linkC,#9aa0a6)]" />
-            <h2 className="font-bold text-sm text-white">Sağ Panel</h2>
-          </div>
-          <button
-            onClick={onCloseDrawer}
-            className="p-1.5 rounded-[12px] bg-[#252526] hover:bg-[#333333] text-[#a1a1aa] hover:text-white transition-colors"
-            aria-label="Kapat"
-          >
-            <CloseIcon className="w-4 h-4" />
-          </button>
-        </div>
-      )}
-
-      {/* Widget 1: Popüler Post (#PopularPosts01 - Sıfır Kutu, Kenarlıksız, Doğrudan Sidebar Üzerinde) */}
-      <section aria-label="Popüler Post" className="space-y-4">
-        
-        {/* Başlık: Pulse İkonu + Popüler Post (.title) */}
-        <div className="flex items-center gap-2 mb-[17px]">
-          <PulseIcon className="w-5 h-5 text-[var(--linkC,#9aa0a6)]" />
-          <h2 className="text-[1.15rem] font-bold text-white">
-            Popüler Post
-          </h2>
-        </div>
-
-        {/* Blogger PopularPosts01 Tek Döngü (#1 Büyük Thumbnail + Başlık, #2-#5 Kompakt Liste — Tekrarsız) */}
-        <div className="space-y-[21px]">
-          {listPosts.map((post: LinkItem, idx: number) => {
-            const category = post.tags[0] || 'genel';
-            return (
-              <article
-                key={post.id || idx}
-                onClick={() => {
-                  onOpenPostPage(post);
-                  if (onCloseDrawer) onCloseDrawer();
-                }}
-                className="group cursor-pointer select-none flex flex-col gap-[9px] transition-colors"
-              >
-                {idx === 0 && (
-                  <div className="relative w-full aspect-[16/9] rounded-[12px] overflow-hidden bg-[#1e1e1e] mb-[7px]">
-                    {post.thumbnail ? (
-                      <img
-                        src={post.thumbnail}
-                        alt={post.title}
-                        className="w-full h-full object-cover thmb-zoom"
-                        loading="lazy"
-                      />
-                    ) : (
-                      <BrandLogoCard url={post.url} title={post.title} size="card" />
-                    )}
-
-                    {/* .tfxM.T — yer imi (hover'da "Kaydet") + yorum sayısı */}
-                    <div className="tfxM T">
-                      <div className="tfxC">
-                        <button
-                          type="button"
-                          className={`bM bm-button${post.isPinned ? ' added' : ''}`}
-                          title={post.isPinned ? 'Kaydedildi' : 'Kaydet'}
-                          aria-label={post.isPinned ? 'Kaydedildi' : 'Kaydet'}
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            if (onTogglePin && post.id) onTogglePin(post.id, post.isPinned);
-                          }}
-                        >
-                          {post.isPinned ? <ArchiveTickIcon className="" /> : <ArchiveAddIcon className="" />}
-                          <span className="bMt">{post.isPinned ? 'Kaydedildi' : 'Kaydet'}</span>
-                        </button>
-                      </div>
-                      <div className="tfxC">
-                        <button
-                          type="button"
-                          className="cmnt"
-                          title="Yorumlar — İletişim penceresini açar"
-                          aria-label={`${post.commentsCount ?? 0} yorum — İletişim penceresini açar`}
-                          onClick={(e) => {
-                            e.preventDefault();
-                            e.stopPropagation();
-                            openContact();
-                          }}
-                        >
-                          <MessageNotif1Icon className="" />
-                          <span>{post.commentsCount ?? 0}</span>
-                        </button>
-                      </div>
-                    </div>
-                  </div>
-                )}
-
-                {/* Negron (nsone.xml) 1:1: tarih satırı başlıkla aynı hizada — #numara sütunu (25px) kadar içeride */}
-                <div className="flex items-center gap-2 pl-[25px] text-[12px] leading-[18px]">
-                  <span className="text-[#989b9f]">{formatBlogDate(post.createdAt)}</span>
-                  <span className="text-[#52525b]">—</span>
-                  <span className="text-[var(--linkC,#9aa0a6)] hover:underline lowercase">{category}</span>
-                </div>
-
-                <h4 className="flex items-baseline font-bold text-[15px] leading-[21px] text-white group-hover:text-[var(--linkC,#9aa0a6)] transition-colors">
-                  <span className="w-[25px] shrink-0 text-[#989b9f] font-mono text-[12px] font-normal">#{idx + 1}</span>
-                  <span className="line-clamp-2 min-w-0">{post.title}</span>
-                </h4>
-
-                {idx === 0 && post.description && (
-                  <p className="text-[14px] leading-[21px] text-[#989b9f] line-clamp-2 pt-1 pl-[25px]">
-                    {post.description}
-                  </p>
-                )}
-              </article>
-            );
-          })}
-        </div>
-      </section>
-
-      {/* Widget 2: Etiketler (#Label01) */}
-      <section aria-label="Etiketler" className="space-y-[14px] pt-[17px]">
-        
-        {/* Başlık: Hedef İkonu + Etiketler + Çizgi Butonlar (.car-nav) */}
-        <div className="flex items-center justify-between pb-1">
-          <div className="flex items-center gap-2">
-            <TagBloggerIcon className="w-4 h-4 text-[var(--linkC,#9aa0a6)]" />
-            <h2 className="text-[1.15rem] font-bold text-white">
-              Etiketler
-            </h2>
-          </div>
-
-          {/* Blogger Çizgi Navigasyon Butonları */}
-          <div className="car-nav">
-            <button
-              type="button"
-              onClick={() => scrollTags('left')}
-              className={`car-btn car-prev${tagCanScrollLeft ? ' active' : ' is-disabled'}`}
-              title="Önceki Etiketler"
-              aria-label="Önceki Etiketler"
-            />
-            <button
-              type="button"
-              onClick={() => scrollTags('right')}
-              className={`car-btn car-next${tagCanScrollRight ? ' active' : ' is-disabled'}`}
-              title="Sonraki Etiketler"
-              aria-label="Sonraki Etiketler"
-            />
-          </div>
-        </div>
-
-        {/* Yatay Kayar Etiket Çipleri (.lbL - Fareyle Çekilebilir / Dokunmatik) */}
-        <div 
-          ref={tagsTrackRef}
-          onScroll={checkTagScroll}
-          onMouseDown={handleTagsMouseDown}
-          onMouseMove={handleTagsMouseMove}
-          onMouseUp={handleTagsMouseUpOrLeave}
-          onMouseLeave={handleTagsMouseUpOrLeave}
-          className="lbL flex gap-2 overflow-x-auto pb-1 hide-scrollbar scroll-smooth cursor-grab active:cursor-grabbing select-none"
-        >
-          {tags.map((t) => {
-            const count = counts.tags[t.name] || 0;
-            return (
-              <button
-                key={t.name}
-                onClick={() => {
-                  onSelectTag(t.name);
-                  if (onCloseDrawer) onCloseDrawer();
-                }}
-                className="inline-flex items-center gap-1.5 h-[38px] px-[10px] rounded-[12px] bg-[#252526] hover:bg-[#2d2d30] text-[#d4d4d4] hover:text-[var(--linkC,#9aa0a6)] border-0 text-[13px] font-medium transition-all shrink-0 active:scale-95 shadow-none cursor-pointer"
-              >
-                <span>{t.name}</span>
-                <span className="text-[11px] text-[#9ca3af] opacity-80 font-normal ml-0.5 shadow-none bg-transparent">({count})</span>
+  const kapa = () => onCloseDrawer?.();
+  const etiketler = [...tags].map((t) => ({ ad: t.name, n: counts.tags[t.name] || 0 })).filter((t) => t.n > 0).sort((x, y) => y.n - x.n).slice(0, 14);
+  const icerik = (
+    <div className="svAna">
+      <section className="svBol" aria-label="Popüler">
+        <div className="svB"><h2>Popüler</h2></div>
+        <ol className="svPop">
+          {listPosts.map((post, i) => (
+            <li key={post.id || i}>
+              <button type="button" onClick={() => { onOpenPostPage(post); kapa(); }}>
+                <i>{i + 1}</i><span><b>{post.title}</b><small>{getDomain(post.url)}</small></span><SiteLogo url={post.url} />
               </button>
-            );
-          })}
+            </li>
+          ))}
+        </ol>
+      </section>
+      <section className="svBol" aria-label="Etiketler">
+        <div className="svB"><h2>Etiketler</h2></div>
+        <div className="svEtk kck">
+          {etiketler.map((t) => <button key={t.ad} type="button" onClick={() => { onSelectTag(t.ad); kapa(); }}><b>{t.ad}</b><i>{t.n}</i></button>)}
         </div>
       </section>
-
     </div>
   );
 
@@ -783,13 +566,13 @@ export const BloggerRightSidebar: React.FC<BloggerRightSidebarProps> = ({
     <>
       {/* 1. Masaüstü Sağ Bar: Sayfayla Birlikte Kayar! (Ayrı kaydırma çubuğu YOK) */}
       <div className="w-full block">
-        {renderContent(false)}
+        {icerik}
       </div>
 
       {/* 2. Mobil / Tablet Sağ Çekmece */}
       {isDrawerOpen && onCloseDrawer && typeof window !== 'undefined' && window.innerWidth < 1024 && (
-        <FullscreenModal title="#Sağ Panel" ariaLabel="Sağ Panel" maxWidth="max-w-xl" onClose={onCloseDrawer}>
-          {renderContent(false)}
+        <FullscreenModal title="Yan bölüm" ariaLabel="Yan bölüm" maxWidth="max-w-xl" onClose={onCloseDrawer}>
+          {icerik}
         </FullscreenModal>
       )}
 
@@ -801,7 +584,7 @@ export const BloggerRightSidebar: React.FC<BloggerRightSidebarProps> = ({
             role="dialog"
             aria-modal="true"
             aria-label="Bize Ulaşın — Topicroom İletişim"
-            className="cf-spotlight fixed inset-0 z-[999999] w-screen h-[100dvh] overflow-hidden bg-[#1e1e1e] p-0 border-0 flex flex-col justify-between animate-in fade-in duration-150"
+            className="cf-spotlight fixed inset-0 z-[999999] w-screen h-[100dvh] overflow-hidden bg-zemin p-0 border-0 flex flex-col justify-between animate-in fade-in duration-150"
           >
             <div className="flex-1 w-full min-h-0 flex flex-col overflow-hidden">
               <iframe
@@ -814,23 +597,10 @@ export const BloggerRightSidebar: React.FC<BloggerRightSidebarProps> = ({
               />
             </div>
 
-            {/* Alt Kapatma Çubuğu (#Sohbet / #İletişim 1:1 .cmH) */}
-            <div className="cf-bottom-bar w-full px-6 py-3.5 border-t border-white/[0.06] bg-transparent flex items-center justify-between shrink-0">
-              <div className="flex items-center gap-2 text-[14px] font-bold text-[#fffdfc]">
-                <span>#İletişim</span>
-                <span className="text-[11px] font-medium px-2 py-0.5 rounded-md bg-white/[0.06] text-[#989b9f]">
-                  Nsone Bot
-                </span>
-              </div>
-              <button
-                type="button"
-                onClick={closeSpotlight}
-                className="w-8 h-8 rounded-[12px] flex items-center justify-center text-[#989b9f] hover:text-white hover:bg-white/[0.06] transition-colors cursor-pointer"
-                title="Kapat (Esc)"
-                aria-label="Kapat (Esc)"
-              >
-                <CloseIcon className="w-4 h-4" />
-              </button>
+            {/* Başlık: üstte ad, sağda kapatma karesi */}
+            <div className="cf-bottom-bar svPnB">
+              <span>İletişim</span>
+              <button type="button" onClick={closeSpotlight} className="svX" title="Kapat (Esc)" aria-label="Kapat (Esc)"><CloseIcon className="" /></button>
             </div>
           </section>,
           document.body

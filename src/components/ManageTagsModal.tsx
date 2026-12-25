@@ -37,7 +37,7 @@ export const ManageTagsModal: React.FC<ManageTagsModalProps> = ({ isOpen, onClos
   const filtered = tags.filter((t) => t.name.toLowerCase().includes(q));
 
   return (
-    <FullscreenModal id="manageTagsModal" title="#Etiketler" ariaLabel="Etiketleri yönet" maxWidth="max-w-[720px]" onClose={onClose}>
+    <FullscreenModal id="manageTagsModal" title="Etiketler" ariaLabel="Etiketleri yönet" maxWidth="max-w-[720px]" onClose={onClose}>
       <StBody>
         <StTop
           title="Etiketler"

@@ -1,506 +1,113 @@
-import React, { useState } from 'react';
-import { 
-  HomeIcon,
-  Hierarchy4Icon,
-  FlashIcon,
-  FolderCodeIcon,
-  MessageNotif1Icon,
-  Edit3Icon,
-  Profile2UserIcon,
-  EyeIcon,
-  Verify1Icon,
-  SmsEditIcon,
-  ArrowSwapHorizontalIcon,
-  SearchNormalIcon,
-  SpeedometerIcon,
-  ChevronDownIcon,
-  InstagramIcon, 
-  TelegramIcon, 
-  MailIcon, 
-  VkIcon,
-  MatrixIcon,
-  WhatsappIcon,
-  TiktokIcon,
-  LabsIcon
+import React, { useEffect, useRef } from 'react';
+import {
+  HomeIcon, Hierarchy4Icon, FolderFavoriteIcon, Folder2Icon, TagBloggerIcon, PlusNavIcon, Link21Icon, CloseIcon,
+  Edit3Icon, Profile2UserIcon, SmsEditIcon, ArrowSwapHorizontalIcon, SearchNormalIcon, SpeedometerIcon,
+  InstagramIcon, TelegramIcon, MailIcon, VkIcon, MatrixIcon, WhatsappIcon, TiktokIcon, LabsIcon, ChatBloggerIcon, DocumentIcon, FolderCodeIcon
 } from './BloggerIcons';
-import { CollectionItem, TagItem } from '../types';
+import { Settings, Trash2, HardDriveDownload } from 'lucide-react';
 import { openContact } from '../utils/contact';
+import { APPS_SCRIPT_URL } from '../config';
+import { FEED_SAYFA, TARTISMA } from '../utils/akis';
 
 interface BloggerDrawerProps {
   isOpen: boolean;
   onClose: () => void;
   currentTab: string;
   onSelectTab: (tab: any) => void;
-  collections?: CollectionItem[];
-  tags?: TagItem[];
-  counts: {
-    all: number;
-    pinned: number;
-    trash: number;
-    collections: Record<number, number>;
-    tags: Record<string, number>;
-  };
-  activeCollectionId?: number | null;
-  activeTag?: string | null;
-  onSelectCollection?: (id: number) => void;
-  onSelectTag?: (tag: string) => void;
   onOpenNewLink: () => void;
-  onOpenManageCollections?: () => void;
-  onOpenManageTags?: () => void;
-  onOpenImportExport?: () => void;
-  onOpenSettings?: () => void;
-  onSearchSubmit?: (query: string) => void;
+  onOpenImportExport: () => void;
+  onOpenSettings: () => void;
 }
 
-export const BloggerDrawer: React.FC<BloggerDrawerProps> = ({
-  isOpen,
-  onClose,
-  currentTab,
-  onSelectTab,
-  counts
-}) => {
-  const [hizmetlerOpen, setHizmetlerOpen] = useState(false);
-  const [klasorOpen, setKlasorOpen] = useState(false);
-  const [gelistiriciOpen, setGelistiriciOpen] = useState(false);
-  const [footerSlideIndex, setFooterSlideIndex] = useState(0);
-  const [socSlideIndex, setSocSlideIndex] = useState(0);
+type Oge = { ad: string; I: React.ComponentType<{ className?: string }>; u?: string; f?: () => void; on?: boolean };
+const DIS = { target: '_blank', rel: 'nofollow noreferrer noopener' } as const;
 
-  const drawerSocialLinks = [
-    { name: 'Instagram', href: 'https://www.instagram.com/aleyul.ala/', icon: InstagramIcon },
-    { name: 'Telegram', href: 'https://t.me/aleyyulala', icon: TelegramIcon },
-    { name: 'TikTok', href: 'https://www.tiktok.com/@Aleyyu.Ala', icon: TiktokIcon },
-    { name: 'Matrix', href: 'https://matrix.to/#/#negronn-show:matrix.org', icon: MatrixIcon },
-    { name: 'VKontakte', href: 'https://vk.com/negronn', icon: VkIcon },
-    { name: 'WhatsApp', href: 'tel:05446412904', icon: WhatsappIcon }
-  ];
+export const SOSYAL: Oge[] = [
+  { ad: 'Instagram', I: InstagramIcon, u: 'https://www.instagram.com/aleyul.ala/' },
+  { ad: 'Telegram', I: TelegramIcon, u: 'https://t.me/aleyyulala' },
+  { ad: 'TikTok', I: TiktokIcon, u: 'https://www.tiktok.com/@Aleyyu.Ala' },
+  { ad: 'Matrix', I: MatrixIcon, u: 'https://matrix.to/#/#negronn-show:matrix.org' },
+  { ad: 'VKontakte', I: VkIcon, u: 'https://vk.com/negronn' },
+  { ad: 'WhatsApp', I: WhatsappIcon, u: 'tel:05446412904' }
+];
+export const UYGULAMA: Oge[] = [
+  { ad: 'Class', I: Edit3Icon, u: 'https://aleyulala.github.io/class/' },
+  { ad: 'Feed', I: DocumentIcon, u: FEED_SAYFA },
+  { ad: 'Formlar', I: Profile2UserIcon, u: 'https://docs.google.com/forms/u/0/' }
+];
+export const TOPLULUK: Oge[] = [
+  { ad: 'Chat', I: SmsEditIcon, u: APPS_SCRIPT_URL },
+  { ad: 'Tartışmalar', I: ChatBloggerIcon, u: TARTISMA + '/?pli=1' },
+  { ad: 'Labs', I: LabsIcon, u: 'https://labs.google.com/' }
+];
+export const ARAC: Oge[] = [
+  { ad: 'SEO', I: SearchNormalIcon, u: 'https://search.google.com/test/rich-results' },
+  { ad: 'Hız', I: SpeedometerIcon, u: 'https://pagespeed.web.dev/analysis' },
+  { ad: 'Ayna', I: ArrowSwapHorizontalIcon, f: () => { const h = document.documentElement; h.setAttribute('dir', h.getAttribute('dir') === 'rtl' ? 'ltr' : 'rtl'); } }
+];
+export const BOLUM_SIMGE = { uygulama: Hierarchy4Icon, topluluk: Profile2UserIcon, arac: FolderCodeIcon };
 
-  React.useEffect(() => {
-    const timer = setInterval(() => {
-      setFooterSlideIndex(prev => (prev + 1) % 3);
-    }, 4500);
-    return () => clearInterval(timer);
-  }, []);
-
-  React.useEffect(() => {
-    const timer = setInterval(() => {
-      setSocSlideIndex(prev => (prev + 1) % 6);
-    }, 5000);
-    return () => clearInterval(timer);
-  }, []);
+/** Soldan açılan menü: başlık, kapatma karesi, hep açık bölümler, altta sayfalar ve hesaplar. */
+export const BloggerDrawer: React.FC<BloggerDrawerProps> = ({ isOpen, onClose, currentTab, onSelectTab, onOpenNewLink, onOpenImportExport, onOpenSettings }) => {
+  const kutu = useRef<HTMLElement>(null);
+  const kapa = useRef(onClose);
+  kapa.current = onClose;
+  useEffect(() => {
+    if (!isOpen) return;
+    const once = document.activeElement as HTMLElement | null;
+    kutu.current?.querySelector<HTMLButtonElement>('.svMnX')?.focus({ preventScroll: true });
+    const tus = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') { e.stopPropagation(); kapa.current(); return; }
+      if (e.key !== 'Tab' || !kutu.current) return;
+      const L = Array.from(kutu.current.querySelectorAll<HTMLElement>('a[href],button'));
+      const i = L.indexOf(document.activeElement as HTMLElement);
+      if (e.shiftKey && i <= 0) { e.preventDefault(); L[L.length - 1]?.focus(); }
+      else if (!e.shiftKey && i === L.length - 1) { e.preventDefault(); L[0]?.focus(); }
+    };
+    window.addEventListener('keydown', tus);
+    return () => { window.removeEventListener('keydown', tus); if (once?.isConnected && (!document.activeElement || document.activeElement === document.body)) once.focus({ preventScroll: true }); };
+  }, [isOpen]);
 
   if (!isOpen) return null;
-
+  const git = (tab: string) => () => onSelectTab(tab);
+  const benim: Oge[] = [
+    { ad: 'Yeni', I: PlusNavIcon, f: onOpenNewLink },
+    { ad: 'Tümü', I: Link21Icon, f: git('links'), on: currentTab === 'links' },
+    { ad: 'Sabit', I: FolderFavoriteIcon, f: git('pinned'), on: currentTab === 'pinned' },
+    { ad: 'Koleksiyon', I: Folder2Icon, f: git('collections_list'), on: currentTab === 'collections_list' || currentTab === 'collection' },
+    { ad: 'Etiket', I: TagBloggerIcon, f: git('tags_list'), on: currentTab === 'tags_list' || currentTab === 'tag' },
+    { ad: 'Çöp', I: Trash2, f: git('trash'), on: currentTab === 'trash' }
+  ];
+  const ayar: Oge[] = [
+    { ad: 'Ayarlar', I: Settings, f: onOpenSettings },
+    { ad: 'Yedek', I: HardDriveDownload, f: onOpenImportExport }
+  ];
+  const Kr = ({ o }: { o: Oge }) => o.u
+    ? <a href={o.u} {...DIS} title={o.ad} onClick={onClose}><o.I className="" /><span>{o.ad}</span></a>
+    : <button type="button" title={o.ad} aria-current={o.on ? 'page' : undefined} onClick={() => { onClose(); o.f?.(); }}><o.I className="" /><span>{o.ad}</span></button>;
+  const Bolum = ({ ad, L }: { ad: string; L: Oge[] }) => (
+    <section aria-label={ad}><h3>{ad}</h3><div className="svMnK">{L.map((o) => <Kr key={o.ad} o={o} />)}</div></section>
+  );
   return (
-    <div className="fixed inset-0 z-50 flex select-none">
-      {/* Backdrop overlay (.fCls) */}
-      <div 
-        onClick={onClose}
-        className="fixed inset-0 bg-black/70 backdrop-blur-sm transition-opacity duration-300"
-      />
-
-      {/* Drawer Panel (.mainL / .mnBr) */}
-      <aside 
-        className="blogger-drawer relative w-[85vw] max-w-[360px] bg-[#1e1e1e] border-0 h-full flex flex-col justify-between shadow-2xl z-10 overflow-hidden transform transition-transform duration-300 ease-out"
-      >
-        {/* Drawer Header (.mnH - XML 1:1: Çarpı kaldırıldı, NSONE Yazı Logo) */}
-        <div className="h-[52px] px-4 flex items-center bg-[#1e1e1e]">
-          <div className="flex items-center">
-            <span className="font-sans font-extrabold text-[16px] tracking-[0.22em] uppercase text-white">
-              NESCİONE
-            </span>
-          </div>
+    <div className="svMn">
+      <div className="svMnP" onClick={onClose} aria-hidden="true" />
+      <aside ref={kutu} className="blogger-drawer svMnG" role="dialog" aria-modal="true" aria-label="Menü">
+        <div className="svMnH"><b>NESCİONE</b><button type="button" className="svMnX" onClick={onClose} aria-label="Menüyü kapat" title="Kapat"><CloseIcon className="" /></button></div>
+        <div className="svMnO">
+          {currentTab !== 'dashboard' && <button type="button" className="svMnE" onClick={() => { onClose(); onSelectTab('dashboard'); }}><HomeIcon className="" /><span>Ana Sayfa</span></button>}
+          <Bolum ad="Bağlantılarım" L={benim} />
+          <Bolum ad="Uygulamalar" L={UYGULAMA} />
+          <Bolum ad="Topluluk" L={TOPLULUK} />
+          <Bolum ad="Araçlar" L={[...ARAC, ...ayar]} />
         </div>
-
-        {/* Drawer Scrollable Content (.mnMen) */}
-        <div className="flex-1 overflow-y-auto p-4 space-y-4 text-xs">
-          
-          {/* Blogger Gezinme Menüsü (.mnMn) */}
-          <ul className="space-y-1 mnMn">
-            
-            {/* 1. KÖK BUTON: Ana Sayfa (svg.home) - XML 1:1: Sadece ana sayfa DIŞINDAKİ sayfalarda gözükür (!data:view.isHomepage) */}
-            {currentTab !== 'dashboard' && (
-              <li>
-                <button
-                  onClick={() => {
-                    onClose();
-                    onSelectTab('dashboard');
-                  }}
-                  className="w-full group flex items-center justify-between px-3 py-2.5 rounded-[12px] font-medium transition-colors cursor-pointer outline-none text-[#d4d4d4] hover:bg-transparent hover:text-[var(--linkC,#9aa0a6)]"
-                >
-                  <div className="flex items-center gap-2.5">
-                    <span className="font-semibold text-xs">Ana Sayfa</span>
-                    <HomeIcon className="w-[18px] h-[18px] shrink-0 opacity-80 text-[var(--linkC,#9aa0a6)]" />
-                  </div>
-                </button>
-              </li>
-            )}
-
-            {/* 2. KLASÖR 1: Uygulamalar (svg.hierarchy-4) */}
-            <li className="pt-1 relative">
-              <div 
-                onClick={() => setHizmetlerOpen(!hizmetlerOpen)}
-                className="flex items-center justify-between px-3 py-2 rounded-[12px] text-xs font-semibold text-[#d4d4d4] hover:bg-transparent hover:text-[var(--linkC,#9aa0a6)] cursor-pointer transition-colors outline-none relative"
-              >
-                <div className="flex items-center gap-2.5">
-                  <span>Uygulamalar</span>
-                  <span className="text-[#989b9f] text-[11px] font-medium ml-0.5">
-                    Yeni!
-                  </span>
-                  <Hierarchy4Icon className="w-[18px] h-[18px] shrink-0 opacity-80 text-[var(--linkC,#9aa0a6)]" />
-                </div>
-                
-                <ChevronDownIcon className={`w-3.5 h-3.5 text-[#989b9f] transition-transform duration-300 ${hizmetlerOpen ? 'rotate-180' : ''}`} />
-              </div>
-
-              {hizmetlerOpen && (
-                <ul className="space-y-0.5 pl-3 ml-4 mt-1">
-                  {/* 1. Saved (svg.eye) */}
-                  <li>
-                    <button
-                      onClick={() => {
-                        onClose();
-                        onSelectTab('links');
-                      }}
-                      className={`w-full group flex items-center justify-between px-2.5 py-2 rounded-[12px] text-xs transition-colors cursor-pointer outline-none ${
-                        currentTab === 'links'
-                          ? 'text-[var(--linkC,#9aa0a6)] font-bold'
-                          : 'text-[#d4d4d4] hover:bg-transparent hover:text-[var(--linkC,#9aa0a6)]'
-                      }`}
-                    >
-                      <div className="flex items-center gap-2">
-                        <span>NESCİONE</span>
-                        <EyeIcon className="w-[18px] h-[18px] shrink-0 opacity-80 text-[#9ca3af] group-hover:text-[var(--linkC,#9aa0a6)]" />
-                      </div>
-                    </button>
-                  </li>
-
-                  {/* 2. CLASS (svg.edit-3) */}
-                  <li>
-                    <a
-                      href="https://aleyulala.github.io/class/"
-                      target="_blank"
-                      rel="nofollow noreferrer noopener"
-                      className="w-full group flex items-center justify-between px-2.5 py-2 rounded-[12px] text-xs text-[#d4d4d4] hover:bg-transparent hover:text-[var(--linkC,#9aa0a6)] transition-colors outline-none"
-                    >
-                      <div className="flex items-center gap-2">
-                        <span>CLASS</span>
-                        <Edit3Icon className="w-[18px] h-[18px] shrink-0 opacity-80 text-[#9ca3af] group-hover:text-[var(--linkC,#9aa0a6)]" />
-                      </div>
-                    </a>
-                  </li>
-
-                  {/* 3. Formlar (svg.profile-2user) */}
-                  <li>
-                    <a
-                      href="https://docs.google.com/forms/u/0/"
-                      target="_blank"
-                      rel="nofollow noreferrer noopener"
-                      className="w-full group flex items-center justify-between px-2.5 py-2 rounded-[12px] text-xs text-[#d4d4d4] hover:bg-transparent hover:text-[var(--linkC,#9aa0a6)] transition-colors outline-none"
-                    >
-                      <div className="flex items-center gap-2">
-                        <span>Formlar</span>
-                        <Profile2UserIcon className="w-[18px] h-[18px] shrink-0 opacity-80 text-[#9ca3af] group-hover:text-[var(--linkC,#9aa0a6)]" />
-                      </div>
-                    </a>
-                  </li>
-                </ul>
-              )}
-            </li>
-
-            {/* 3. KLASÖR 2: Topluluk (svg.flash) */}
-            <li className="pt-1 relative">
-              <div 
-                onClick={() => setKlasorOpen(!klasorOpen)}
-                className="flex items-center justify-between px-3 py-2 rounded-[12px] text-xs font-semibold text-[#d4d4d4] hover:bg-transparent hover:text-[var(--linkC,#9aa0a6)] cursor-pointer transition-colors outline-none relative"
-              >
-                <div className="flex items-center gap-2.5">
-                  <span>Topluluk</span>
-                  <span className="text-[#989b9f] text-[11px] font-medium ml-0.5">
-                    Canlı
-                  </span>
-                  <FlashIcon className="w-[18px] h-[18px] shrink-0 opacity-80 text-[var(--linkC,#9aa0a6)]" />
-                </div>
-                <ChevronDownIcon className={`w-3.5 h-3.5 text-[#989b9f] transition-transform duration-300 ${klasorOpen ? 'rotate-180' : ''}`} />
-              </div>
-
-              {klasorOpen && (
-                <ul className="space-y-0.5 pl-3 ml-4 mt-1">
-                  {/* 1. Chat (Google Chat Odası) */}
-                  <li>
-                    <a
-                      href="https://script.google.com/macros/s/AKfycby2BbaRplWrOLZDiTba4Wnn9LAy6m2IuIBDmhFS6aSYr-fagSGVKbw_PYb9aajK39jZ/exec"
-                      target="_blank"
-                      rel="nofollow noreferrer noopener"
-                      className="w-full group flex items-center justify-between px-2.5 py-2 rounded-[12px] text-xs text-[#d4d4d4] hover:bg-transparent hover:text-[var(--linkC,#9aa0a6)] transition-colors outline-none"
-                    >
-                      <div className="flex items-center gap-2">
-                        <span>Chat</span>
-                        <SmsEditIcon className="w-[18px] h-[18px] shrink-0 opacity-80 text-[#9ca3af] group-hover:text-[var(--linkC,#9aa0a6)]" />
-                      </div>
-                    </a>
-                  </li>
-
-                  {/* 2. Tartışmalar (GitHub Discussions) */}
-                  <li>
-                    <a
-                      href="https://github.com/Aleyulala/saved/discussions/?pli=1"
-                      target="_blank"
-                      rel="nofollow noreferrer noopener"
-                      className="w-full group flex items-center justify-between px-2.5 py-2 rounded-[12px] text-xs text-[#d4d4d4] hover:bg-transparent hover:text-[var(--linkC,#9aa0a6)] transition-colors outline-none"
-                    >
-                      <div className="flex items-center gap-2">
-                        <span>Tartışmalar</span>
-                        <Profile2UserIcon className="w-[18px] h-[18px] shrink-0 opacity-80 text-[#9ca3af] group-hover:text-[var(--linkC,#9aa0a6)]" />
-                      </div>
-                    </a>
-                  </li>
-
-                  {/* 3. Labs (Google Labs) */}
-                  <li>
-                    <a
-                      href="https://labs.google.com/"
-                      target="_blank"
-                      rel="nofollow noreferrer noopener"
-                      className="w-full group flex items-center justify-between px-2.5 py-2 rounded-[12px] text-xs text-[#d4d4d4] hover:bg-transparent hover:text-[var(--linkC,#9aa0a6)] transition-colors outline-none"
-                    >
-                      <div className="flex items-center gap-2">
-                        <span>Labs</span>
-                        <LabsIcon className="w-[18px] h-[18px] shrink-0 opacity-80 text-[#9ca3af] group-hover:text-[var(--linkC,#9aa0a6)]" />
-                      </div>
-                    </a>
-                  </li>
-                </ul>
-              )}
-            </li>
-
-            {/* 4. KLASÖR 3: Araçlar (svg.folder-code) */}
-            <li className="pt-1 relative">
-              <div 
-                onClick={() => setGelistiriciOpen(!gelistiriciOpen)}
-                className="flex items-center justify-between px-3 py-2 rounded-[12px] text-xs font-semibold text-[#d4d4d4] hover:bg-transparent hover:text-[var(--linkC,#9aa0a6)] cursor-pointer transition-colors outline-none relative"
-              >
-                <div className="flex items-center gap-2.5">
-                  <span>Araçlar</span>
-                  <FolderCodeIcon className="w-[18px] h-[18px] shrink-0 opacity-80 text-[var(--linkC,#9aa0a6)]" />
-                </div>
-                <ChevronDownIcon className={`w-3.5 h-3.5 text-[#989b9f] transition-transform duration-300 ${gelistiriciOpen ? 'rotate-180' : ''}`} />
-              </div>
-
-              {gelistiriciOpen && (
-                <ul className="space-y-0.5 pl-3 ml-4 mt-1">
-                  {/* 1. SEO (svg.search-normal-1) */}
-                  <li>
-                    <a
-                      href="https://search.google.com/test/rich-results"
-                      target="_blank"
-                      rel="nofollow noreferrer noopener"
-                      className="w-full group flex items-center justify-between px-2.5 py-2 rounded-[12px] text-xs text-[#d4d4d4] hover:bg-transparent hover:text-[var(--linkC,#9aa0a6)] transition-colors outline-none"
-                    >
-                      <div className="flex items-center gap-2">
-                        <span>SEO</span>
-                        <SearchNormalIcon className="w-[18px] h-[18px] shrink-0 opacity-80 text-[#9ca3af] group-hover:text-[var(--linkC,#9aa0a6)]" />
-                      </div>
-                    </a>
-                  </li>
-
-                  {/* 2. Hız (svg.speedometer) */}
-                  <li>
-                    <a
-                      href="https://pagespeed.web.dev/analysis"
-                      target="_blank"
-                      rel="nofollow noreferrer noopener"
-                      className="w-full group flex items-center justify-between px-2.5 py-2 rounded-[12px] text-xs text-[#d4d4d4] hover:bg-transparent hover:text-[var(--linkC,#9aa0a6)] transition-colors outline-none"
-                    >
-                      <div className="flex items-center gap-2">
-                        <span>Hız</span>
-                        <SpeedometerIcon className="w-[18px] h-[18px] shrink-0 opacity-80 text-[#9ca3af] group-hover:text-[var(--linkC,#9aa0a6)]" />
-                      </div>
-                    </a>
-                  </li>
-
-                  {/* 3. Ayna (svg.arrow-swap-horizontal) */}
-                  <li>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        const current = document.documentElement.getAttribute('dir') || 'ltr';
-                        const next = current === 'rtl' ? 'ltr' : 'rtl';
-                        document.documentElement.setAttribute('dir', next);
-                      }}
-                      className="w-full group flex items-center justify-between px-2.5 py-2 rounded-[12px] text-xs text-[#d4d4d4] hover:bg-transparent hover:text-[var(--linkC,#9aa0a6)] transition-colors cursor-pointer outline-none"
-                    >
-                      <div className="flex items-center gap-2">
-                        <span>Ayna</span>
-                        <span className="text-[var(--linkC,#9aa0a6)] text-[10px] font-bold">RTL</span>
-                        <ArrowSwapHorizontalIcon className="w-[18px] h-[18px] shrink-0 opacity-80 text-[#9ca3af] group-hover:text-[var(--linkC,#9aa0a6)]" />
-                      </div>
-                    </button>
-                  </li>
-                </ul>
-              )}
-            </li>
-
-          </ul>
-        </div>
-
-        {/* Alt Bölüm (.mnMob Footer): E-posta, Gizlilik ve Yorumlar Slaytı (.PageList02) + Sosyal Butonlar (.LinkList04 / .mSoc) */}
-        <div className="sidebar-foot-panel p-3.5 bg-[#1e1e1e] space-y-1.5">
-          {/* PageList02: E-posta, Gizlilik ve Yorumlar Kayan Slider + [+] Butonu */}
-          <div className="sidebar-foot-slider relative h-9 bg-transparent rounded-[12px] overflow-hidden flex items-center">
-            {/* Slayt 0: E-posta */}
-            <div
-              className={`absolute inset-0 flex items-center justify-between px-3 transition-all duration-300 ease-in-out ${
-                footerSlideIndex === 0
-                  ? 'opacity-100 translate-x-0 pointer-events-auto'
-                  : 'opacity-0 -translate-x-full pointer-events-none'
-              }`}
-            >
-              <a
-                href="mailto:mrstar14155@gmail.com"
-                className="flex items-center gap-2.5 text-xs text-white hover:text-[var(--linkC,#9aa0a6)] font-semibold transition-colors"
-                title="E-posta: mrstar14155@gmail.com"
-              >
-                <div className="relative flex items-center justify-center">
-                  <MailIcon className="w-4 h-4 text-white shrink-0" />
-                  <span className="sidebar-dot absolute -top-1 -right-1 w-1.5 h-1.5 rounded-full bg-[var(--linkC,#9aa0a6)]" />
-                </div>
-                <span className="tracking-wide">E-posta</span>
-              </a>
-              <button
-                type="button"
-                onClick={() => setFooterSlideIndex(1)}
-                className="w-6 h-6 rounded flex items-center justify-center text-[#9ca3af] hover:text-white hover:bg-white/10 transition-colors cursor-pointer"
-                title="Sonraki: Gizlilik Politikası"
-                aria-label="Gizlilik Politikasına Geç"
-              >
-                <svg viewBox="0 0 24 24" className="w-3.5 h-3.5" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round">
-                  <line x1="12" y1="5" x2="12" y2="19" />
-                  <line x1="5" y1="12" x2="19" y2="12" />
-                </svg>
-              </button>
-            </div>
-
-            {/* Slayt 1: Gizlilik Politikası */}
-            <div
-              className={`absolute inset-0 flex items-center justify-between px-3 transition-all duration-300 ease-in-out ${
-                footerSlideIndex === 1
-                  ? 'opacity-100 translate-x-0 pointer-events-auto'
-                  : footerSlideIndex === 0
-                  ? 'opacity-0 translate-x-full pointer-events-none'
-                  : 'opacity-0 -translate-x-full pointer-events-none'
-              }`}
-            >
-              <button
-                type="button"
-                onClick={() => {
-                  onClose();
-                  onSelectTab('privacy');
-                }}
-                className="flex items-center gap-2.5 text-xs text-white hover:text-[var(--linkC,#9aa0a6)] font-semibold transition-colors cursor-pointer"
-                title="Gizlilik Politikası & Şartlar"
-              >
-                <div className="relative flex items-center justify-center">
-                  <Verify1Icon className="w-4 h-4 text-white shrink-0" />
-                  <span className="sidebar-dot absolute -top-1 -right-1 w-1.5 h-1.5 rounded-full bg-[var(--linkC,#9aa0a6)]" />
-                </div>
-                <span className="tracking-wide">Gizlilik</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => setFooterSlideIndex(2)}
-                className="w-6 h-6 rounded flex items-center justify-center text-[#9ca3af] hover:text-white hover:bg-white/10 transition-colors cursor-pointer"
-                title="Sonraki: Yorumlar"
-                aria-label="Yorumlara Geç"
-              >
-                <svg viewBox="0 0 24 24" className="w-3.5 h-3.5" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round">
-                  <line x1="12" y1="5" x2="12" y2="19" />
-                  <line x1="5" y1="12" x2="19" y2="12" />
-                </svg>
-              </button>
-            </div>
-
-            {/* Slayt 2: Yorumlar / Muhabbet Odası */}
-            <div
-              className={`absolute inset-0 flex items-center justify-between px-3 transition-all duration-300 ease-in-out ${
-                footerSlideIndex === 2
-                  ? 'opacity-100 translate-x-0 pointer-events-auto'
-                  : 'opacity-0 translate-x-full pointer-events-none'
-              }`}
-            >
-              <button
-                type="button"
-                onClick={() => {
-                  onClose();
-                  openContact();
-                }}
-                className="flex items-center gap-2.5 text-xs text-white hover:text-[var(--linkC,#9aa0a6)] font-semibold transition-colors cursor-pointer"
-                title="Yorumlar — İletişim penceresini açar"
-              >
-                <div className="relative flex items-center justify-center">
-                  <MessageNotif1Icon className="w-4 h-4 text-[var(--linkC,#9aa0a6)] shrink-0" />
-                  <span className="sidebar-dot absolute -top-1 -right-1 w-1.5 h-1.5 rounded-full bg-[var(--linkC,#9aa0a6)]" />
-                </div>
-                <span className="tracking-wide">Yorumlar</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => setFooterSlideIndex(0)}
-                className="w-6 h-6 rounded flex items-center justify-center text-[#9ca3af] hover:text-white hover:bg-white/10 transition-colors cursor-pointer"
-                title="Başa Dön: E-posta"
-                aria-label="E-postaya Geç"
-              >
-                <svg viewBox="0 0 24 24" className="w-3.5 h-3.5" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round">
-                  <line x1="12" y1="5" x2="12" y2="19" />
-                  <line x1="5" y1="12" x2="19" y2="12" />
-                </svg>
-              </button>
-            </div>
+        <div className="svMnF">
+          <div>
+            <button type="button" onClick={() => { onClose(); openContact(); }}>#İletişim</button>
+            <button type="button" onClick={() => { onClose(); onSelectTab('privacy'); }}>Gizlilik</button>
+            <a href="mailto:mrstar14155@gmail.com"><MailIcon className="" />E-posta</a>
           </div>
-
-          {/* LinkList04: Sosyal Medya Kayan Slider + [+] Butonu */}
-          <div className="sidebar-foot-slider relative h-9 bg-transparent rounded-[12px] overflow-hidden flex items-center">
-            {drawerSocialLinks.map((item, idx) => {
-              const IconComp = item.icon;
-              return (
-                <div
-                  key={item.name}
-                  className={`absolute inset-0 flex items-center justify-between px-3 transition-all duration-300 ease-in-out ${
-                    socSlideIndex === idx
-                      ? 'opacity-100 translate-x-0 pointer-events-auto'
-                      : 'opacity-0 -translate-x-full pointer-events-none'
-                  }`}
-                >
-                  <a
-                    href={item.href}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="flex items-center gap-2.5 text-xs text-white hover:text-[var(--linkC,#9aa0a6)] font-semibold transition-colors"
-                    title={`${item.name} Profilini Aç`}
-                  >
-                    <div className="relative flex items-center justify-center text-white">
-                      <IconComp className="w-4 h-4 shrink-0" />
-                      <span className="sidebar-dot absolute -top-1 -right-1 w-1.5 h-1.5 rounded-full bg-[var(--linkC,#9aa0a6)]" />
-                    </div>
-                    <span className="tracking-wide">{item.name}</span>
-                  </a>
-                  <button
-                    type="button"
-                    onClick={() => setSocSlideIndex((prev) => (prev + 1) % drawerSocialLinks.length)}
-                    className="w-6 h-6 rounded flex items-center justify-center text-[#9ca3af] hover:text-white hover:bg-white/10 transition-colors cursor-pointer"
-                    title="Sonraki Sosyal Medya"
-                    aria-label="Sonraki Sosyal Medyaya Geç"
-                  >
-                    <svg viewBox="0 0 24 24" className="w-3.5 h-3.5" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round">
-                      <line x1="12" y1="5" x2="12" y2="19" />
-                      <line x1="5" y1="12" x2="19" y2="12" />
-                    </svg>
-                  </button>
-                </div>
-              );
-            })}
-          </div>
+          <div className="svMnS">{SOSYAL.map((o) => <a key={o.ad} href={o.u} target="_blank" rel="noopener noreferrer" title={o.ad} aria-label={o.ad}><o.I className="" /></a>)}</div>
         </div>
-
       </aside>
     </div>
   );

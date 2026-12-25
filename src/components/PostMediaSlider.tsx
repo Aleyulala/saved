@@ -1,7 +1,6 @@
 import React, { useEffect, useRef, useCallback, useState } from 'react';
 import { MediaItem } from './UniversalMediaModal';
-import { BrandLogoCard } from './BrandLogoCard';
-import { getFaviconUrl } from '../utils/favicon';
+import { BrandLogoCard, SiteLogo } from './BrandLogoCard';
 
 interface PostMediaSliderProps {
   items: MediaItem[];
@@ -112,7 +111,7 @@ export const PostMediaSlider: React.FC<PostMediaSliderProps> = ({ items, index, 
     window.addEventListener('saved-now', on);
     return () => window.removeEventListener('saved-now', on);
   }, []);
-  const iconBtn = 'w-8 h-8 rounded-[12px] bg-[#282828] hover:bg-[#333333] text-white border-0 flex items-center justify-center cursor-pointer shadow-md active:scale-95 transition-all';
+  const iconBtn = 'w-10 h-10 rounded-[4px] bg-kutu hover:bg-kutu2 text-yazi border-0 flex items-center justify-center cursor-pointer active:scale-95 transition-all';
 
   return (
     <div className="post-media-slider space-y-2.5">
@@ -129,10 +128,8 @@ export const PostMediaSlider: React.FC<PostMediaSliderProps> = ({ items, index, 
               onClick={() => goTo(0)}
               className={`insta-story-item shrink-0 w-[104px] h-[58px] p-0 border-0 bg-transparent cursor-pointer transition-all hover:-translate-y-0.5 active:scale-95 ${index === 0 ? 'opacity-100' : 'opacity-70 hover:opacity-100'}`}
             >
-              <span className={`relative block w-full h-full rounded-[8px] ${index === 0 ? 'shadow-[0_0_0_2px_var(--linkC,#9aa0a6)]' : ''}`}>
-                <span className="relative flex items-center justify-center w-full h-full rounded-[8px] overflow-hidden" style={{ background: 'radial-gradient(circle at 50% 0, #22345a, #141824)' }}>
-                  <img src={getFaviconUrl(brand.url)} alt="" draggable={false} className="w-8 h-8 rounded-[8px] object-contain" onError={(e) => { e.currentTarget.style.display = 'none'; }} />
-                </span>
+              <span className={`relative block w-full h-full rounded-[4px] ${index === 0 ? '' : ''}`}>
+                <span className="svHik"><SiteLogo url={brand.url} /></span>
               </span>
             </button>
           )}
@@ -151,14 +148,14 @@ export const PostMediaSlider: React.FC<PostMediaSliderProps> = ({ items, index, 
                 onClick={() => (active ? openAt(i) : goTo(i))}
                 className={`insta-story-item shrink-0 w-[104px] h-[58px] p-0 border-0 bg-transparent cursor-pointer transition-all hover:-translate-y-0.5 active:scale-95 ${active ? 'opacity-100' : 'opacity-70 hover:opacity-100'}`}
               >
-                <span className={`relative block w-full h-full rounded-[8px] ${active || (nowUrl && it.url === nowUrl) ? 'shadow-[0_0_0_2px_var(--linkC,#9aa0a6)]' : ''}`}>
-                  <span className="relative block w-full h-full rounded-[8px] overflow-hidden bg-[#282828]">
+                <span className={`relative block w-full h-full rounded-[4px] ${active || (nowUrl && it.url === nowUrl) ? '' : ''}`}>
+                  <span className="relative block w-full h-full rounded-[4px] overflow-hidden bg-kutu">
                     {thumb && <img src={thumb} alt="" draggable={false} className="w-full h-full object-cover" onError={(e) => { e.currentTarget.style.display = 'none'; }} />}
                     <span className="absolute inset-0 flex items-center justify-center bg-black/[0.16]">
                       {it.type === 'image' ? (
-                        <svg viewBox="0 0 24 24" className="w-[18px] h-[18px] drop-shadow" fill="none" stroke="#fff" strokeWidth="2"><rect x="3" y="3" width="18" height="18" rx="2" /><circle cx="8.5" cy="8.5" r="1.5" fill="#fff" /><polyline points="21 15 16 10 5 21" /></svg>
+                        <svg viewBox="0 0 24 24" className="w-[18px] h-[18px]" fill="none" stroke="#fff" strokeWidth="2"><rect x="3" y="3" width="18" height="18" rx="2" /><circle cx="8.5" cy="8.5" r="1.5" fill="#fff" /><polyline points="21 15 16 10 5 21" /></svg>
                       ) : (
-                        camIcon('w-[18px] h-[18px] text-white drop-shadow')
+                        camIcon('w-[18px] h-[18px] text-yazi')
                       )}
                     </span>
                   </span>
@@ -169,7 +166,7 @@ export const PostMediaSlider: React.FC<PostMediaSliderProps> = ({ items, index, 
         </div>
       )}
 
-      <div className="relative w-full aspect-[16/10] sm:aspect-[16/9] rounded-[12px] overflow-hidden bg-[#18181b] border-0">
+      <div className="relative w-full aspect-[16/10] sm:aspect-[16/9] rounded-[4px] overflow-hidden bg-zemin border-0">
         <div
           ref={trackRef}
           onScroll={onScroll}
@@ -206,7 +203,7 @@ export const PostMediaSlider: React.FC<PostMediaSliderProps> = ({ items, index, 
                   <button
                     type="button"
                     onClick={() => (isActive ? openAt(i) : goTo(i))}
-                    className="saved-poster group relative w-full h-full block cursor-pointer border-0 p-0 overflow-hidden text-white"
+                    className="saved-poster group relative w-full h-full block cursor-pointer border-0 p-0 overflow-hidden text-yazi"
                     aria-label={`Tam ekranda aç: ${it.title || 'Video'}`}
                     title="Tam ekranda aç"
                   >
@@ -216,12 +213,12 @@ export const PostMediaSlider: React.FC<PostMediaSliderProps> = ({ items, index, 
                     ) : it.type === 'video' ? (
                       <VideoFrame url={it.url} />
                     ) : null}
-                    <span className="absolute left-2.5 bottom-2.5 max-w-[calc(100%-20px)] inline-flex items-center gap-1.5 pl-2 pr-2.5 py-1.5 rounded-[12px] bg-[rgba(10,12,18,0.72)] backdrop-blur-md border border-white/15 text-[13px] pointer-events-none">
-                      {camIcon('w-4 h-4 shrink-0 text-[var(--linkC,#9aa0a6)]')}
+                    <span className="absolute left-2.5 bottom-2.5 max-w-[calc(100%-20px)] inline-flex items-center gap-1.5 pl-2 pr-2.5 py-1.5 rounded-[4px] bg-[rgba(10,12,18,0.72)] border border-transparent text-[13px] pointer-events-none">
+                      {camIcon('w-4 h-4 shrink-0 text-vurgu')}
                       <b className="font-semibold truncate">{it.title || (it.type === 'shorts' ? 'Shorts' : 'Video')}</b>
                     </span>
                     {nowUrl === it.url && (
-                      <span className="saved-now absolute inset-0 flex items-center justify-center gap-1 bg-black/60 backdrop-blur-[2px] pointer-events-none">
+                      <span className="saved-now absolute inset-0 flex items-center justify-center gap-1 bg-black/60 pointer-events-none">
                         <i /><i /><i /><b className="ml-2 font-bold text-sm">Oynatılıyor</b>
                       </span>
                     )}
@@ -232,6 +229,7 @@ export const PostMediaSlider: React.FC<PostMediaSliderProps> = ({ items, index, 
           })}
         </div>
 
+        {total >= 2 && <span className="svMedN" aria-hidden="true">{index + 1} / {total}</span>}
         {/* Sağ üst: video → kayan pencerede izle; görsel → tam ekran (karta dokunmak da tam ekran açar) */}
         {onOpenMedia && cur && (
           <div className="absolute top-3 right-3 z-10 flex items-center gap-2">
@@ -249,22 +247,6 @@ export const PostMediaSlider: React.FC<PostMediaSliderProps> = ({ items, index, 
 
       </div>
 
-      {/* Slayt göstergesi: Blogger .car-nav gibi altta kısa çizgiler (ok düğmesi yok) */}
-      {total >= 2 && (
-        <div className="flex items-center justify-center gap-2 pt-1" role="tablist" aria-label="Slayt göstergesi">
-          {Array.from({ length: total }, (_, d) => (
-            <button
-              key={d}
-              type="button"
-              role="tab"
-              aria-selected={d === index}
-              aria-label={`${d + 1}. medya`}
-              onClick={() => goTo(d)}
-              className={`h-[5px] rounded-full border-0 p-0 cursor-pointer transition-all duration-200 ${d === index ? 'w-6 bg-[var(--linkC,#9aa0a6)]' : 'w-3.5 bg-white/25 hover:bg-white/45'}`}
-            />
-          ))}
-        </div>
-      )}
     </div>
   );
 };

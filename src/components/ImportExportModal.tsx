@@ -13,7 +13,7 @@ interface ImportExportModalProps {
 export const ImportExportModal: React.FC<ImportExportModalProps> = ({ isOpen, onClose, onDataChanged }) => {
   if (!isOpen) return null;
   return (
-    <FullscreenModal id="importExportModal" title="#İçe/Dışa Aktar" ariaLabel="İçe ve dışa aktarma" maxWidth="max-w-[720px]" onClose={onClose}>
+    <FullscreenModal id="importExportModal" title="İçe/Dışa Aktar" ariaLabel="İçe ve dışa aktarma" maxWidth="max-w-[720px]" onClose={onClose}>
       <StBody>
         <StTop
           title="Veri ve yedek"

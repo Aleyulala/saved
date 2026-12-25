@@ -36,8 +36,8 @@ const TR_MONTHS = ['Oca', 'Şub', 'Mar', 'Nis', 'May', 'Haz', 'Tem', 'Ağu', 'Ey
 export function formatBlogDate(timestamp: number, withYear = false): string {
   if (!timestamp) return '';
   const d = new Date(timestamp);
-  const base = `${TR_MONTHS[d.getMonth()]} ${d.getDate()}`;
-  return withYear ? `${base}, ${d.getFullYear()}` : base;
+  const base = `${d.getDate()} ${TR_MONTHS[d.getMonth()]}`;
+  return withYear ? `${base} ${d.getFullYear()}` : base;
 }
 
 export function formatDate(timestamp: number): string {

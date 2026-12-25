@@ -19,6 +19,8 @@ export interface LinkItem {
   rss?: string; // RSS / Atom Feed URL
   createdAt: number;
   updatedAt: number;
+  /** Son sabitlenme zamanı: ana sayfadaki sıra buna göredir */
+  pinnedAt?: number;
 }
 
 export interface CollectionItem {

@@ -38,18 +38,20 @@ export async function seedSavedMainData(force = false) {
     // Ignore error if table not ready yet
   }
 
-  const collectionsCount = await db.collections.count();
   const dummyCol = await db.collections.where('name').equals('Research and Studies').first();
   const seedSetting = await db.settings.get('seed_version');
+  const bos = (await db.collections.count()) + (await db.links.count()) === 0;
 
-  // Full reseed when empty, dummy, forced, or when seed_version upgrades to Linkwarden dataset
-  const needsFullSeed = collectionsCount === 0 || !!dummyCol || force || collectionsCount < 8 || !seedSetting || seedSetting.value !== CURRENT_SEED_VERSION;
-  const needsIncrementalSync = false;
+  /* Baştan yükleme (tablolar temizlenir) yalnız: kişi "sıfırla" dediyse, ilk açılışsa ya da ilk sürümün deneme verisi duruyorsa.
+     Koleksiyon silmek, sürüm değişmesi ya da sürüm kaydının kaybolması hiçbir şeyi silmez; yalnız eksik hazır kayıtlar bir kez eklenir. */
+  const needsFullSeed = force || (!seedSetting && (bos || !!dummyCol));
+  const needsIncrementalSync = !needsFullSeed && seedSetting?.value !== CURRENT_SEED_VERSION;
 
   if (needsFullSeed) {
     const seedUrlSet = new Set(SEED_LINKS.map((s) => s.url));
-    const existingLinks = seedSetting ? await db.links.toArray() : [];
-    const existingCols = seedSetting ? await db.collections.toArray() : [];
+    const deneme = !force && !seedSetting; // ilk sürümün deneme verisi taşınmaz; öbür her durumda kişinin eklediği bağlantılar korunur
+    const existingLinks = deneme ? [] : await db.links.toArray();
+    const existingCols = deneme ? [] : await db.collections.toArray();
     const existingColNameById = new Map<number, string>();
     existingCols.forEach((c) => {
       if (c.id) existingColNameById.set(c.id, c.name);
@@ -132,42 +134,52 @@ export async function seedSavedMainData(force = false) {
         await db.settings.put({ key: 'seed_version', value: CURRENT_SEED_VERSION });
     });
   } else if (needsIncrementalSync) {
-      // Incremental Sync: Add missing links without touching existing records
-      await db.transaction('rw', db.links, db.collections, db.settings, async () => {
-        const allCols = await db.collections.toArray();
-        const colMap = new Map<string, number>();
-        allCols.forEach(c => {
-          if (c.id) colMap.set(c.name, c.id);
-        });
-
+      // Eksik hazır kayıtları ekle; var olan hiçbir kayda dokunma
+      await db.transaction('rw', db.links, db.collections, db.tags, db.settings, async () => {
         const now = Date.now();
-        for (const item of SEED_LINKS) {
-          const existing = await db.links.where('url').equals(item.url).first();
-          if (!existing) {
-            const collectionId = colMap.get(item.categoryName) || null;
-            await db.links.add({
-              url: item.url,
-              title: item.title,
-              description: item.description,
-              collectionId: collectionId,
-              tags: item.tags,
-              thumbnail: item.thumbnail,
-              views: item.views || 150,
-              commentsCount: item.commentsCount || 0,
-              authorName: item.authorName || 'NEGRONN',
-              rss: resolveRss(item.url) || undefined,
-              notes: item.color ? `Özgün Renk: ${item.color}` : '',
-              isPinned: item.isPinned || false,
-              isArchived: false,
-              isRead: false,
-              isTrash: false,
-              createdAt: now,
-              updatedAt: now
-            });
-          }
+        const urls = new Set((await db.links.toArray()).map((l) => l.url));
+        const eksik = SEED_LINKS.filter((s) => !urls.has(s.url));
+        const colMap = new Map<string, number>();
+        (await db.collections.toArray()).forEach((c) => { if (c.id) colMap.set(c.name, c.id); });
+        const gerek = new Set(eksik.map((s) => s.categoryName));
+        for (const c of SEED_COLLECTIONS) {
+          if (colMap.has(c.name) || !gerek.has(c.name)) continue;
+          colMap.set(c.name, (await db.collections.add({ name: c.name, description: c.description, color: c.color, icon: c.icon, createdAt: now })) as number);
         }
+        const adlar = new Set((await db.tags.toArray()).map((t) => t.name));
+        await db.tags.bulkAdd(Array.from(new Set(SEED_TAGS.map((t) => t.name))).filter((n) => !adlar.has(n)).map((name) => ({ name, color: '#38bdf8' })));
+        await db.links.bulkAdd(eksik.map((item, i) => ({
+          url: item.url,
+          title: item.title,
+          description: item.description,
+          collectionId: colMap.get(item.categoryName) || null,
+          tags: item.tags,
+          thumbnail: item.thumbnail,
+          views: item.views,
+          commentsCount: item.commentsCount,
+          authorName: item.authorName,
+          rss: resolveRss(item.url) || undefined,
+          notes: item.color ? `Özgün Renk: ${item.color}` : '',
+          isPinned: item.isPinned,
+          isArchived: false,
+          isRead: false,
+          isTrash: false,
+          createdAt: now - (i + 1) * 60000,
+          updatedAt: now - (i + 1) * 60000
+        })));
         await db.settings.put({ key: 'seed_version', value: CURRENT_SEED_VERSION });
-    });
+      });
+  }
+}
+
+/** Sonradan eklenen hazır bağlantı: yalnız bir kez eklenir, kişi silerse geri gelmez. */
+async function birKez(anahtar: string, is: () => Promise<void>) {
+  try {
+    if (await db.settings.get(anahtar)) return;
+    await is();
+    await db.settings.put({ key: anahtar, value: true });
+  } catch {
+    // ignore
   }
 }
 
@@ -175,7 +187,7 @@ export async function initializeDatabase() {
   await seedSavedMainData();
 
   // JobStep.io kontrolü ve eklenmesi (Mevcut kullanıcı verilerini koruyarak garanti ekleme)
-  try {
+  await birKez('ek_jobstep', async () => {
     const existingJobstep = await db.links.where('url').equals('https://www.jobstep.io/').or('url').equals('https://www.jobstep.io').first();
     if (!existingJobstep) {
       const aiCol = await db.collections.where('name').equals('AI').first();
@@ -197,12 +209,10 @@ export async function initializeDatabase() {
         updatedAt: Date.now()
       });
     }
-  } catch {
-    // ignore
-  }
+  });
 
   // NoSignups.net kontrolü ve eklenmesi (Mevcut kullanıcı verilerini koruyarak garanti ekleme)
-  try {
+  await birKez('ek_nosignups', async () => {
     const existingNosignups = await db.links.where('url').equals('https://nosignups.net/').or('url').equals('https://nosignups.net').first();
     if (!existingNosignups) {
       const araclarCol = await db.collections.where('name').equals('Araçlar').first();
@@ -224,9 +234,7 @@ export async function initializeDatabase() {
         updatedAt: Date.now()
       });
     }
-  } catch {
-    // ignore
-  }
+  });
 
   // Otomatik RSS Akış Çözücü Göçü (Eski veya RSS'i boş siteleri otomatik tarar)
   try {

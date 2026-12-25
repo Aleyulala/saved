@@ -4,6 +4,7 @@ import { LinkItem } from '../types';
 import { db } from '../db';
 import { getFaviconUrl } from '../utils/favicon';
 import { useSheet, SheetGrip } from '../utils/sheet';
+import { tamBaglantilar, tamKoleksiyonlar } from '../utils/kayit';
 
 interface SearchOverlayModalProps {
   isOpen: boolean;
@@ -70,7 +71,6 @@ const BANNER_CHIPS: { prefix: string; label: string; title: string }[] = [
   { prefix: 'gh ', label: 'gh', title: 'GitHub üzerinde ara' },
   { prefix: 'wiki ', label: 'wiki', title: 'Wikipedia üzerinde ara' },
   { prefix: 'ps ', label: 'ps', title: 'PageSpeed hız testi' },
-  { prefix: '@', label: '@kategori', title: 'Kategoriye göre ara' },
 ];
 
 /* nsone.xml 35930-35967 1:1 — Kısayol Haritası (SHORTCUTS) */
@@ -248,8 +248,8 @@ export const SearchOverlayModal: React.FC<SearchOverlayModalProps> = ({
       }
 
       const raw = query.trim();
-      const all = (await db.links.toArray()).filter(l => !l.isTrash);
-      const cols = await db.collections.toArray();
+      const all = tamBaglantilar(await db.links.toArray()).filter(l => !l.isTrash);
+      const cols = tamKoleksiyonlar(await db.collections.toArray());
 
       let matches: LinkItem[] = [];
       let latest = false;
@@ -410,7 +410,6 @@ export const SearchOverlayModal: React.FC<SearchOverlayModalProps> = ({
     if (math !== null) {
       return (
         <>
-          <span className="text-[15px]">🧮</span>
           <span>Hesap Sonucu: <strong>{raw} = {math}</strong></span>
         </>
       );
@@ -418,7 +417,7 @@ export const SearchOverlayModal: React.FC<SearchOverlayModalProps> = ({
     if (hasShortcut && shortcutTarget) {
       return (
         <>
-          <span className="text-[var(--linkC,#9aa0a6)] font-semibold">{shortcutTarget.label}:</span>
+          <span className="text-[var(--ay)] font-semibold">{shortcutTarget.label}:</span>
           <span>&ldquo;<strong>{shortcutPayload}</strong>&rdquo; üzerinde ara</span>
         </>
       );
@@ -427,7 +426,6 @@ export const SearchOverlayModal: React.FC<SearchOverlayModalProps> = ({
       bannerKbd = 'Git (Enter ↵)';
       return (
         <>
-          <span className="text-[14px]">🔗</span>
           <span>Doğrudan Web Sitesine Git: <strong>{raw}</strong></span>
         </>
       );
@@ -436,7 +434,6 @@ export const SearchOverlayModal: React.FC<SearchOverlayModalProps> = ({
       bannerKbd = 'Aç (Enter ↵)';
       return (
         <>
-          <span className="text-[13px]">🚀</span>
           <span>Bağlantıyı Aç: <strong>{selectedResult.title}</strong></span>
         </>
       );
@@ -445,7 +442,7 @@ export const SearchOverlayModal: React.FC<SearchOverlayModalProps> = ({
       bannerKbd = 'Ara (Enter ↵)';
       return (
         <>
-          <span className="text-[var(--linkC,#9aa0a6)] font-semibold">{activeEngineName}:</span>
+          <span className="text-[var(--ay)] font-semibold">{activeEngineName}:</span>
           <span>&ldquo;<strong>{raw || '...'}</strong>&rdquo; ara</span>
         </>
       );
@@ -469,7 +466,6 @@ export const SearchOverlayModal: React.FC<SearchOverlayModalProps> = ({
     }
     return (
       <>
-        <span className="text-[12.5px]">🔍</span>
         <span>&ldquo;<strong>{raw}</strong>&rdquo; için ara veya aşağıdan bağlantı seçin</span>
       </>
     );
@@ -499,7 +495,7 @@ export const SearchOverlayModal: React.FC<SearchOverlayModalProps> = ({
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               onKeyDown={handleKeyDown}
-              placeholder="Arayın, @kategori veya adres…"
+              placeholder="Ara ya da adres yaz"
               className="adv-search-input"
               autoComplete="off"
               spellCheck="false"
@@ -568,20 +564,18 @@ export const SearchOverlayModal: React.FC<SearchOverlayModalProps> = ({
               <span className="min-w-0 truncate">
                 {results.length > 0
                   ? isLatest
-                    ? `📖 Son Eklenen Yazılar (${results.length})`
-                    : `🔍 Eşleşen Yazılar (${results.length})`
+                    ? `Son eklenenler (${results.length})`
+                    : `Bulunanlar (${results.length})`
                   : raw
-                    ? 'Eşleşen Sonuç Bulunamadı'
-                    : '📖 Son Eklenen Yazılar'}
+                    ? 'Bulunamadı'
+                    : 'Son eklenenler'}
               </span>
-              <span className="text-[10px] font-normal opacity-75 shrink-0 whitespace-nowrap">Gezinmek için ↑ ↓</span>
+              <span className="text-[12px] font-normal opacity-75 shrink-0 whitespace-nowrap">Gezinmek için ↑ ↓</span>
             </div>
 
             {results.length > 0 ? (
               results.map((link, idx) => {
                 const isSel = idx === selectedIndex;
-                const colName = link.collectionId ? collectionMap.get(link.collectionId) : null;
-                const tag = colName || (link.tags && link.tags.length > 0 ? link.tags[0] : null) || 'Bağlantı';
                 return (
                   <div
                     key={link.id || link.url}
@@ -605,19 +599,16 @@ export const SearchOverlayModal: React.FC<SearchOverlayModalProps> = ({
                         </div>
                       </div>
                     </div>
-                    <span className="adv-item-tag">
-                      {tag}
-                    </span>
                   </div>
                 );
               })
             ) : (
               raw ? (
-                <div className="px-3.5 py-3.5 text-xs text-[#989b9f] text-center">
-                  Sayfada eşleşen bağlantı bulunamadı. Enter tuşuna basarak genel arama yapabilirsiniz.
+                <div className="px-3.5 py-3.5 text-xs text-soluk text-center">
+                  Burada eşleşme yok. Ara, notlarda ve açıklamalarda da bakar; internette aramak için yukarıdan bir arama motoru seç.
                 </div>
               ) : (
-                <div className="px-3.5 py-3.5 text-xs text-[#989b9f] text-center">
+                <div className="px-3.5 py-3.5 text-xs text-soluk text-center">
                   Kayıtlı bağlantılar hazırlanıyor…
                 </div>
               )
@@ -627,7 +618,7 @@ export const SearchOverlayModal: React.FC<SearchOverlayModalProps> = ({
 
         {/* Alt çubuk: #Arama + kapat (Esc, aşağı sürükleme ve boşluğa tıklama da kapatır) */}
         <div className="advBottomBar">
-          <span className="advBottomTitle">#Arama</span>
+          <span className="advBottomTitle">Ara</span>
           <button type="button" onClick={onClose} className="advBottomClose" title="Kapat (Esc)" aria-label="Kapat (Esc)">
             <CloseIcon className="" />
           </button>

@@ -1,7 +1,8 @@
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useEffect, useLayoutEffect, useMemo, useRef } from 'react';
+import { tamBaglantilar, tamEtiketler, tamKoleksiyonlar } from './utils/kayit';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { db, initializeDatabase } from './db';
-import { CollectionItem, LinkItem, SortOption, ViewMode } from './types';
+import { CollectionItem, LinkItem, SortOption, TagItem, ViewMode } from './types';
 import { BloggerHeader } from './components/BloggerHeader';
 import { BloggerSidebar } from './components/BloggerSidebar';
 import { BloggerRightSidebar } from './components/BloggerRightSidebar';
@@ -27,6 +28,11 @@ import { BloggerPrivacyView } from './components/BloggerPrivacyView';
 import { UniversalMediaModal, MediaItem } from './components/UniversalMediaModal';
 import { getStorageUsage } from './utils/exportImport';
 import { getDomain } from './utils/favicon';
+
+// Yükleme bitene kadar kullanılan sabit boş listeler (her çizimde yeni dizi oluşmasın)
+const BOS_L: LinkItem[] = [];
+const BOS_K: CollectionItem[] = [];
+const BOS_E: TagItem[] = [];
 import { initTvNavigation } from './utils/tvNavigation';
 import { Search, Plus, Home, Bookmark, Moon, Sun, FileUp, Menu } from 'lucide-react';
 
@@ -107,7 +113,6 @@ export const App: React.FC = () => {
   });
 
   // Modals, Drawer & Sidebar (Sol çekmece başlangıçta kapalı!)
-  const [isSidebarOpen, setIsSidebarOpen] = useState(false);
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);
   const [isRightDrawerOpen, setIsRightDrawerOpen] = useState(false);
   // #İletişim → Nsone Bot spotlight sinyali (her artış açık pencereyi tetikler)
@@ -253,9 +258,13 @@ export const App: React.FC = () => {
   }, [activeView]);
 
   // Reactive IndexedDB data via Dexie
-  const allLinks = useLiveQuery(() => db.links.toArray(), []) || [];
-  const collections = useLiveQuery(() => db.collections.toArray(), []) || [];
-  const tags = useLiveQuery(() => db.tags.toArray(), []) || [];
+  const allLinks = useLiveQuery(() => db.links.toArray().then(tamBaglantilar), []) || BOS_L;
+  const collections = useLiveQuery(() => db.collections.toArray().then(tamKoleksiyonlar), []) || BOS_K;
+  const tags = useLiveQuery(() => db.tags.toArray().then(tamEtiketler), []) || BOS_E;
+
+  // Açık bağlantının güncel hâli: sabitleme, not ya da düzenleme anında ekrana yansır
+  const acikYazi = useMemo(() => (selectedPost?.id ? allLinks.find((l) => l.id === selectedPost.id) ?? selectedPost : selectedPost), [allLinks, selectedPost]);
+  const acikAyrinti = useMemo(() => (detailLink?.id ? allLinks.find((l) => l.id === detailLink.id) ?? detailLink : detailLink), [allLinks, detailLink]);
 
   // Map collections for O(1) lookups
   const collectionMap = useMemo(() => {
@@ -354,13 +363,14 @@ export const App: React.FC = () => {
   // Actions
   const handleSaveLink = async (data: Partial<LinkItem>) => {
     if (editingLink && editingLink.id) {
+      const eski = await db.links.get(editingLink.id);
+      // Formda olmayan iki alan (okundu, arşiv) düzenlerken değişmez
+      const { isRead: _r, isArchived: _a, ...degisen } = data;
       await db.links.update(editingLink.id, {
-        ...data,
+        ...degisen,
+        pinnedAt: data.isPinned ? (eski?.isPinned ? eski.pinnedAt ?? eski.updatedAt : Date.now()) : undefined,
         updatedAt: Date.now()
       });
-      if (selectedPost && selectedPost.id === editingLink.id) {
-        setSelectedPost(prev => prev ? ({ ...prev, ...data, updatedAt: Date.now() } as LinkItem) : null);
-      }
     } else {
       await db.links.add({
         url: data.url!,
@@ -374,17 +384,16 @@ export const App: React.FC = () => {
         isArchived: data.isArchived || false,
         isTrash: false,
         createdAt: Date.now(),
-        updatedAt: Date.now()
+        updatedAt: Date.now(),
+        ...(data.isPinned ? { pinnedAt: Date.now() } : {}),
+        ...(data.thumbnail ? { thumbnail: data.thumbnail } : {}),
+        ...(data.rss ? { rss: data.rss } : {})
       });
-
-      if (data.tags) {
-        for (const t of data.tags) {
-          const exists = await db.tags.where('name').equalsIgnoreCase(t).first();
-          if (!exists) {
-            await db.tags.add({ name: t.toLowerCase() });
-          }
-        }
-      }
+    }
+    // Yeni etiketler, bağlantı yeni de olsa düzenlense de Etiketler sayfasına girer
+    for (const t of data.tags || []) {
+      const exists = await db.tags.where('name').equalsIgnoreCase(t).first();
+      if (!exists) await db.tags.add({ name: t.toLowerCase() });
     }
     updateStorage();
   };
@@ -392,7 +401,6 @@ export const App: React.FC = () => {
   const handleOpenPostPage = (link: LinkItem) => {
     setSelectedPost(link);
     setActiveView('post_detail');
-    document.getElementById('mainScrollContainer')?.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
   const handleGoHome = () => {
@@ -416,7 +424,7 @@ export const App: React.FC = () => {
   };
 
   const handleTogglePin = async (id: number, current: boolean) => {
-    await db.links.update(id, { isPinned: !current, updatedAt: Date.now() });
+    await db.links.update(id, { isPinned: !current, pinnedAt: current ? undefined : Date.now(), updatedAt: Date.now() });
   };
 
   const handleToggleRead = async (id: number, current: boolean) => {
@@ -439,10 +447,13 @@ export const App: React.FC = () => {
 
   const handlePermanentDelete = async (id: number) => {
     await db.links.delete(id);
+    setDetailLink((d) => (d?.id === id ? null : d));
+    if (selectedPost?.id === id) handleGoHome();
     updateStorage();
   };
 
   const handleEmptyTrash = async () => {
+    if (!window.confirm(`Çöp kutusundaki ${counts.trash} bağlantı kalıcı olarak silinsin mi? Bu geri alınamaz.`)) return;
     await db.links.filter((l) => l.isTrash).delete();
     updateStorage();
   };
@@ -500,10 +511,17 @@ export const App: React.FC = () => {
     return 'dashboard';
   }, [activeView]);
 
+  // Her sayfa baştan açılır (ilk açılışta dokunulmaz)
+  const ilkSayfa = useRef(true);
+  useLayoutEffect(() => {
+    if (ilkSayfa.current) { ilkSayfa.current = false; return; }
+    document.getElementById('mainScrollContainer')?.scrollTo({ top: 0, behavior: 'instant' });
+  }, [activeView, selectedCollectionId, selectedTag, selectedPost?.id]);
+
   if (activeView === 'widget') {
     const iframeSrc = `./widget.html${window.location.search || ''}${window.location.hash || ''}`;
     return (
-      <div id="topicroom-widget" className="w-full h-screen bg-[#18181b] flex flex-col p-0 m-0 overflow-hidden">
+      <div id="topicroom-widget" className="w-full h-screen bg-zemin flex flex-col p-0 m-0 overflow-hidden">
         <iframe
           src={iframeSrc}
           className="w-full h-full border-0 bg-transparent block"
@@ -515,18 +533,12 @@ export const App: React.FC = () => {
   }
 
   return (
-    <div className="flex flex-col h-screen w-screen overflow-hidden bg-[#1e1e1e] text-[#fffdfc] font-sans antialiased">
+    <div className="svKok">
       <CookieNotice onOpenPolicy={() => setActiveView('privacy')} />
       
       {/* 1. ÜST BAR: Blogger Header (.mainH - Fixed at Top) */}
       <BloggerHeader
-        onToggleSidebar={() => {
-          if (window.innerWidth < 768) {
-            setIsDrawerOpen(prev => !prev);
-          } else {
-            setIsSidebarOpen(prev => !prev);
-          }
-        }}
+        onToggleSidebar={() => setIsDrawerOpen(true)}
         onOpenDrawer={() => setIsDrawerOpen(true)}
         onOpenRightSidebar={() => setIsRightDrawerOpen(true)}
         searchQuery={searchQuery}
@@ -537,16 +549,16 @@ export const App: React.FC = () => {
           }
         }}
         onOpenNewLink={() => {
-          if (activeView === 'post_detail' && selectedPost) {
-            setEditingLink(selectedPost);
+          if (activeView === 'post_detail' && acikYazi) {
+            setEditingLink(acikYazi);
             setIsAddModalOpen(true);
           } else {
             setEditingLink(null);
             setIsAddModalOpen(true);
           }
         }}
-        isPostDetail={activeView === 'post_detail' && !!selectedPost}
-        postTitle={selectedPost?.title}
+        isPostDetail={activeView === 'post_detail' && !!acikYazi}
+        postTitle={acikYazi?.title}
         onOpenImportExport={() => setIsImportExportOpen(true)}
         onOpenSettings={() => setIsSettingsOpen(true)}
         onGoHome={handleGoHome}
@@ -563,58 +575,27 @@ export const App: React.FC = () => {
       {/* 2. ANA GÖVDE: SOL BAR + ORTA İÇERİK + SAĞ BAR */}
       <div className="flex flex-1 overflow-hidden min-h-0">
         
-        {/* SOL BAR: Blogger Navigation Sidebar (.mainL - Desktop & El Konsolu: 897px+ Üzerinde 75px Mini Bar, Açıkken 230px) */}
-        <div className="hidden min-[897px]:flex shrink-0">
-          <BloggerSidebar
-            isCollapsed={!isSidebarOpen}
-            onToggleSidebar={() => setIsSidebarOpen(prev => !prev)}
-            currentTab={activeView}
-            activeCollectionId={selectedCollectionId}
-            activeTag={selectedTag}
-            onSelectTab={(tab) => {
-              if (tab === 'dashboard') {
-                handleGoHome();
-              } else {
-                setActiveView(tab);
-                setSearchQuery('');
-              }
-            }}
-            onSelectCollection={(id) => {
-              setSelectedCollectionId(id);
-              setActiveView('collection');
-              setSearchQuery('');
-            }}
-            onSelectTag={(tag) => {
-              setSelectedTag(tag);
-              setActiveView('tag');
-              setSearchQuery('');
-            }}
-            collections={collections}
-            tags={tags}
-            counts={counts}
-            onOpenNewLink={() => {
-              setEditingLink(null);
-              setIsAddModalOpen(true);
-            }}
-            onOpenManageCollections={() => setIsCollectionsModalOpen(true)}
-            onOpenManageTags={() => setIsTagsModalOpen(true)}
-            onOpenSettings={() => setIsSettingsOpen(true)}
-            onOpenImportExport={() => setIsImportExportOpen(true)}
-          />
-        </div>
+        {/* Bilgisayarda soldaki kareli şerit */}
+        <BloggerSidebar
+          currentTab={activeView}
+          onGoHome={handleGoHome}
+          onOpenSearch={() => setIsSearchOverlayOpen(true)}
+          onOpenDrawer={() => setIsDrawerOpen(true)}
+          onOpenContact={() => setContactOpenSignal((prev) => prev + 1)}
+        />
 
         {/* BİRLEŞİK KAYDIRMA ALANI: Orta İçerik ve Sağ Bar BİRLİKTE Kayar (.mainW) */}
         <div 
           id="mainScrollContainer"
-          className="flex-1 h-[calc(100vh-60px)] overflow-y-auto overflow-x-hidden min-w-0 bg-[#1e1e1e] flex flex-col justify-between"
+          className="flex-1 h-full overflow-y-auto overflow-x-hidden min-w-0 bg-zemin flex flex-col justify-between"
         >
           {/* Ana İçerik ve Sağ Bar Konteyneri */}
           <div className="w-full flex-1">
-            <div className="max-w-[1280px] mx-auto px-4 sm:px-[25px] pt-4 sm:pt-[30px] pb-12">
-              <div className="flex flex-col min-[800px]:flex-row gap-[25px] items-start">
+            <div className="svIc">
+              <div className="svIki">
                 
                 {/* ORTA BÖLÜM: Ana İçerik Alanı (.blogB - 897px+ Masaüstü / El Konsolunda calc(100%-325px)) */}
-                <main className="flex-1 min-w-0 w-full min-[800px]:w-[calc(100%-325px)]">
+                <main className="svOrta">
                 {activeView === 'dashboard' && (
                   <DashboardView
                     links={allLinks}
@@ -662,16 +643,13 @@ export const App: React.FC = () => {
                   />
                 )}
 
-                {activeView === 'post_detail' && selectedPost && (
+                {activeView === 'post_detail' && acikYazi && (
                   <BloggerPostView
-                    link={selectedPost}
+                    link={acikYazi}
                     allLinks={allLinks}
-                    collection={selectedPost.collectionId ? collectionMap.get(selectedPost.collectionId) : undefined}
+                    collection={acikYazi.collectionId ? collectionMap.get(acikYazi.collectionId) : undefined}
                     onBack={handleGoHome}
-                    onNavigatePost={(nextPost) => {
-                      setSelectedPost(nextPost);
-                      document.getElementById('mainScrollContainer')?.scrollTo({ top: 0, behavior: 'smooth' });
-                    }}
+                    onNavigatePost={setSelectedPost}
                     onTogglePin={handleTogglePin}
                     onToggleRead={handleToggleRead}
                     onToggleArchive={handleToggleArchive}
@@ -867,7 +845,7 @@ export const App: React.FC = () => {
               </main>
 
               {/* SAĞ BAR: Popüler Post, Etiketler, Bize Ulaşın (.sideB - 897px+ Masaüstü / El Konsolunda 300px Sabit) */}
-              <aside className="w-full min-[800px]:w-[300px] shrink-0">
+              <aside className="svYan">
                 <BloggerRightSidebar
                   pinnedLinks={allLinks.filter(l => l.isPinned && !l.isTrash && !l.isArchived)}
                   allLinks={allLinks}
@@ -896,7 +874,7 @@ export const App: React.FC = () => {
             </div>
           </div>
 
-          {/* Blogger Alt Footer Bölümü (.mainF) - Tam Genişlik (Full Width) */}
+          {/* Alt bilgi Bölümü (.mainF) - Tam Genişlik (Full Width) */}
           <BloggerFooter onOpenPrivacy={() => setActiveView('privacy')} />
         </div>
 
@@ -911,10 +889,7 @@ export const App: React.FC = () => {
           activeView === 'tag' ? 'tag' :
           activeView === 'trash' ? 'trash' : 'links'
         }
-        onSelectTab={(tab) => {
-          setActiveView(tab);
-          setSearchQuery('');
-        }}
+        onGoHome={handleGoHome}
         onOpenDrawer={() => setIsDrawerOpen(true)}
         onOpenSearch={() => {
           setIsSearchOverlayOpen(true);
@@ -969,33 +944,12 @@ export const App: React.FC = () => {
             setSearchQuery('');
           }
         }}
-        collections={collections}
-        tags={tags}
-        counts={counts}
-        activeCollectionId={selectedCollectionId}
-        activeTag={selectedTag}
-        onSelectCollection={(id) => {
-          setSelectedCollectionId(id);
-          setActiveView('collection');
-          setSearchQuery('');
-        }}
-        onSelectTag={(tag) => {
-          setSelectedTag(tag);
-          setActiveView('tag');
-          setSearchQuery('');
-        }}
         onOpenNewLink={() => {
           setEditingLink(null);
           setIsAddModalOpen(true);
         }}
-        onOpenManageCollections={() => setIsCollectionsModalOpen(true)}
-        onOpenManageTags={() => setIsTagsModalOpen(true)}
         onOpenImportExport={() => setIsImportExportOpen(true)}
         onOpenSettings={() => setIsSettingsOpen(true)}
-        onSearchSubmit={(q) => {
-          setSearchQuery(q);
-          setActiveView('links');
-        }}
       />
 
       {/* Modals */}
@@ -1031,10 +985,17 @@ export const App: React.FC = () => {
       />
 
       <LinkDetailModal
-        isOpen={!!detailLink}
+        isOpen={!!acikAyrinti}
         onClose={() => setDetailLink(null)}
-        link={detailLink}
-        collection={detailLink?.collectionId ? collectionMap.get(detailLink.collectionId) : undefined}
+        link={acikAyrinti}
+        collection={acikAyrinti?.collectionId ? collectionMap.get(acikAyrinti.collectionId) : undefined}
+        onEdit={(link) => {
+          setDetailLink(null);
+          setEditingLink(link);
+          setIsAddModalOpen(true);
+        }}
+        onRestore={handleRestoreFromTrash}
+        onPermanentDelete={handlePermanentDelete}
         onUpdateNotes={handleUpdateNotes}
         onTogglePin={handleTogglePin}
         onToggleRead={handleToggleRead}

@@ -71,7 +71,6 @@ export const scrollToSection = (id: string) => {
 /** Üst kısım: başlık, kısa açıklama ve bölümlere atlayan düğmeler */
 export const StTop: React.FC<{ title: string; text?: string; nav?: [string, string][] }> = ({ title, text, nav }) => (
   <div className="stTop">
-    <h2>{title}</h2>
     {text && <p>{text}</p>}
     {nav && nav.length > 0 && (
       <nav className="stNav" aria-label={title + ' bölümleri'}>

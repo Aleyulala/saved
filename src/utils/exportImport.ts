@@ -1,5 +1,6 @@
 import { db } from '../db';
 import { CollectionItem, LinkItem, TagItem } from '../types';
+import { tamBaglantilar, tamEtiketler, tamKoleksiyonlar } from './kayit';
 
 export interface BackupData {
   version: number;
@@ -34,6 +35,12 @@ export async function importDatabaseFromJson(jsonStr: string, overwrite: boolean
     throw new Error('Geçersiz yedek dosyası: Bağlantı verisi bulunamadı.');
   }
 
+  // Eksik alanlı kayıt tamamlanır, okunamayan atlanır (bozuk tek satır bütün yedeği düşürmez)
+  const links = tamBaglantilar(data.links);
+  if (data.links.length > 0 && links.length === 0) throw new Error('Yedek dosyasında okunabilir bağlantı yok.');
+  const cols = tamKoleksiyonlar(data.collections).map((c) => ({ ...c, color: typeof c.color === 'string' ? c.color : '#38bdf8', createdAt: Number(c.createdAt) || Date.now() }));
+  const tags = tamEtiketler(data.tags);
+
   return await db.transaction('rw', db.links, db.collections, db.tags, async () => {
     if (overwrite) {
       await db.links.clear();
@@ -44,8 +51,8 @@ export async function importDatabaseFromJson(jsonStr: string, overwrite: boolean
     // Map old collection IDs to new collection IDs if not overwriting
     const collectionIdMap = new Map<number, number>();
 
-    if (data.collections && Array.isArray(data.collections)) {
-      for (const col of data.collections) {
+    {
+      for (const col of cols) {
         const oldId = col.id;
         delete col.id; // allow Dexie to auto-increment or preserve if overwriting
         if (overwrite && oldId) {
@@ -66,8 +73,8 @@ export async function importDatabaseFromJson(jsonStr: string, overwrite: boolean
     }
 
     // Add tags
-    if (data.tags && Array.isArray(data.tags)) {
-      for (const tag of data.tags) {
+    {
+      for (const tag of tags) {
         const existing = await db.tags.where('name').equalsIgnoreCase(tag.name).first();
         if (!existing) {
           delete tag.id;
@@ -78,7 +85,7 @@ export async function importDatabaseFromJson(jsonStr: string, overwrite: boolean
 
     // Add links
     let addedCount = 0;
-    for (const link of data.links) {
+    for (const link of links) {
       const targetColId = link.collectionId ? (collectionIdMap.get(link.collectionId) ?? null) : null;
       delete link.id;
       link.collectionId = targetColId;
@@ -88,7 +95,7 @@ export async function importDatabaseFromJson(jsonStr: string, overwrite: boolean
 
     return {
       linksCount: addedCount,
-      collectionsCount: data.collections?.length || 0
+      collectionsCount: cols.length
     };
   });
 }

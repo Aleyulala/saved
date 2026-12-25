@@ -9,7 +9,15 @@
     <title>SAVED</title>
     <meta name="description" content="Giriş gerektirmeyen, verileri tamamen tarayıcınızın IndexedDB hafızasında saklayan, GitHub Pages uyumlu modern bağlantı ve yer imi yöneticisi." />
     <link rel="manifest" href="manifest.json" />
-    <meta name="theme-color" content="#9aa0a6" />
+    <meta name="theme-color" content="#0E0F11" />
+    <!-- Aydınlık/karanlık kipi sayfa çizilmeden önce konur (açılışta renk parlaması olmasın) -->
+    <script>
+      try {
+        var g = JSON.parse(localStorage.getItem('PLUS_UI_APPEARANCE') || '{}'), k = g.mode || localStorage.getItem('saved_theme') || 'dark';
+        if (k === 'system' || k === 'sync') k = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+        document.documentElement.classList.add(k === 'light' ? 'lgT' : 'drK');
+      } catch (e) { document.documentElement.classList.add('drK'); }
+    </script>
     <!-- Blogger temasıyla aynı yazı tipi (Google Sans Text) — kendi sunucumuzdan: TV / el konsolu / çevrimdışı güvenli -->
     <link rel="preload" href="fonts/GoogleSansText-400.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="fonts/GoogleSansText-700.woff2" as="font" type="font/woff2" crossorigin>
@@ -18,48 +26,44 @@
       @font-face{font-family:'Google Sans Text';font-style:normal;font-weight:700;font-display:swap;src:local('Google Sans Text'),local('Google-Sans-Text'),url(fonts/GoogleSansText-700.woff2) format('woff2')}
       @font-face{font-family:'Google Sans Mono';font-style:normal;font-weight:400;font-display:swap;src:local('Google Sans Mono'),local('Google-Sans-Mono'),url(fonts/GoogleSansMono-400.woff2) format('woff2')}
     </style>
-    <!-- Preconnect fonts -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
   </head>
-  <body class="bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 antialiased min-h-screen">
+  <body class="bg-zemin text-yazi antialiased min-h-screen">
     <div id="root"></div>
 
     <!-- file:/// Protokolü Uyarısı ve Yönlendirmesi -->
-    <div id="file-protocol-notice" style="display: none; font-family: system-ui, -apple-system, sans-serif; min-height: 100vh; padding: 40px 20px; background: #0f172a; color: #f8fafc; box-sizing: border-box;">
-      <div style="max-width: 600px; margin: 30px auto; background: #1e293b; border-radius: 20px; border: 1px solid #334155; padding: 32px; box-shadow: 0 25px 50px -12px rgba(0,0,0,0.5);">
+    <div id="file-protocol-notice" style="display: none; font-family: system-ui, -apple-system, sans-serif; min-height: 100vh; padding: 40px 20px; background: #0E0F11; color: #F6F6F4; box-sizing: border-box;">
+      <div style="max-width: 600px; margin: 30px auto; background: #1B1C20; border-radius: 4px; border: 1px solid transparent; padding: 32px;">
         <div style="display: flex; align-items: center; gap: 14px; margin-bottom: 20px;">
-          <div style="width: 48px; height: 48px; border-radius: 14px; background: linear-gradient(135deg, #3b82f6, #6366f1); display: flex; align-items: center; justify-content: center; font-size: 24px; box-shadow: 0 10px 15px -3px rgba(59, 130, 246, 0.3);">📌</div>
+          <div style="width: 48px; height: 48px; border-radius: 4px; background: #60cdff; display: flex; align-items: center; justify-content: center; font-size: 24px; "></div>
           <div>
             <h1 style="margin: 0; font-size: 20px; font-weight: 700; color: #ffffff;">Bağlantı Yöneticisi</h1>
-            <p style="margin: 2px 0 0; font-size: 13px; color: #94a3b8;">file:/// doğrudan dosya protokolü algılandı</p>
+            <p style="margin: 2px 0 0; font-size: 13px; color: #A6A9AE;">file:/// doğrudan dosya protokolü algılandı</p>
           </div>
         </div>
 
-        <div style="background: rgba(245, 158, 11, 0.1); border: 1px solid rgba(245, 158, 11, 0.3); border-radius: 12px; padding: 14px; margin-bottom: 24px; font-size: 13px; color: #fcd34d; line-height: 1.5;">
+        <div style="background: #2B2D33; border: 1px solid transparent; border-radius: 4px; padding: 14px; margin-bottom: 24px; font-size: 13px; color: #F6F6F4; line-height: 1.5;">
           <strong>Neden Beyaz Ekran Gördünüz?</strong><br>
           Modern web tarayıcıları (Firefox, Chrome), güvenlik standartları (CORS ve Same-Origin Politikası) gereği <code>file:///</code> doğrudan dosya açılışlarında JavaScript ES modüllerinin ve <strong>IndexedDB</strong> veritabanının çalışmasını engeller.
         </div>
 
         <h3 style="font-size: 15px; margin: 0 0 12px; color: #ffffff; font-weight: 600;">Nasıl Açılır? (2 Kolay Yol):</h3>
 
-        <div style="background: #0f172a; border: 1px solid #334155; border-radius: 14px; padding: 16px; margin-bottom: 14px;">
-          <div style="font-weight: 600; color: #38bdf8; font-size: 14px; margin-bottom: 6px;">1. Yol: Tek Tıkla Başlatıcı (Önerilen)</div>
-          <p style="margin: 0 0 8px; font-size: 13px; color: #cbd5e1;">Klasördeki <strong>baslat.sh</strong> dosyasına çift tıklayın veya terminalde çalıştırın:</p>
-          <code style="display: block; background: #1e293b; padding: 10px 14px; border-radius: 8px; font-family: monospace; font-size: 13px; color: #a5f3fc; border: 1px solid #334155;">./baslat.sh</code>
+        <div style="background: #0E0F11; border: 1px solid transparent; border-radius: 4px; padding: 16px; margin-bottom: 14px;">
+          <div style="font-weight: 600; color: #60cdff; font-size: 14px; margin-bottom: 6px;">1. Yol: Tek Tıkla Başlatıcı (Önerilen)</div>
+          <p style="margin: 0 0 8px; font-size: 13px; color: #A6A9AE;">Klasördeki <strong>baslat.sh</strong> dosyasına çift tıklayın veya terminalde çalıştırın:</p>
+          <code style="display: block; background: #1B1C20; padding: 10px 14px; border-radius: 4px; font-family: monospace; font-size: 13px; color: #F6F6F4; border: 1px solid transparent;">./baslat.sh</code>
         </div>
 
-        <div style="background: #0f172a; border: 1px solid #334155; border-radius: 14px; padding: 16px; margin-bottom: 24px;">
-          <div style="font-weight: 600; color: #38bdf8; font-size: 14px; margin-bottom: 6px;">2. Yol: Terminalden Başlatma</div>
-          <p style="margin: 0 0 8px; font-size: 13px; color: #cbd5e1;">Proje klasöründe terminal açıp şu komutu verin:</p>
-          <code style="display: block; background: #1e293b; padding: 10px 14px; border-radius: 8px; font-family: monospace; font-size: 13px; color: #a5f3fc; border: 1px solid #334155;">npm run dev</code>
-          <p style="margin: 8px 0 0; font-size: 12px; color: #94a3b8;">Tarayıcınızda otomatik olarak <strong>http://localhost:5173</strong> açılacaktır.</p>
+        <div style="background: #0E0F11; border: 1px solid transparent; border-radius: 4px; padding: 16px; margin-bottom: 24px;">
+          <div style="font-weight: 600; color: #60cdff; font-size: 14px; margin-bottom: 6px;">2. Yol: Terminalden Başlatma</div>
+          <p style="margin: 0 0 8px; font-size: 13px; color: #A6A9AE;">Proje klasöründe terminal açıp şu komutu verin:</p>
+          <code style="display: block; background: #1B1C20; padding: 10px 14px; border-radius: 4px; font-family: monospace; font-size: 13px; color: #F6F6F4; border: 1px solid transparent;">npm run dev</code>
+          <p style="margin: 8px 0 0; font-size: 12px; color: #A6A9AE;">Tarayıcınızda otomatik olarak <strong>http://localhost:5173</strong> açılacaktır.</p>
         </div>
 
-        <div style="font-size: 12px; color: #94a3b8; border-top: 1px solid #334155; padding-top: 16px; display: flex; justify-content: space-between; align-items: center;">
-          <span>🌐 GitHub Pages'e yüklendiğinde doğrudan çalışır.</span>
-          <span style="background: rgba(59, 130, 246, 0.2); color: #93c5fd; padding: 2px 8px; border-radius: 6px; font-size: 11px;">GPL-3.0</span>
+        <div style="font-size: 12px; color: #A6A9AE; border-top: 1px solid transparent; padding-top: 16px; display: flex; justify-content: space-between; align-items: center;">
+          <span>GitHub Pages'e yüklendiğinde doğrudan çalışır.</span>
+          <span style="background: #2B2D33; color: #60cdff; padding: 2px 8px; border-radius: 4px; font-size: 11px;">GPL-3.0</span>
         </div>
       </div>
     </div>
