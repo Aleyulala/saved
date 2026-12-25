@@ -25,14 +25,14 @@ const THEME_COLORS = [
   { id: 1, hex: '#ea4335', name: 'Kırmızı' },
   { id: 2, hex: '#1e8e3e', name: 'Yeşil' },
   { id: 3, hex: '#4285f4', name: 'Parlak Mavi' },
-  { id: 4, hex: '#f9ab00', name: 'Sarı' },
+  { id: 4, hex: '#dda21f', name: 'Altın sarısı' },
   { id: 5, hex: '#9334e6', name: 'Mor' },
   { id: 6, hex: '#e52592', name: 'Pembe' },
   { id: 7, hex: '#12b5cb', name: 'Camgöbeği' },
   { id: 8, hex: '#fa7b17', name: 'Turuncu' },
-  { id: 9, hex: '#00897b', name: 'Teal' },
+  { id: 9, hex: '#2f7478', name: 'Petrol yeşili (varsayılan)' },
   { id: 10, hex: '#3949ab', name: 'İndigo' },
-  { id: 11, hex: '#1a73e8', name: 'Mavi (varsayılan)' },
+  { id: 11, hex: '#1a73e8', name: 'Mavi' },
   { id: 12, hex: '#188038', name: 'Koyu Yeşil' },
   { id: 13, hex: '#1967d2', name: 'Derin Mavi' },
   { id: 14, hex: '#a142f4', name: 'Açık Mor' },
@@ -44,15 +44,16 @@ const koyuYazi = (hex: string): boolean => {
   const k = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255).map((v) => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4));
   return 0.2126 * k[0] + 0.7152 * k[1] + 0.0722 * k[2] > 0.184;
 };
-/** Varsayılan renk bütün sitelerimizde aynı mavidir. Eskiden kendiliğinden gri açılan okur bir kez maviye geçer;
-    sonradan griyi seçen gri kalır. */
-const VARSAYILAN = 11;
-const RENK_BAYRAK = 'saved_renk_v1';
+/** Varsayılan renk sitenin profil resminden gelir: Saved'inki NSONE avatarının petrol yeşilidir (4 ve 9'un koyu/açık tonları pano.css'te).
+    Kendiliğinden mavi ya da gri açılmış okur bir kez bu renge geçer; başka renk seçmiş olan ve sonradan seçen onda kalır.
+    Aynı hesap index.html'de, sayfa çizilmeden önce de yapılır: açılışta başka renk görünmez. */
+const VARSAYILAN = 9;
+const RENK_BAYRAK = 'saved_renk_v2';
 const ilkRenk = (id: number): number => {
-  let yeni = true;
-  try { yeni = localStorage.getItem(RENK_BAYRAK) !== '1'; localStorage.setItem(RENK_BAYRAK, '1'); } catch { /* yok say */ }
-  if (id > 0 && THEME_COLORS[id]) return id;
-  return yeni ? VARSAYILAN : 0;
+  let yeni = true, griSecti = false;
+  try { yeni = localStorage.getItem(RENK_BAYRAK) !== '1'; griSecti = localStorage.getItem('saved_renk_v1') === '1'; localStorage.setItem(RENK_BAYRAK, '1'); } catch { /* yok say */ }
+  if (yeni && (id === 11 || (!id && !griSecti))) return VARSAYILAN;
+  return THEME_COLORS[id] ? id : VARSAYILAN;
 };
 const YAZILI: Record<'light' | 'dark' | 'system', [string, string]> = { light: ['Aydınlık', 'gunes'], dark: ['Karanlık', 'ay'], system: ['Sistem', 'cip'] };
 

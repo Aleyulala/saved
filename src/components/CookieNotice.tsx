@@ -33,7 +33,7 @@ export const CookieNotice: React.FC<CookieNoticeProps> = ({ onOpenPolicy }) => {
           type="button"
           data-cookie-accept
           onClick={accept}
-          className="inline ml-1.5 p-0 bg-transparent border-0 font-bold text-[var(--ay)] hover:underline cursor-pointer rounded-[4px] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--linkC,#60cdff)] focus-visible:outline-offset-2"
+          className="inline ml-1.5 p-0 bg-transparent border-0 font-bold text-[var(--ay)] hover:underline cursor-pointer rounded-[4px] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--linkC,#4fa9ad)] focus-visible:outline-offset-2"
         >
           Tamam, anladım.
         </button>
@@ -42,7 +42,7 @@ export const CookieNotice: React.FC<CookieNoticeProps> = ({ onOpenPolicy }) => {
         <a
           href="?view=privacy"
           onClick={(e) => { e.preventDefault(); setOpen(false); onOpenPolicy(); }}
-          className="inline-flex items-center gap-1.5 mt-4 px-1 text-sm font-semibold text-[var(--ay)] no-underline hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--linkC,#60cdff)] focus-visible:outline-offset-2 rounded-[4px]"
+          className="inline-flex items-center gap-1.5 mt-4 px-1 text-sm font-semibold text-[var(--ay)] no-underline hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--linkC,#4fa9ad)] focus-visible:outline-offset-2 rounded-[4px]"
         >
           Çerez Politikası <span className="text-lg leading-none">›</span>
         </a>

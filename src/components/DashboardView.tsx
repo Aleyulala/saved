@@ -249,12 +249,12 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
         <BloggerPager current={currentPage} total={totalPages} onChange={handlePageChange} />
       </section>
 
-      <Akis arada={konuCollection && konuLinks.length > 0 ? (
-        <Serit id="akKonu" baslik={konuCollection.name} adet={konuLinks.length}
-          ek={<button type="button" className="svHep" onClick={() => (konuGercek && konuCollection.id ? onViewCollection(konuCollection.id) : onViewAllRecent())}>Tümü</button>}>
-          {konuLinks.map(l => <LinkCard key={l.id} link={l} onOpenPostPage={onOpenPostPage} onTogglePin={onTogglePin} />)}
-        </Serit>
-      ) : null} />
+      <Akis konu={{
+        ad: konuCollection?.name || 'Konu Dışı',
+        yedek: !konuGercek,
+        ek: <button type="button" className="svHep" onClick={() => (konuGercek && konuCollection?.id ? onViewCollection(konuCollection.id) : onViewAllRecent())}>Tümü</button>,
+        kart: konuLinks.map(l => <LinkCard key={l.id} link={l} boy="kapak" collection={konuGercek ? konuCollection : undefined} onOpenPostPage={onOpenPostPage} onTogglePin={onTogglePin} />)
+      }} />
     </div>
   );
 };

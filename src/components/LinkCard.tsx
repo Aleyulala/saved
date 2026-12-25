@@ -9,7 +9,7 @@ import type { Boy } from './Kare';
 interface LinkCardProps {
   link: LinkItem;
   collection?: CollectionItem;
-  boy?: Boy;
+  boy?: Boy | 'kapak';
   onOpenPostPage?: (link: LinkItem) => void;
   onOpenDetail?: (link: LinkItem) => void;
   onTogglePin?: (id: number, current: boolean) => void;
@@ -22,7 +22,7 @@ interface LinkCardProps {
   isCompact?: boolean;
 }
 
-/** Bağlantı karesi: küçük (simge + ad), orta (simge, ad, alan adı) ya da geniş (açıklamayla). */
+/** Bağlantı karesi: küçük (simge + ad), orta (simge, ad, alan adı), geniş (açıklamayla) ya da kapak (yazı kartı gibi: üstte bütün resim, altında ad). */
 export const LinkCard: React.FC<LinkCardProps> = ({ link, collection, boy = 'orta', onOpenPostPage, onOpenDetail, onTogglePin, onRestoreFromTrash, onPermanentDelete }) => {
   const [imgError, setImgError] = useState(false);
   const domain = getDomain(link.url);

@@ -1,7 +1,7 @@
 /* SAVED'İN GÖRÜNÜMÜ — bütün Plus UI siteleriyle aynı dil: düz kareler, 4px köşe, tek tema rengi ve tonları, tek renk çizimler.
    Ana sayfa irili ufaklı karelerden (küçük, orta, geniş) oluşan bir başlangıç ekranıdır. */
-:root{--pn-g:#0E0F11;--pn-1:#1B1C20;--pn-2:#2B2D33;--pn-t:#F6F6F4;--pn-m:#A6A9AE;--pn-w:#1B1C20;--pn-w1:#2B2D33;--pn-w2:#3B3E46;--ink:#101113;--pn-ht:#BE2F4B;--pn-hy:#FF8A9B;--linkC:#60cdff;--ac:var(--linkC);--ay:color-mix(in oklab,var(--linkC) 52%,#fff);--acfg:#000;--pn-h:color-mix(in srgb,var(--ac) 24%,var(--pn-1));--g:8px;color-scheme:dark}
-:root.lgT{--pn-g:#E4E5E8;--pn-1:#FFFFFF;--pn-2:#D3D5DA;--pn-t:#131416;--pn-m:#565960;--pn-w:#FFFFFF;--pn-w1:#E9EAED;--pn-w2:#D3D5DA;--pn-hy:#B3233F;--ay:color-mix(in oklab,var(--linkC) 60%,#000);color-scheme:light}
+:root{--pn-g:#0E0F11;--pn-1:#1B1C20;--pn-2:#2B2D33;--pn-t:#F6F6F4;--pn-m:#A6A9AE;--pn-w:#1B1C20;--pn-w1:#2B2D33;--pn-w2:#3B3E46;--ink:#101113;--pn-ht:#BE2F4B;--pn-hy:#FF8A9B;--linkC:#4fa9ad;--ac:var(--linkC);--ay:color-mix(in oklab,var(--linkC) 52%,#fff);--acfg:#101113;--pn-h:color-mix(in srgb,var(--ac) 24%,var(--pn-1));--g:8px;color-scheme:dark}
+:root.lgT{--linkC:#2f7478;--acfg:#fff;--pn-g:#E4E5E8;--pn-1:#FFFFFF;--pn-2:#D3D5DA;--pn-t:#131416;--pn-m:#565960;--pn-w:#FFFFFF;--pn-w1:#E9EAED;--pn-w2:#D3D5DA;--pn-hy:#B3233F;--ay:color-mix(in oklab,var(--linkC) 60%,#000);color-scheme:light}
 @media (min-width:1100px){:root{--g:12px}}
 
 /* ---------- iskelet ---------- */
@@ -201,6 +201,34 @@ div.svKr{cursor:default}div.svKr:active{transform:none}
 .svK p{display:none}
 .svK.dolu,.svYol>.svK.dolu{background:var(--ac);color:var(--acfg)}.svK.dolu .cz,.svK.dolu .svA{color:var(--acfg)}
 .svYol>.svLk{background:var(--pn-1)}.svYol>.svLk:nth-child(3n+1){background:var(--pn-h)}.svYol>.svLk:not(.resimli):nth-child(3n+1) .svLkT i{color:var(--pn-t)}
+/* yazı kartı: bloglardakiyle aynı. Kapak 16:9 ve bütün; altında etiket, başlık, özet, tarih. "Konu Dışı"ndaki bağlantılar da bu biçimdedir (.kapak) */
+.svYol{--kw:300px}#akKonu .svYol{--kw:236px}
+@media (min-width:1100px){.svYol{--kw:400px}#akKonu .svYol{--kw:300px}}
+.svYol>:is(.svYz,.svLk.kapak),.svYol>:is(.svYz,.svLk.kapak):nth-child(3n+1){width:var(--kw);height:auto}
+.svYz{display:flex;flex-direction:column;border-radius:4px;background:var(--pn-1);color:var(--pn-t);text-decoration:none;overflow:hidden;transition:transform .12s}
+.svYz:active{transform:scale(.97)}
+.svYzR{position:relative;flex:none;display:block;aspect-ratio:16/9;background:color-mix(in srgb,currentColor 7%,transparent)}
+.svYzR img{display:block;width:100%;height:100%;object-fit:contain}
+.svYzR .cz{position:absolute;inset:0;margin:auto;width:84px;height:84px;color:var(--ay)}
+.svYzE{align-self:flex-start;max-width:calc(100% - 24px);margin:12px 12px 0;padding:0 7px;border-radius:4px;background:var(--ac);color:var(--acfg);font-size:12px;font-weight:700;line-height:20px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.svYz b{margin:7px 12px 0;font-size:22px;font-weight:700;line-height:28px;letter-spacing:-.03em;overflow-wrap:anywhere;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+.svYz p{margin:6px 12px 0;font-size:14px;line-height:20px;opacity:.86;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+.svYz .svA{margin:auto 12px 0;padding:12px 0;color:inherit;line-height:16px}.svYz .svA span{font-weight:700}
+#akYazi .svYz:nth-child(3n+2){background:var(--pn-h)}
+#akYazi .svYz:first-child{background:var(--ac);color:var(--acfg)}#akYazi .svYz:first-child .svYzE{background:var(--acfg);color:var(--ac)}#akYazi .svYz:first-child .cz{color:var(--acfg)}
+#akKonu .svYz p{display:none}#akKonu .svYz b,.svLk.kapak .svLkT b{font-size:18px;line-height:23px;letter-spacing:-.02em}
+@media (min-width:1100px){.svYzE{margin:16px 16px 0}.svYz b{margin:8px 16px 0;font-size:26px;line-height:33px}.svYz p{margin:8px 16px 0}.svYz .svA{margin:auto 16px 0;padding:16px 0}#akKonu .svYz b,.svLk.kapak .svLkT b{font-size:20px;line-height:26px}}
+.svYol>.svLk.kapak{background:var(--pn-1)}
+.svLk.kapak .svLkA{position:relative;inset:auto;width:100%;height:100%;justify-content:flex-start;padding:0}
+.svLk.kapak .svLkA::before{content:"";position:static;flex:none;width:100%;aspect-ratio:16/9;background:color-mix(in srgb,var(--pn-t) 7%,transparent)}
+.svLk.kapak.resimli .svLkA::before{display:none}
+.svLk.kapak .svLkR{position:static;flex:none;width:100%;height:auto;aspect-ratio:16/9;object-fit:contain;background:color-mix(in srgb,var(--pn-t) 7%,transparent)}
+.svLk.kapak .svL{inset:calc(var(--kw)*.28125) auto auto 50%;transform:translate(-50%,-50%);width:56px;height:56px}.svLk.kapak .svL img{width:48px;height:48px}
+.svLk.kapak .svLkT{flex:1;gap:6px;padding:12px 12px 0}.svLk.kapak.resimli :is(.svLkT,.svLkT i,.svLkT small){color:inherit}
+.svLk.kapak .svLkT small{align-self:flex-start;max-width:100%;padding:0 7px;border-radius:4px;background:var(--ac);color:var(--acfg)!important;font-weight:700;line-height:20px}
+.svLk.kapak .svLkT b{margin:0;padding:0}.svLk.kapak .svLkT em{display:none}
+.svYol>.svLk.kapak .svLkT i{color:var(--pn-m)!important;margin-top:auto;padding:12px 40px 12px 0;line-height:16px}
+.svLk.kapak .svLkP,.svLk.kapak.resimli .svLkP{top:auto;bottom:2px;inset-inline-end:2px;background:none;color:var(--pn-m)}.svLk.kapak .svLkP.on{color:var(--ay)}
 /* Sitelerimiz */
 .svS{display:grid;gap:var(--g);grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-rows:minmax(84px,auto)}
 .svS .svK{min-height:84px}
@@ -399,17 +427,21 @@ div.svKr{cursor:default}div.svKr:active{transform:none}
 @media (min-width:1700px){.svDipK,.svDipA{max-width:1592px}}
 
 @media (hover:hover){
-.svKr:not(div):hover,.svLk:hover,.svK:not(.burada):hover,.svEtk button:hover,.svMnK>*:hover,.svMnF :is(a,button):hover,.svSolA>*:hover,.svYuzK button:hover,.svNtf>*:hover,.svSatA:hover,.svPop button:hover,.svIs1>*:hover,.shBtn:hover,.svAra>button:first-child:hover{outline:2px solid var(--pn-t);outline-offset:-2px}
+.svKr:not(div):hover,.svLk:hover,.svYz:hover,.svK:not(.burada):hover,.svEtk button:hover,.svMnK>*:hover,.svMnF :is(a,button):hover,.svSolA>*:hover,.svYuzK button:hover,.svNtf>*:hover,.svSatA:hover,.svPop button:hover,.svIs1>*:hover,.shBtn:hover,.svAra>button:first-child:hover{outline:2px solid var(--pn-t);outline-offset:-2px}
 .svKd:not(.on):hover,.svX:hover,.svOk:hover,.svSatX:hover,.svHep:hover,.svSek [aria-selected=false]:hover,.svSyf>button:not(:disabled,[aria-current]):hover,.svYol1>button:hover{background:var(--pn-2)}
 .svYuzD:not(.on):hover{background:var(--ac)}
 .svDipA nav :is(a,button):hover{color:var(--pn-t);text-decoration:underline}}
 @media (max-height:500px){.svPano>.svBlok .svKr .cz{width:44px;height:44px}}
-@media (prefers-reduced-motion:reduce){.svMnG{animation:none}.svKr,.svLk,.svK{transition:none}}
+@media (prefers-reduced-motion:reduce){.svMnG{animation:none}.svKr,.svLk,.svK,.svYz{transition:none}}
 
 /* ---------- ESKİ PARÇALAR: hepsinin önüne geçen düzeltmeler ---------- */
 @layer pano{
 :root.th11{--linkC:#60cdff!important;--linkB:#60cdff!important;--tv-nav-ring:#60cdff!important;--theme-color:#60cdff!important;--text-primary:#60cdff!important;--acfg:#101113!important}
 :root.th11.lgT{--linkC:#1a73e8!important;--linkB:#1a73e8!important;--tv-nav-ring:#1a73e8!important;--theme-color:#1a73e8!important;--text-primary:#1a73e8!important;--acfg:#fff!important}
+:root.th9{--linkC:#4fa9ad!important;--linkB:#4fa9ad!important;--tv-nav-ring:#4fa9ad!important;--theme-color:#4fa9ad!important;--text-primary:#4fa9ad!important;--acfg:#101113!important}
+:root.th9.lgT{--linkC:#2f7478!important;--linkB:#2f7478!important;--tv-nav-ring:#2f7478!important;--theme-color:#2f7478!important;--text-primary:#2f7478!important;--acfg:#fff!important}
+:root.th4{--linkC:#ecb22e!important;--linkB:#ecb22e!important;--tv-nav-ring:#ecb22e!important;--theme-color:#ecb22e!important;--text-primary:#ecb22e!important;--acfg:#101113!important}
+:root.th4.lgT{--linkC:#dda21f!important;--linkB:#dda21f!important;--tv-nav-ring:#dda21f!important;--theme-color:#dda21f!important;--text-primary:#dda21f!important;--acfg:#101113!important}
 /* klavyeyle gezerken seçili kare belli olur */
 :where(a,button,select,summary,[tabindex],[role=button]):focus-visible{outline:2px solid var(--pn-t)!important;outline-offset:-2px!important}
 :where(input,textarea):focus-visible{outline:2px solid var(--ac)!important;outline-offset:-2px!important}

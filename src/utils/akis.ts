@@ -12,8 +12,10 @@ const KONU = 'https://api.github.com/repos/Aleyulala/saved/discussions?per_page=
 /* Class aynı adreste (aleyulala.github.io) durur ve "class-akis" kullanır; anahtarlar karışmasın */
 const KEY = 'saved-akis';
 const SAAT = 36e5;
+/* saklanan listenin biçimi: 2'den beri yazılar resim ve etiket taşır; eski kayıt gösterilir ama hemen yenilenir */
+const BICIM = 2;
 
-export interface AkisOge { ad: string; alt?: string; ozet?: string; href: string; t?: number; cz?: string; dolu?: boolean; burada?: boolean }
+export interface AkisOge { ad: string; alt?: string; ozet?: string; href: string; t?: number; cz?: string; dolu?: boolean; burada?: boolean; et?: string; r?: string }
 
 export const SITELER: AkisOge[] = [
   { ad: 'NSONE', alt: 'negronshow.blogspot.com', cz: 'kol', href: 'https://negronshow.blogspot.com/' },
@@ -36,10 +38,23 @@ const yaz = (s: unknown, n: number) =>
 export const guvenli = (u: unknown): string => {
   try { const x = new URL(String(u)); return x.protocol === 'https:' && !x.username && !x.password ? x.href : ''; } catch { return ''; }
 };
-/** Okuyucunun yanıtı → en yeni 12 yazı; adresi ya da başlığı bozuk olan atılır */
-export function yazilar(j: any): AkisOge[] {
+/* kapak yalnız Blogger'ın resim sunucusundan gelir; kırpılmamış hâli istenir (küçük ve bütün) */
+const RESIM = 'https://blogger.googleusercontent.com/img/';
+export const kapak = (u: unknown): string => {
+  const h = guvenli(u);
+  return h.startsWith(RESIM) ? h.replace(/\/(?:w|h|s)\d+[\w-]*\/([^/]*)$/, '/w640-rw/$1') : '';
+};
+/* konu → çizim (bloglardakiyle aynı) */
+const KONU_CZ: Record<string, string> = { bilgisayar: 'cip', oyun: 'kol', 'öneri': 'yildiz', programlama: 'kup', teknoloji: 'simsek', videolar: 'resim', telefon: 'sohbet', televizyon: 'kulaklik', dersler: 'kitap', bilim: 'kristal', haber: 'gazete', felsefe: 'hedef', 'sağlık': 'kalkan', 'mühendislik': 'roket', sanat: 'kilic', ticaret: 'kupa' };
+const kucuk = (s: string) => s.toLocaleLowerCase('tr');
+export const konuCizimi = (et?: string): string => KONU_CZ[kucuk(et || '')] || 'gazete';
+const etiketler = (y: any): string[] => (Array.isArray(y?.etiketler) ? y.etiketler.map((e: unknown) => yaz(e, 30)).filter(Boolean) : []);
+/** Okuyucunun yanıtı → en yeni 12 yazı; adresi ya da başlığı bozuk olan atılır.
+    disi: true → yalnız "Konu dışı" (etiketi "öneri" olan) yazılar, false → ötekiler. Süzme 12'ye kesmeden önce yapılır. */
+export function yazilar(j: any, disi: boolean): AkisOge[] {
   return (Array.isArray(j?.blogYazilari) ? j.blogYazilari : [])
-    .map((y: any) => ({ ad: yaz(y?.baslik, 120), alt: y?.blogId === 'ali' ? 'ALİ YILDIZ' : y?.blogId === 'negron' ? 'NSONE' : yaz(y?.blogAd, 30), ozet: yaz(y?.ozet, 160), href: guvenli(y?.link), t: Number(y?.tarih) || 0 }))
+    .filter((y: any) => etiketler(y).some((e) => kucuk(e) === 'öneri') === disi)
+    .map((y: any) => ({ et: etiketler(y)[0] || '', r: kapak(y?.resim), ad: yaz(y?.baslik, 120), alt: y?.blogId === 'ali' ? 'ALİ YILDIZ' : y?.blogId === 'negron' ? 'NSONE' : yaz(y?.blogAd, 30), ozet: yaz(y?.ozet, 160), href: guvenli(y?.link), t: Number(y?.tarih) || 0 }))
     .filter((y: AkisOge) => y.ad && y.href)
     .sort((a: AkisOge, b: AkisOge) => (b.t || 0) - (a.t || 0))
     .slice(0, 12);
@@ -54,7 +69,7 @@ export function konular(j: any): AkisOge[] {
 /* kimliksiz okuma sınırına takılırsa ya da internet yoksa: forumda bugün duran konu */
 const YEDEK_KONU: AkisOge[] = [{ ad: '👋 SAVED Tartışmalarına Hoş Geldin!', alt: 'Konu', href: TARTISMA + '/1', t: Date.UTC(2026, 10, 6) }];
 
-interface Sakli { t: number; y: AkisOge[]; f: AkisOge[] }
+interface Sakli { t: number; b: number; y: AkisOge[]; k: AkisOge[]; f: AkisOge[] }
 /* depolama kapalı ya da doluysa bu açılışta okunan liste bellekte kalır */
 let bellek: Sakli | null = null;
 const sakli = (): Sakli => {
@@ -65,8 +80,8 @@ const depodan = (): Sakli => {
   try {
     const v = JSON.parse(localStorage.getItem(KEY) || '{}');
     const tem = (L: unknown) => (Array.isArray(L) ? (L as AkisOge[]).filter((x) => typeof x?.ad === 'string' && guvenli(x.href)) : []);
-    return { t: Number(v.t) || 0, y: tem(v.y), f: tem(v.f) };
-  } catch { return { t: 0, y: [], f: [] }; }
+    return { t: v.b === BICIM ? Number(v.t) || 0 : 0, b: BICIM, y: tem(v.y), k: tem(v.k), f: tem(v.f) };
+  } catch { return { t: 0, b: BICIM, y: [], k: [], f: [] }; }
 };
 const al = async (u: string) => {
   const r = await fetch(u, { credentials: 'omit', referrerPolicy: 'no-referrer', signal: AbortSignal.timeout?.(20000) });
@@ -77,18 +92,18 @@ const al = async (u: string) => {
 let sirada: Promise<Sakli> | null = null;
 const oku = (): Promise<Sakli> => (sirada ??= (async () => {
   const v = sakli();
-  const [y, f] = await Promise.allSettled([al(FEED + '?format=json').then(yazilar), al(KONU).then(konular)]);
-  const yy = y.status === 'fulfilled' ? y.value : [], ff = f.status === 'fulfilled' ? f.value : [];
-  if (yy.length) v.y = yy;
+  const [y, f] = await Promise.allSettled([al(FEED + '?format=json').then((j) => ({ y: yazilar(j, false), k: yazilar(j, true) })), al(KONU).then(konular)]);
+  const yy = y.status === 'fulfilled' ? y.value : { y: [], k: [] }, ff = f.status === 'fulfilled' ? f.value : [];
+  if (yy.y.length || yy.k.length) { v.y = yy.y; v.k = yy.k; }
   if (ff.length) v.f = ff;
-  /* iki liste de doluysa bir saat beklenir; biri eksikse 10 dakika sonra yeniden denenir */
-  v.t = v.y.length && v.f.length ? Date.now() : Date.now() - SAAT + 6e5;
+  /* iki liste de geldiyse bir saat beklenir; biri eksikse 10 dakika sonra yeniden denenir */
+  v.t = (yy.y.length || yy.k.length) && ff.length ? Date.now() : Date.now() - SAAT + 6e5;
   bellek = v;
   try { localStorage.setItem(KEY, JSON.stringify(v)); } catch { /* yer yoksa yalnız bu açılışta durur */ }
   return v;
 })().finally(() => { sirada = null; }));
 
-export function useAkis(): { yazi: AkisOge[]; forum: AkisOge[] } {
+export function useAkis(): { yazi: AkisOge[]; disi: AkisOge[]; forum: AkisOge[] } {
   const [v, setV] = useState<Sakli>(sakli);
   useEffect(() => {
     let canli = true;
@@ -102,5 +117,5 @@ export function useAkis(): { yazi: AkisOge[]; forum: AkisOge[] } {
     document.addEventListener('visibilitychange', tazele);
     return () => { canli = false; window.clearTimeout(z); window.removeEventListener('online', tazele); document.removeEventListener('visibilitychange', tazele); };
   }, []);
-  return { yazi: v.y, forum: [...(v.f.length ? v.f : YEDEK_KONU), ...SABIT] };
+  return { yazi: v.y, disi: v.k, forum: [...(v.f.length ? v.f : YEDEK_KONU), ...SABIT] };
 }

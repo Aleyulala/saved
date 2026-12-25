@@ -16,6 +16,11 @@
         var g = JSON.parse(localStorage.getItem('PLUS_UI_APPEARANCE') || '{}'), k = g.mode || localStorage.getItem('saved_theme') || 'dark';
         if (k === 'system' || k === 'sync') k = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
         document.documentElement.classList.add(k === 'light' ? 'lgT' : 'drK');
+        /* renk de önceden konur (kural: BloggerHeader.tsx, ilkRenk) */
+        var t = +g.theme || 0, e = localStorage.getItem('saved_renk_v1') === '1', h = localStorage.getItem('saved_theme_color') || '';
+        if (localStorage.getItem('saved_renk_v2') !== '1' && (t === 11 || (!t && !e))) t = 9;
+        document.documentElement.classList.add('th' + t);
+        if (t !== 9 && t !== 4 && t !== 11 && /^#[0-9a-f]{6}$/i.test(h)) document.documentElement.style.setProperty('--linkC', h);
       } catch (e) { document.documentElement.classList.add('drK'); }
     </script>
     <!-- Blogger temasıyla aynı yazı tipi (Google Sans Text) — kendi sunucumuzdan: TV / el konsolu / çevrimdışı güvenli -->
@@ -34,7 +39,7 @@
     <div id="file-protocol-notice" style="display: none; font-family: system-ui, -apple-system, sans-serif; min-height: 100vh; padding: 40px 20px; background: #0E0F11; color: #F6F6F4; box-sizing: border-box;">
       <div style="max-width: 600px; margin: 30px auto; background: #1B1C20; border-radius: 4px; border: 1px solid transparent; padding: 32px;">
         <div style="display: flex; align-items: center; gap: 14px; margin-bottom: 20px;">
-          <div style="width: 48px; height: 48px; border-radius: 4px; background: #60cdff; display: flex; align-items: center; justify-content: center; font-size: 24px; "></div>
+          <div style="width: 48px; height: 48px; border-radius: 4px; background: #4fa9ad; display: flex; align-items: center; justify-content: center; font-size: 24px; "></div>
           <div>
             <h1 style="margin: 0; font-size: 20px; font-weight: 700; color: #ffffff;">Bağlantı Yöneticisi</h1>
             <p style="margin: 2px 0 0; font-size: 13px; color: #A6A9AE;">file:/// doğrudan dosya protokolü algılandı</p>
@@ -49,13 +54,13 @@
         <h3 style="font-size: 15px; margin: 0 0 12px; color: #ffffff; font-weight: 600;">Nasıl Açılır? (2 Kolay Yol):</h3>
 
         <div style="background: #0E0F11; border: 1px solid transparent; border-radius: 4px; padding: 16px; margin-bottom: 14px;">
-          <div style="font-weight: 600; color: #60cdff; font-size: 14px; margin-bottom: 6px;">1. Yol: Tek Tıkla Başlatıcı (Önerilen)</div>
+          <div style="font-weight: 600; color: #4fa9ad; font-size: 14px; margin-bottom: 6px;">1. Yol: Tek Tıkla Başlatıcı (Önerilen)</div>
           <p style="margin: 0 0 8px; font-size: 13px; color: #A6A9AE;">Klasördeki <strong>baslat.sh</strong> dosyasına çift tıklayın veya terminalde çalıştırın:</p>
           <code style="display: block; background: #1B1C20; padding: 10px 14px; border-radius: 4px; font-family: monospace; font-size: 13px; color: #F6F6F4; border: 1px solid transparent;">./baslat.sh</code>
         </div>
 
         <div style="background: #0E0F11; border: 1px solid transparent; border-radius: 4px; padding: 16px; margin-bottom: 24px;">
-          <div style="font-weight: 600; color: #60cdff; font-size: 14px; margin-bottom: 6px;">2. Yol: Terminalden Başlatma</div>
+          <div style="font-weight: 600; color: #4fa9ad; font-size: 14px; margin-bottom: 6px;">2. Yol: Terminalden Başlatma</div>
           <p style="margin: 0 0 8px; font-size: 13px; color: #A6A9AE;">Proje klasöründe terminal açıp şu komutu verin:</p>
           <code style="display: block; background: #1B1C20; padding: 10px 14px; border-radius: 4px; font-family: monospace; font-size: 13px; color: #F6F6F4; border: 1px solid transparent;">npm run dev</code>
           <p style="margin: 8px 0 0; font-size: 12px; color: #A6A9AE;">Tarayıcınızda otomatik olarak <strong>http://localhost:5173</strong> açılacaktır.</p>
@@ -63,7 +68,7 @@
 
         <div style="font-size: 12px; color: #A6A9AE; border-top: 1px solid transparent; padding-top: 16px; display: flex; justify-content: space-between; align-items: center;">
           <span>GitHub Pages'e yüklendiğinde doğrudan çalışır.</span>
-          <span style="background: #2B2D33; color: #60cdff; padding: 2px 8px; border-radius: 4px; font-size: 11px;">GPL-3.0</span>
+          <span style="background: #2B2D33; color: #4fa9ad; padding: 2px 8px; border-radius: 4px; font-size: 11px;">GPL-3.0</span>
         </div>
       </div>
     </div>
