@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
+import { useKatman } from '../utils/katman';
 
 export interface MediaItem {
   type: 'image' | 'youtube' | 'shorts' | 'video';
@@ -80,6 +81,9 @@ export const UniversalMediaModal: React.FC<UniversalMediaModalProps> = ({
     window.dispatchEvent(new CustomEvent('saved-modal', { detail: { open: isOpen, floating: isFloating } }));
   }, [isOpen, isFloating]);
 
+  // Kayan pencere sayfanın bir parçası sayılır; tam ekranken öbür pencerelerle aynı sırada durur
+  useKatman(isOpen && !isFloating, () => rootRef.current, onClose);
+
   // Medya açıkken arkadaki sayfa kaymasın
   useEffect(() => {
     if (!isOpen || isFloating) return;
@@ -98,11 +102,6 @@ export const UniversalMediaModal: React.FC<UniversalMediaModalProps> = ({
           e.preventDefault();
           onClose();
         }
-        return;
-      }
-      if (e.key === 'Escape') {
-        e.preventDefault();
-        onClose();
         return;
       }
       if (e.key === 'ArrowLeft') {

@@ -1,7 +1,8 @@
-import React, { useEffect, useRef } from 'react';
+import React, { useCallback, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import { X } from 'lucide-react';
 import { useSheet, SheetGrip } from '../utils/sheet';
+import { useKatman } from '../utils/katman';
 
 /**
  * Alt sayfa pencere: arama kutusu (#Arama) ve Paylaş penceresiyle aynı tasarım.
@@ -12,10 +13,6 @@ import { useSheet, SheetGrip } from '../utils/sheet';
  *   açıksa Esc yalnızca en üsttekini kapatır.
  */
 
-// Açık pencerelerin sırası (sonuncusu en üstteki)
-const openStack: number[] = [];
-let nextId = 1;
-
 interface FullscreenModalProps {
   id?: string;
   /** Alt çubukta görünen başlık, örn. "#Ayarlar" */
@@ -24,6 +21,8 @@ interface FullscreenModalProps {
   /** Tailwind max-w sınıfı, örn. "max-w-xl" (içeriğin genişliği) */
   maxWidth?: string;
   onClose: () => void;
+  /** Açılınca odağı alacak öğe (CSS seçici); verilmezse pencerenin kendisi */
+  ilkOdak?: string;
   children: React.ReactNode;
 }
 
@@ -33,27 +32,16 @@ export const FullscreenModal: React.FC<FullscreenModalProps> = ({
   ariaLabel,
   maxWidth = 'max-w-lg',
   onClose,
+  ilkOdak,
   children
 }) => {
   const onCloseRef = useRef(onClose);
   onCloseRef.current = onClose;
   const sheet = useSheet<HTMLDivElement>(() => onCloseRef.current());
 
-  useEffect(() => {
-    const myId = nextId++;
-    openStack.push(myId);
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key !== 'Escape') return;
-      if (openStack[openStack.length - 1] !== myId) return;
-      onCloseRef.current();
-    };
-    window.addEventListener('keydown', onKey);
-    return () => {
-      window.removeEventListener('keydown', onKey);
-      const i = openStack.indexOf(myId);
-      if (i !== -1) openStack.splice(i, 1);
-    };
-  }, []);
+  const kutu = useRef<HTMLDivElement | null>(null);
+  const bagla = useCallback((n: HTMLDivElement | null) => { kutu.current = n; sheet(n); }, [sheet]);
+  useKatman(true, () => kutu.current, () => onCloseRef.current(), ilkOdak);
 
   return createPortal(
     <div
@@ -64,7 +52,7 @@ export const FullscreenModal: React.FC<FullscreenModalProps> = ({
     >
       <div
         id={id}
-        ref={sheet}
+        ref={bagla}
         className="editFullscreen fsSheet cSheet"
         role="dialog"
         aria-modal="true"

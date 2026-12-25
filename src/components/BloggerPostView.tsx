@@ -1,5 +1,6 @@
 import { createPortal } from 'react-dom';
 import { useSheet, SheetGrip } from '../utils/sheet';
+import { useKatman } from '../utils/katman';
 import React, { useState, useEffect, useMemo } from 'react';
 import { PostReactions } from './PostReactions';
 import { PostMediaSlider } from './PostMediaSlider';
@@ -55,12 +56,7 @@ export const BloggerPostView: React.FC<BloggerPostViewProps> = ({
   const [isShareModalOpen, setIsShareModalOpen] = useState(false);
   /* #Paylaş: Class #Arama ile aynı alt pencere — tutamaçtan aşağı çekince, arka plana dokununca ya da Esc ile kapanır */
   const shareSheet = useSheet<HTMLDivElement>(() => setIsShareModalOpen(false));
-  useEffect(() => {
-    if (!isShareModalOpen) return;
-    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') setIsShareModalOpen(false); };
-    document.addEventListener('keydown', onKey);
-    return () => document.removeEventListener('keydown', onKey);
-  }, [isShareModalOpen]);
+  useKatman(isShareModalOpen, () => document.getElementById('ShareFullscreenModal'), () => setIsShareModalOpen(false));
 
   const activeLinks = allLinks.filter(l => !l.isTrash && !l.isArchived);
   const currentIndex = activeLinks.findIndex(l => l.id === link.id);
@@ -259,7 +255,7 @@ export const BloggerPostView: React.FC<BloggerPostViewProps> = ({
               <div className="shOr">ya da bağlantıyı kopyala</div>
               <div className="shCopy">
                 <LinkIcon2 className="w-5 h-5 shrink-0 opacity-70" />
-                <input type="text" readOnly value={link.url} className="shUrl" />
+                <input type="text" readOnly value={link.url} aria-label="Bağlantı adresi" className="shUrl" />
                 <button type="button" onClick={handleCopy} className="shCopyBtn" title="Kopyala" aria-label="Kopyala">
                   {copied ? <Check className="w-5 h-5 text-vurgu" /> : <Copy className="w-5 h-5" />}
                 </button>

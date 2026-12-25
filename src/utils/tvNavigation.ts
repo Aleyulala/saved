@@ -1,6 +1,8 @@
 // Google Dot & TV Navigation / Gamepad Engine
 // Extracted from Plus UI 3.0.0 (theme-1915278968279215939.xml lines 55-100, 17685-17720, 18540-18925)
 
+import { katmanVar, odaklar, ustKatman, ustuKapat } from './katman';
+
 interface TVNavState {
   pointer: boolean;
   current: HTMLElement | null;
@@ -54,7 +56,7 @@ function ensureVirtualCursor(): HTMLDivElement {
 
 export function updateFocusDot(el: HTMLElement | null) {
   const dot = ensureFocusDot();
-  if (state.pointer || !el || el === document.body || el === document.documentElement) {
+  if (state.pointer || !el || el === document.body || el === document.documentElement || el.tabIndex < 0) {
     dot.classList.remove('on');
     return;
   }
@@ -76,99 +78,90 @@ export function hideFocusDot() {
   }
 }
 
-function isEditable(el: Element | null): boolean {
-  if (!el) return false;
-  const tag = el.tagName.toLowerCase();
-  return (
-    tag === 'input' ||
-    tag === 'textarea' ||
-    tag === 'select' ||
-    (el as HTMLElement).isContentEditable
-  );
-}
-
-function isVisible(el: HTMLElement): boolean {
-  return !!(el.offsetWidth || el.offsetHeight || el.getClientRects().length);
-}
-
-function getFocusableElements(): HTMLElement[] {
-  const selector = 'a[href], button:not([disabled]), input:not([disabled]), textarea:not([disabled]), select:not([disabled]), [tabindex]:not([tabindex="-1"])';
-  const nodes = Array.from(document.querySelectorAll<HTMLElement>(selector));
-  return nodes.filter(el => isVisible(el) && !el.closest('[hidden]') && !el.closest('[aria-hidden="true"]'));
-}
-
-function spatialMove(dir: 'up' | 'down' | 'left' | 'right') {
-  const current = (document.activeElement as HTMLElement) || state.current;
-  const elements = getFocusableElements();
-  if (!elements.length) return;
-
-  if (!current || current === document.body || elements.indexOf(current) === -1) {
-    elements[0]?.focus();
-    state.pointer = false;
-    updateFocusDot(elements[0]);
-    return;
+/* Yazı alanları ok tuşlarını kendisi kullanır; onay kutusu ve düğmeler alan sayılmaz */
+type Alan = 'tek' | 'cok' | 'secim' | 'aralik' | 'sayi' | 'ozel' | null;
+function alan(el: Element | null): Alan {
+  if (!el) return null;
+  const ad = el.tagName;
+  if (ad === 'TEXTAREA') return 'cok';
+  if (ad === 'SELECT') return 'secim';
+  if (ad === 'INPUT') {
+    const t = (el as HTMLInputElement).type;
+    if (/^(text|search|url|email|tel|password)$/.test(t)) return 'tek';
+    if (/^(checkbox|radio|button|submit|reset|file|image|color)$/.test(t)) return null;
+    return t === 'range' ? 'aralik' : t === 'number' ? 'sayi' : 'ozel';
   }
+  return (el as HTMLElement).isContentEditable ? 'ozel' : null;
+}
+const isEditable = (el: Element | null) => alan(el) !== null;
+
+type Yon = 'up' | 'down' | 'left' | 'right';
+
+/** Ok tuşu alandan çıkabilir mi: tek satırda yukarı/aşağı her zaman, sağ/sol yalnız yazının ucunda */
+function alandanCikar(el: HTMLInputElement | HTMLTextAreaElement, tur: Alan, yon: Yon): boolean {
+  const dik = yon === 'up' || yon === 'down';
+  if (tur === 'aralik') return dik;
+  if (tur === 'secim' || tur === 'sayi') return !dik;
+  if (tur !== 'tek' && tur !== 'cok') return false;
+  // Arama penceresinde yukarı/aşağı sonuçlar arasında gezer
+  if (tur === 'tek' && dik) return !el.closest('#advSearchModal');
+  const b = el.selectionStart, s = el.selectionEnd;
+  if (b == null) return !el.value;
+  if (b !== s) return false;
+  return yon === 'left' || yon === 'up' ? b === 0 : b === el.value.length;
+}
+
+/** Dikey kayan alan: öğenin içinde durduğu, yoksa pencerenin ya da sayfanın kendisi */
+function kayanAlan(el: HTMLElement | null, kok: HTMLElement | null): HTMLElement | null {
+  const kayar = (x: HTMLElement) => x.scrollHeight > x.clientHeight + 4 && /auto|scroll/.test(getComputedStyle(x).overflowY);
+  for (let x = el; x && x !== document.body; x = x.parentElement) { if (kayar(x)) return x; if (x === kok) break; }
+  if (kok) return Array.from(kok.querySelectorAll<HTMLElement>('*')).find(kayar) ?? null;
+  return document.getElementById('mainScrollContainer');
+}
+
+function spatialMove(dir: Yon) {
+  // Pencere açıkken yalnız en üstteki pencerenin içinde gezilir
+  const kok = ustKatman();
+  const elements = odaklar(kok ?? document).filter((e) => e.tagName !== 'IFRAME');
+  if (!elements.length) return;
+  const current = document.activeElement as HTMLElement | null;
+  const disarida = !current || current === document.body || current === kok || (kok && !kok.contains(current));
+  state.pointer = false;
+  const git = (el: HTMLElement) => {
+    el.focus({ preventScroll: true });
+    el.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: 'smooth' });
+    state.current = el;
+    updateFocusDot(el);
+  };
+  if (disarida) { git(elements[0]); return; }
 
   const curRect = current.getBoundingClientRect();
   const curCenterX = curRect.left + curRect.width / 2;
   const curCenterY = curRect.top + curRect.height / 2;
-
   let best: HTMLElement | null = null;
   let bestScore = Infinity;
-
   for (const el of elements) {
     if (el === current) continue;
     const r = el.getBoundingClientRect();
-    const cx = r.left + r.width / 2;
-    const cy = r.top + r.height / 2;
-
-    const dx = cx - curCenterX;
-    const dy = cy - curCenterY;
-
-    let inDirection = false;
-    let primaryDist = 0;
-    let secondaryDist = 0;
-
-    switch (dir) {
-      case 'left':
-        inDirection = dx < -4;
-        primaryDist = -dx;
-        secondaryDist = Math.abs(dy);
-        break;
-      case 'right':
-        inDirection = dx > 4;
-        primaryDist = dx;
-        secondaryDist = Math.abs(dy);
-        break;
-      case 'up':
-        inDirection = dy < -4;
-        primaryDist = -dy;
-        secondaryDist = Math.abs(dx);
-        break;
-      case 'down':
-        inDirection = dy > 4;
-        primaryDist = dy;
-        secondaryDist = Math.abs(dx);
-        break;
-    }
-
-    if (inDirection) {
-      // Score based on distance with weight on directional alignment
-      const score = primaryDist + secondaryDist * 2.2;
-      if (score < bestScore) {
-        bestScore = score;
-        best = el;
-      }
-    }
+    const dx = r.left + r.width / 2 - curCenterX;
+    const dy = r.top + r.height / 2 - curCenterY;
+    const [ana, yan] = dir === 'left' ? [-dx, dy] : dir === 'right' ? [dx, dy] : dir === 'up' ? [-dy, dx] : [dy, dx];
+    if (ana <= 4) continue;
+    const score = ana + Math.abs(yan) * 2.2;
+    if (score < bestScore) { bestScore = score; best = el; }
   }
 
-  if (best) {
-    state.pointer = false;
-    best.focus({ preventScroll: false });
-    best.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: 'smooth' });
-    state.current = best;
-    updateFocusDot(best);
+  // Sıradaki düğme ekranın çok uzağındaysa (uzun yazı) önce sayfa kayar, arada kalan okunur
+  if (dir === 'up' || dir === 'down') {
+    const k = kayanAlan(current, kok);
+    if (k) {
+      const s = k.getBoundingClientRect(), r = best && k.contains(best) ? best.getBoundingClientRect() : null;
+      const uzak = !best || (r ? (dir === 'down' ? r.top - s.bottom : s.top - r.bottom) > k.clientHeight * 0.4 : false);
+      const yer = dir === 'down' ? k.scrollHeight - k.clientHeight - k.scrollTop > 2 : k.scrollTop > 2;
+      if (uzak && yer) { k.scrollBy({ top: (dir === 'down' ? 0.7 : -0.7) * k.clientHeight, behavior: 'smooth' }); return; }
+    }
   }
+  if (best) git(best);
 }
 
 function scrollApp(offset: number, smooth: boolean = false) {
@@ -258,28 +251,30 @@ export function initTvNavigation(): () => void {
       return;
     }
 
-    // If writing in input, allow typing and arrow navigation inside text
-    if (isEditable(document.activeElement)) {
+    if (ev.isComposing || ev.defaultPrevented) return;
+    const odak = document.activeElement as HTMLElement | null;
+    const tur = alan(odak);
+    const yon = ({ ArrowUp: 'up', ArrowDown: 'down', ArrowLeft: 'left', ArrowRight: 'right' } as Record<string, Yon>)[key];
+
+    if (yon) {
+      if (ev.ctrlKey || ev.metaKey || ev.altKey || ev.shiftKey) return;
+      if (tur && !alandanCikar(odak as HTMLInputElement, tur, yon)) return;
+      // Kaydırıcı ve tam ekran resim sağ/sol oku kendisi kullanır
+      if ((yon === 'left' || yon === 'right') && (ustKatman()?.id === 'fsMediaModal' || odak?.closest('[data-arrows="own"]'))) return;
+      ev.preventDefault();
+      spatialMove(yon);
+      return;
+    }
+
+    if (tur) {
       if (key === 'Escape') {
-        (document.activeElement as HTMLElement).blur();
+        odak?.blur();
         hideFocusDot();
       }
       return;
     }
 
     if (ev.ctrlKey || ev.metaKey || ev.altKey) return;
-
-    if (key === 'ArrowUp' || key === 'ArrowDown' || key === 'ArrowLeft' || key === 'ArrowRight') {
-      ev.preventDefault();
-      const dirMap: Record<string, 'up' | 'down' | 'left' | 'right'> = {
-        ArrowUp: 'up',
-        ArrowDown: 'down',
-        ArrowLeft: 'left',
-        ArrowRight: 'right',
-      };
-      spatialMove(dirMap[key]);
-      return;
-    }
 
     if (key === 'Escape') {
       hideFocusDot();
@@ -373,8 +368,7 @@ export function initTvNavigation(): () => void {
 
       // Button 1 (B / Cancel / Back)
       isPressed(1, 'pad-back', () => {
-        const closeBtn = document.querySelector<HTMLElement>('[aria-label="Kapat"], [title="Kapat"], .fCls, .modal-close');
-        if (closeBtn) closeBtn.click();
+        if (katmanVar()) ustuKapat();
         else window.history.back();
       });
 

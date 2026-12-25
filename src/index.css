@@ -1,6 +1,8 @@
 /* "pano" katmanı en önde ilan edilir: içindeki !important kurallar aşağıdaki bütün eski kuralları (satır içi olanlar dahil) ezer */
 @layer pano, theme, base, components, utilities;
 @import "tailwindcss";
+/* derlenmiş kopya taranmaz (içindeki eski sınıf adları stile karışmasın) */
+@source not "../saved.html";
 @import "./cizim.css";
 @import "./pano.css";
 

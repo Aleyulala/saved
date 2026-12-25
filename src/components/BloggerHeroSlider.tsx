@@ -186,6 +186,13 @@ export const BloggerHeroSlider: React.FC<BloggerHeroSliderProps> = ({
   const birak = () => { window.clearTimeout(devam.current); devam.current = window.setTimeout(() => setDur(false), 4000); };
   useEffect(() => () => window.clearTimeout(devam.current), []);
 
+  // Ok tuşuyla kare değişince odak yeni kareye geçer
+  const bolge = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const a = document.activeElement as HTMLElement | null;
+    if (a?.closest('.svSldK') && bolge.current?.contains(a)) yol.current?.children[no]?.querySelector<HTMLElement>('.svSldR')?.focus({ preventScroll: true });
+  }, [no, yol]);
+
   const goster = (i: number) => onOpenMedia?.(BLOGGER_SLIDES.map((s) => ({ type: 'image' as const, url: s.imageUrl, title: s.title })), i);
 
   const kategori = (slide: BloggerSlide) => {
@@ -202,7 +209,7 @@ export const BloggerHeroSlider: React.FC<BloggerHeroSliderProps> = ({
   };
 
   return (
-    <div className="sldW svSld" role="region" aria-roledescription="carousel" aria-label="Öne çıkanlar" onKeyDown={tus}
+    <div className="sldW svSld" role="region" aria-roledescription="carousel" aria-label="Öne çıkanlar" data-arrows="own" ref={bolge} onKeyDown={tus}
       onMouseEnter={beklet} onMouseLeave={() => setDur(false)} onTouchStart={() => { hedef.current = null; beklet(); }} onTouchEnd={birak} onTouchCancel={birak} onFocusCapture={beklet} onBlurCapture={birak}>
       <div className="svSldY" ref={yol}>
         {BLOGGER_SLIDES.map((s, i) => (

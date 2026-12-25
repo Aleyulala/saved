@@ -64,9 +64,9 @@ export const FolderCodeIcon: React.FC<{ className?: string }> = ({ className = '
     {/* Sleek cyber rounded dev folder / console frame */}
     <path d="M22 11V17C22 20.5 20.5 22 17 22H7C3.5 22 2 20.5 2 17V7C2 3.5 3.5 2 7 2H9.2C10.2 2 10.7 2.4 11.2 3.1L12.3 4.7C12.7 5.2 13 5.5 14 5.5H17C20.5 5.5 22 7 22 10.5" strokeMiterlimit="10" />
     {/* Futuristic code brackets with slash </> */}
-    <path className="text-[var(--linkC,#9aa0a6)]" strokeWidth="1.9" d="M8 12.5L5.8 14.5L8 16.5" />
-    <path className="text-[var(--linkC,#9aa0a6)]" strokeWidth="1.9" d="M13 11L11 18" />
-    <path className="text-[var(--linkC,#9aa0a6)]" strokeWidth="1.9" d="M16 12.5L18.2 14.5L16 16.5" />
+    <path strokeWidth="1.9" d="M8 12.5L5.8 14.5L8 16.5" />
+    <path strokeWidth="1.9" d="M13 11L11 18" />
+    <path strokeWidth="1.9" d="M16 12.5L18.2 14.5L16 16.5" />
   </svg>
 );
 
@@ -217,16 +217,16 @@ export const ArrowSwapHorizontalIcon: React.FC<{ className?: string }> = ({ clas
   <svg className={`line ${className}`} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
     <path d="M20.5 14.99L15.49 20.01" strokeMiterlimit="10" />
     <path d="M3.5 14.99H20.5" strokeMiterlimit="10" />
-    <path className="text-[var(--linkC,#9aa0a6)]" d="M3.5 9.00999L8.51 3.98999" strokeMiterlimit="10" />
-    <path className="text-[var(--linkC,#9aa0a6)]" d="M20.5 9.01001H3.5" strokeMiterlimit="10" />
+    <path d="M3.5 9.00999L8.51 3.98999" strokeMiterlimit="10" />
+    <path d="M20.5 9.01001H3.5" strokeMiterlimit="10" />
   </svg>
 );
 
 export const SpeedometerIcon: React.FC<{ className?: string }> = ({ className = 'w-4 h-4' }) => (
   <svg className={`line ${className}`} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
     <path d="M19.14 19.5C20.91 17.7 22 15.22 22 12.5C22 6.98 17.52 2.5 12 2.5C6.48 2.5 2 6.98 2 12.5C2 15.22 3.08 17.68 4.84 19.49" strokeMiterlimit="10" />
-    <path className="text-[var(--linkC,#9aa0a6)]" d="M12 21.5C13.8667 21.5 15.38 19.9867 15.38 18.12C15.38 16.2533 13.8667 14.74 12 14.74C10.1333 14.74 8.62 16.2533 8.62 18.12C8.62 19.9867 10.1333 21.5 12 21.5Z" strokeMiterlimit="10" />
-    <path className="text-[var(--linkC,#9aa0a6)]" d="M15.25 12H16C16.82 12 17.5 11.33 17.5 10.5C17.5 9.68 16.82 9 16 9C15.18 9 14.5 9.67 14.5 10.5V11.25C14.5 11.66 14.84 12 15.25 12Z" strokeMiterlimit="10" />
+    <path d="M12 21.5C13.8667 21.5 15.38 19.9867 15.38 18.12C15.38 16.2533 13.8667 14.74 12 14.74C10.1333 14.74 8.62 16.2533 8.62 18.12C8.62 19.9867 10.1333 21.5 12 21.5Z" strokeMiterlimit="10" />
+    <path d="M15.25 12H16C16.82 12 17.5 11.33 17.5 10.5C17.5 9.68 16.82 9 16 9C15.18 9 14.5 9.67 14.5 10.5V11.25C14.5 11.66 14.84 12 15.25 12Z" strokeMiterlimit="10" />
   </svg>
 );
 
@@ -401,7 +401,7 @@ export const BloggerEyeIcon: React.FC<{ className?: string }> = ({ className = '
 export const Share1Icon: React.FC<{ className?: string }> = ({ className = 'w-4 h-4' }) => (
   <svg className={`line ${className}`} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
     <path d="M7.39999 6.32003L15.89 3.49003C19.7 2.22003 21.77 4.30003 20.51 8.11003L17.68 16.6C15.78 22.31 12.66 22.31 10.76 16.6L9.91999 14.08L7.39999 13.24C1.68999 11.34 1.68999 8.23003 7.39999 6.32003Z" />
-    <path className="text-[var(--linkC,#9aa0a6)]" d="M10.11 13.6501L13.69 10.0601" />
+    <path d="M10.11 13.6501L13.69 10.0601" />
   </svg>
 );
 
@@ -416,7 +416,7 @@ export const GoogleChatIcon: React.FC<{ className?: string }> = ({ className = '
 export const TiktokIcon: React.FC<{ className?: string }> = ({ className = 'w-4 h-4' }) => (
   <svg className={`fill-current ${className}`} viewBox="0 0 32 32">
     <path d="M24,3H8A5,5,0,0,0,3,8V24a5,5,0,0,0,5,5H24a5,5,0,0,0,5-5V8A5,5,0,0,0,24,3Zm3,21a3,3,0,0,1-3,3H8a3,3,0,0,1-3-3V8A3,3,0,0,1,8,5H24a3,3,0,0,1,3,3Z" />
-    <path className="text-[var(--linkC,#9aa0a6)]" d="M22,12a3,3,0,0,1-3-3,1,1,0,0,0-2,0V19a3,3,0,1,1-3-3,1,1,0,0,0,0-2,5,5,0,1,0,5,5V13a4.92,4.92,0,0,0,3,1,1,1,0,0,0,0-2Z" />
+    <path d="M22,12a3,3,0,0,1-3-3,1,1,0,0,0-2,0V19a3,3,0,1,1-3-3,1,1,0,0,0,0-2,5,5,0,1,0,5,5V13a4.92,4.92,0,0,0,3,1,1,1,0,0,0,0-2Z" />
   </svg>
 );
 

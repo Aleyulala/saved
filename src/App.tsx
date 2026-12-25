@@ -34,6 +34,9 @@ const BOS_L: LinkItem[] = [];
 const BOS_K: CollectionItem[] = [];
 const BOS_E: TagItem[] = [];
 import { initTvNavigation } from './utils/tvNavigation';
+import { Durum, ayni, gecmisiDinle, ilerle, kayit, yerine } from './utils/gecmis';
+import { katmanVar } from './utils/katman';
+import { flushSync } from 'react-dom';
 import { Search, Plus, Home, Bookmark, Moon, Sun, FileUp, Menu } from 'lucide-react';
 
 type MainViewType = 
@@ -49,33 +52,45 @@ type MainViewType =
   | 'privacy'
   | 'widget';
 
-export const App: React.FC = () => {
-  // Navigation View State (URL Query ?view=privacy ve Hash #privacy Desteğiyle Başlat)
-  const [activeView, setActiveView] = useState<MainViewType>(() => {
-    try {
-      const params = new URLSearchParams(window.location.search);
-      const viewParam = params.get('view') || params.get('tab') || params.get('page');
-      const hash = window.location.hash.replace(/^#/, '').toLowerCase();
+/* Adreslerde kullanılan adlar (eski adlar da açılır) → görünüm */
+const ADLAR = new Map<string, MainViewType>([
+  ['privacy', 'privacy'], ['politikalar', 'privacy'], ['links', 'links'], ['pinned', 'pinned'], ['collections', 'collections_list'], ['collections_list', 'collections_list'],
+  ['tags', 'tags_list'], ['tags_list', 'tags_list'], ['trash', 'trash'], ['widget', 'widget'], ['topicroom-widget', 'widget']
+]);
+const ADRESLI = ['privacy', 'links', 'pinned', 'collections_list', 'tags_list', 'trash'];
 
-      if (viewParam === 'widget' || params.has('widget') || params.get('id') === 'topicroom-widget' || hash === 'widget' || hash === 'topicroom-widget') {
-        return 'widget';
-      }
-      if (viewParam === 'privacy' || hash === 'privacy' || hash === 'politikalar') {
-        return 'privacy';
-      }
-      if (viewParam === 'links' || hash === 'links') return 'links';
-      if (viewParam === 'pinned' || hash === 'pinned') return 'pinned';
-      if (viewParam === 'collections' || viewParam === 'collections_list' || hash === 'collections') return 'collections_list';
-      if (viewParam === 'tags' || viewParam === 'tags_list' || hash === 'tags') return 'tags_list';
-      if (viewParam === 'trash' || hash === 'trash') return 'trash';
-    } catch {
-      // ignore
-    }
-    return 'dashboard';
-  });
+/** Adresteki ?view= (ya da ?tab=, ?page=) ve # adı; tanınmıyorsa null. capa: # adı yeni yazıldı, önce ona bakılır */
+function adrestekiGorunum(capa = false): MainViewType | null {
+  const p = new URLSearchParams(window.location.search);
+  const v = p.get('view') || p.get('tab') || p.get('page') || '';
+  const h = window.location.hash.replace(/^#/, '').toLowerCase();
+  if (p.has('widget') || p.get('id') === 'topicroom-widget') return 'widget';
+  return (capa ? ADLAR.get(h) ?? ADLAR.get(v) : ADLAR.get(v) ?? ADLAR.get(h)) ?? null;
+}
+function ilkDurum(): Durum {
+  const v = adrestekiGorunum();
+  if (v === 'widget') return { view: v };
+  return kayit() ?? { view: v ?? 'dashboard' };
+}
+/** Görünümün adresi. Koleksiyon, etiket ve bağlantı sayfaları bu cihaza özgüdür; adresleri sitenin kendisidir. */
+function adres(d: Durum, ilk = false): string {
+  const u = new URL(window.location.href);
+  u.searchParams.delete('view');
+  u.searchParams.delete('tab');
+  if (d.view !== 'dashboard' || !/^\d+$/.test(u.searchParams.get('page') || '')) u.searchParams.delete('page');
+  if (ADRESLI.includes(d.view)) u.searchParams.set('view', d.view);
+  if (!ilk || ADLAR.has(u.hash.slice(1).toLowerCase())) u.hash = '';
+  return u.pathname + u.search + u.hash;
+}
+
+export const App: React.FC = () => {
+  // Açılış: yenilemede sekmenin geçmişindeki sayfa, yoksa adresteki ?view= ya da # adı
+  const [ilk] = useState(ilkDurum);
+  const [activeView, setActiveView] = useState<MainViewType>(ilk.view as MainViewType);
   const [selectedPost, setSelectedPost] = useState<LinkItem | null>(null);
-  const [selectedCollectionId, setSelectedCollectionId] = useState<number | null>(null);
-  const [selectedTag, setSelectedTag] = useState<string | null>(null);
+  const [bekleyen, setBekleyen] = useState<number | null>(ilk.post ?? null); // kayıtları beklenen bağlantı
+  const [selectedCollectionId, setSelectedCollectionId] = useState<number | null>(ilk.kol ?? null);
+  const [selectedTag, setSelectedTag] = useState<string | null>(ilk.etiket ?? null);
   const [resetPageTrigger, setResetPageTrigger] = useState<number>(0);
 
   // Universal Media Modal State (#fsMediaModal)
@@ -171,7 +186,7 @@ export const App: React.FC = () => {
         updatedAt: Date.now()
       });
       setIsAddModalOpen(true);
-      window.history.replaceState({}, document.title, window.location.pathname);
+      window.history.replaceState(window.history.state, document.title, window.location.pathname);
     }
 
     return () => {
@@ -193,73 +208,11 @@ export const App: React.FC = () => {
     updateStorage();
   }, []);
 
-  // URL Query & Hash Değişikliklerini Dinle (Blogger Deep-Linking & Browser History)
-  useEffect(() => {
-    const handleUrlChange = () => {
-      try {
-        const params = new URLSearchParams(window.location.search);
-        const viewParam = params.get('view') || params.get('tab') || params.get('page');
-        const hash = window.location.hash.replace(/^#/, '').toLowerCase();
-
-        if (viewParam === 'privacy' || hash === 'privacy' || hash === 'politikalar') {
-          setActiveView('privacy');
-        } else if (viewParam === 'links' || hash === 'links') {
-          setActiveView('links');
-        } else if (viewParam === 'pinned' || hash === 'pinned') {
-          setActiveView('pinned');
-        } else if (viewParam === 'collections' || viewParam === 'collections_list' || hash === 'collections') {
-          setActiveView('collections_list');
-        } else if (viewParam === 'tags' || viewParam === 'tags_list' || hash === 'tags') {
-          setActiveView('tags_list');
-        } else if (viewParam === 'trash' || hash === 'trash') {
-          setActiveView('trash');
-        } else if (!viewParam && !hash) {
-          setActiveView('dashboard');
-        }
-      } catch {
-        // ignore
-      }
-    };
-
-    window.addEventListener('popstate', handleUrlChange);
-    window.addEventListener('hashchange', handleUrlChange);
-    return () => {
-      window.removeEventListener('popstate', handleUrlChange);
-      window.removeEventListener('hashchange', handleUrlChange);
-    };
-  }, []);
-
-  // activeView Değiştiğinde URL Query Parametresini Güncelle (?view=privacy vb.)
-  useEffect(() => {
-    try {
-      const url = new URL(window.location.href);
-      if (activeView === 'privacy') {
-        if (url.searchParams.get('view') !== 'privacy') {
-          url.searchParams.set('view', 'privacy');
-          window.history.replaceState({}, '', url.toString());
-        }
-      } else if (activeView === 'dashboard') {
-        if (url.searchParams.has('view') || url.searchParams.has('tab') || url.searchParams.has('page')) {
-          url.searchParams.delete('view');
-          url.searchParams.delete('tab');
-          url.searchParams.delete('page');
-          const cleanPath = url.pathname + (url.search ? url.search : '') + (url.hash ? url.hash : '');
-          window.history.replaceState({}, '', cleanPath);
-        }
-      } else if (['links', 'pinned', 'collections_list', 'tags_list', 'trash'].includes(activeView)) {
-        if (url.searchParams.get('view') !== activeView) {
-          url.searchParams.set('view', activeView);
-          window.history.replaceState({}, '', url.toString());
-        }
-      }
-    } catch {
-      // ignore
-    }
-  }, [activeView]);
-
   // Reactive IndexedDB data via Dexie
-  const allLinks = useLiveQuery(() => db.links.toArray().then(tamBaglantilar), []) || BOS_L;
-  const collections = useLiveQuery(() => db.collections.toArray().then(tamKoleksiyonlar), []) || BOS_K;
+  const hamBaglanti = useLiveQuery(() => db.links.toArray().then(tamBaglantilar), []);
+  const hamKoleksiyon = useLiveQuery(() => db.collections.toArray().then(tamKoleksiyonlar), []);
+  const allLinks = hamBaglanti || BOS_L;
+  const collections = hamKoleksiyon || BOS_K;
   const tags = useLiveQuery(() => db.tags.toArray().then(tamEtiketler), []) || BOS_E;
 
   // Açık bağlantının güncel hâli: sabitleme, not ya da düzenleme anında ekrana yansır
@@ -410,12 +363,8 @@ export const App: React.FC = () => {
     setSelectedTag(null);
     setSearchQuery('');
     setResetPageTrigger((prev) => prev + 1);
-    try {
-      const url = new URL(window.location.href);
-      url.search = '';
-      url.hash = '';
-      window.history.pushState({}, '', url.pathname);
-    } catch {}
+    // Zaten ana sayfadaysa yalnız ?page=3 gibi bir sayfadan ilk sayfaya dönülür
+    if (activeView === 'dashboard' && new URLSearchParams(window.location.search).has('page')) ilerle(null, window.location.pathname);
     const mainContainer = document.getElementById('mainScrollContainer');
     if (mainContainer) {
       mainContainer.scrollTo({ top: 0, behavior: 'smooth' });
@@ -511,12 +460,69 @@ export const App: React.FC = () => {
     return 'dashboard';
   }, [activeView]);
 
-  // Her sayfa baştan açılır (ilk açılışta dokunulmaz)
+  // Geri tuşu: sayfa değişince yeni kayıt, Geri'de kayıttaki sayfa ve kaydırma yeri
+  const yeriniAl = useRef(false);
   const ilkSayfa = useRef(true);
+  const durum: Durum = {
+    view: activeView,
+    kol: activeView === 'collection' ? selectedCollectionId : null,
+    etiket: activeView === 'tag' ? selectedTag : null,
+    post: activeView === 'post_detail' ? selectedPost?.id ?? bekleyen : null
+  };
+  const sonDurum = useRef({ durum, allLinks });
+  sonDurum.current = { durum, allLinks };
   useLayoutEffect(() => {
+    if (activeView === 'widget') return;
+    const k = kayit();
+    if (!k || yeriniAl.current) yerine(durum, adres(durum, !k));
+    else if (!ayni(k, durum)) ilerle(durum, adres(durum));
+    yeriniAl.current = false;
+    // Her sayfa baştan açılır (ilk açılışta dokunulmaz)
+    if (!ilkSayfa.current) document.getElementById('mainScrollContainer')?.scrollTo({ top: 0, behavior: 'instant' });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [activeView, durum.kol, durum.etiket, durum.post]);
+  useEffect(() => {
     if (ilkSayfa.current) { ilkSayfa.current = false; return; }
-    document.getElementById('mainScrollContainer')?.scrollTo({ top: 0, behavior: 'instant' });
-  }, [activeView, selectedCollectionId, selectedTag, selectedPost?.id]);
+    if (katmanVar()) return;
+    // Ekran okuyucu ve klavye yeni sayfanın başlığından sürer
+    const h = document.querySelector<HTMLElement>('.svOrta h1');
+    if (h) { h.tabIndex = -1; h.style.outline = 'none'; h.focus({ preventScroll: true }); }
+  }, [activeView, durum.kol, durum.etiket, durum.post]);
+  useEffect(() => gecmisiDinle((k) => {
+    let hedef: Durum | null = k;
+    if (!hedef) {
+      // Adres çubuğuna yazılan ya da tıklanan #ad
+      const v = adrestekiGorunum(true);
+      hedef = v ? { view: v } : sonDurum.current.durum;
+      yerine(hedef, adres(hedef, true));
+    }
+    const h = hedef;
+    const yazi = h.post ? sonDurum.current.allLinks.find((l) => l.id === h.post) ?? null : null;
+    flushSync(() => {
+      setActiveView(h.view as MainViewType);
+      if (h.kol) setSelectedCollectionId(h.kol);
+      if (h.etiket) setSelectedTag(h.etiket);
+      setSelectedPost(yazi);
+      setBekleyen(h.post && !yazi ? h.post : null);
+    });
+    const kap = () => document.getElementById('mainScrollContainer')?.scrollTo({ top: k?.y ?? 0, behavior: 'instant' });
+    kap();
+    requestAnimationFrame(kap);
+  }), []);
+  // Yenilemede ya da Geri'de kaydı aranan bağlantı; silinmişse ana sayfa
+  useEffect(() => {
+    if (bekleyen == null || !hamBaglanti) return;
+    const l = hamBaglanti.find((x) => x.id === bekleyen);
+    setBekleyen(null);
+    if (l) setSelectedPost(l);
+    else { yeriniAl.current = true; setActiveView('dashboard'); }
+  }, [bekleyen, hamBaglanti]);
+  // Silinmiş koleksiyonun sayfasında kalınmaz
+  useEffect(() => {
+    if (activeView !== 'collection' || !hamKoleksiyon || hamKoleksiyon.some((c) => c.id === selectedCollectionId)) return;
+    yeriniAl.current = true;
+    setActiveView('collections_list');
+  }, [activeView, hamKoleksiyon, selectedCollectionId]);
 
   if (activeView === 'widget') {
     const iframeSrc = `./widget.html${window.location.search || ''}${window.location.hash || ''}`;

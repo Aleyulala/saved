@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { exportDatabaseToJson, downloadFile } from '../utils/exportImport';
 import { ViewMode } from '../types';
 import { Download, FileUp, Settings } from 'lucide-react';
+import { useKatman } from '../utils/katman';
 import { CloseIcon, Folder2Icon, FolderFavoriteIcon, Link21Icon, PlusNavIcon, SearchNormalIcon, TagBloggerIcon } from './BloggerIcons';
 
 interface FloatingMenuProps {
@@ -54,6 +55,8 @@ export const FloatingMenu: React.FC<FloatingMenuProps> = ({
       window.removeEventListener('resize', handleScroll);
     };
   }, []);
+
+  useKatman(isOpen, () => document.querySelector<HTMLElement>('.svYuz'), () => setIsOpen(false));
 
   const hideGear = !isOpen && !atEdge;
 

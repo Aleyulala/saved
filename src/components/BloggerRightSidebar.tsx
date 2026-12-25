@@ -5,6 +5,7 @@ import { CloseIcon, ChatBloggerIcon } from './BloggerIcons';
 import { CollectionItem, LinkItem, TagItem } from '../types';
 import { getDomain } from '../utils/favicon';
 import { SiteLogo } from './BrandLogoCard';
+import { useKatman } from '../utils/katman';
 import { APPS_SCRIPT_URL, CONTACT_WIDGET_URL } from '../config';
 
 interface BloggerRightSidebarProps {
@@ -114,7 +115,7 @@ export const BloggerRightSidebar: React.FC<BloggerRightSidebarProps> = ({
     };
   }, []);
 
-  // Esc ile kapatma + gövde kaydırma kilidi + iframe tema senkronizasyonu (negron-v3.xml 1:1)
+  // Gövde kaydırma kilidi + iframe tema senkronizasyonu (negron-v3.xml 1:1)
   const syncContactIframeTheme = () => {
     try {
       const ifr = document.getElementById('bttContactWidgetIframeGithub') as HTMLIFrameElement | null;
@@ -136,12 +137,9 @@ export const BloggerRightSidebar: React.FC<BloggerRightSidebarProps> = ({
     }
   };
 
+  useKatman(isSpotlightOpen, () => document.getElementById('ContactForm2Spotlight'), closeSpotlight);
   useEffect(() => {
     if (!isSpotlightOpen) return;
-    const onKey = (ev: KeyboardEvent) => {
-      if (ev.key === 'Escape' || ev.keyCode === 27) closeSpotlight();
-    };
-    document.addEventListener('keydown', onKey);
     const prevOverflow = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
     const t1 = setTimeout(syncContactIframeTheme, 120);
@@ -149,7 +147,6 @@ export const BloggerRightSidebar: React.FC<BloggerRightSidebarProps> = ({
     const obs = new MutationObserver(syncContactIframeTheme);
     obs.observe(document.documentElement, { attributes: true, attributeFilter: ['class', 'style'] });
     return () => {
-      document.removeEventListener('keydown', onKey);
       document.body.style.overflow = prevOverflow;
       clearTimeout(t1);
       clearTimeout(t2);

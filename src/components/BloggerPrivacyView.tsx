@@ -59,7 +59,7 @@ export const BloggerPrivacyView: React.FC<BloggerPrivacyViewProps> = ({
     const url = new URL(window.location.href);
     url.searchParams.set('view', 'privacy');
     url.hash = sectionId;
-    window.history.replaceState({}, '', url.toString());
+    window.history.replaceState(window.history.state, '', url.toString());
   };
 
   return (

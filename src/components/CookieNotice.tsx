@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useState } from 'react';
 import { FullscreenModal } from './FullscreenModal';
 
 const KEY = 'saved_cookie_ok_v1';
@@ -23,30 +23,10 @@ export const CookieNotice: React.FC<CookieNoticeProps> = ({ onOpenPolicy }) => {
     setOpen(false);
   };
 
-  useEffect(() => {
-    if (!open) return;
-    const root = () => document.getElementById('cookieNotice');
-    const t = window.setTimeout(() => {
-      root()?.querySelector<HTMLButtonElement>('[data-cookie-accept]')?.focus({ preventScroll: true });
-    }, 60);
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key !== 'Tab') return;
-      const el = root();
-      if (!el) return;
-      const list = Array.from(el.querySelectorAll<HTMLElement>('a[href], button:not([disabled])'));
-      if (!list.length) return;
-      const i = list.indexOf(document.activeElement as HTMLElement);
-      if (e.shiftKey && i <= 0) { e.preventDefault(); list[list.length - 1].focus(); }
-      else if (!e.shiftKey && (i < 0 || i === list.length - 1)) { e.preventDefault(); list[0].focus(); }
-    };
-    window.addEventListener('keydown', onKey);
-    return () => { window.clearTimeout(t); window.removeEventListener('keydown', onKey); };
-  }, [open]);
-
   if (!open) return null;
 
   return (
-    <FullscreenModal id="cookieNotice" title="Çerezler" ariaLabel="Çerez Politikası" maxWidth="max-w-[520px]" onClose={accept}>
+    <FullscreenModal id="cookieNotice" title="Çerezler" ariaLabel="Çerez Politikası" maxWidth="max-w-[520px]" onClose={accept} ilkOdak="[data-cookie-accept]">
       <p className="px-1 text-[15px] leading-[1.8] text-yazi">
         Tercihlerinizi hatırlamak ve sitemizi kullanma deneyiminizi iyileştirmek için tarayıcınızda yerel depolama ve çerezler kullanıyoruz; buna Google Çeviri dil tercihi de dahildir.
         <button

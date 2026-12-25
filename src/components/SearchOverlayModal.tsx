@@ -4,6 +4,7 @@ import { LinkItem } from '../types';
 import { db } from '../db';
 import { getFaviconUrl } from '../utils/favicon';
 import { useSheet, SheetGrip } from '../utils/sheet';
+import { useKatman } from '../utils/katman';
 import { tamBaglantilar, tamKoleksiyonlar } from '../utils/kayit';
 
 interface SearchOverlayModalProps {
@@ -291,6 +292,7 @@ export const SearchOverlayModal: React.FC<SearchOverlayModalProps> = ({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [query, selectedEngine, isOpen]);
 
+  useKatman(isOpen, () => document.getElementById('advSearchModal'), onClose);
   if (!isOpen) return null;
 
   const raw = query.trim();
@@ -375,12 +377,6 @@ export const SearchOverlayModal: React.FC<SearchOverlayModalProps> = ({
   };
 
   const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
-    if (e.key === 'Escape') {
-      e.preventDefault();
-      onClose();
-      return;
-    }
-
     /* nsone.xml 36093-36108 1:1 — advNextResult / advPrevResult */
     if (e.key === 'ArrowDown') {
       e.preventDefault();

@@ -1,4 +1,4 @@
-import React, { useState, useMemo, useEffect } from 'react';
+import React, { useState, useMemo, useEffect, useRef } from 'react';
 import { CollectionItem, LinkItem } from '../types';
 import { LinkCard } from './LinkCard';
 import { BloggerHeroSlider } from './BloggerHeroSlider';
@@ -6,6 +6,7 @@ import { BloggerNotificationBar } from './BloggerNotificationBar';
 import { BloggerPager } from './BloggerPager';
 import { MediaItem } from './UniversalMediaModal';
 import { Akis } from './Akis';
+import { donuyor, ilerle } from '../utils/gecmis';
 import { Cizim, Serit, bloklar, cizimSec } from './Kare';
 
 interface DashboardViewProps {
@@ -107,15 +108,15 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
   });
 
   // SAVED logosu veya harici Home tetiklendiğinde sayfa 1'e dön
+  const ilkTetik = useRef(resetPageTrigger);
   useEffect(() => {
-    if (resetPageTrigger) {
-      setCurrentPage(1);
-    }
+    if (resetPageTrigger !== ilkTetik.current) setCurrentPage(1);
   }, [resetPageTrigger]);
 
   // URL değişikliklerini dinle
   useEffect(() => {
     const handleUrlChange = () => {
+      if (donuyor()) return;
       try {
         const p = new URLSearchParams(window.location.search).get('page');
         const n = parseInt(p || '1', 10);
@@ -166,7 +167,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
       } else {
         url.searchParams.set('page', String(newPage));
       }
-      window.history.pushState({}, '', url.toString());
+      ilerle(null, url.pathname + url.search + url.hash);
     } catch {}
 
     const az = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;

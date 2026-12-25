@@ -14,6 +14,7 @@ import {
 } from './BloggerIcons';
 import { LinkItem } from '../types';
 import { getDomain } from '../utils/favicon';
+import { useKatman } from '../utils/katman';
 import { BLOGGER_AUTHORS } from '../utils/bloggerAuthors';
 import { useSheet, SheetGrip } from '../utils/sheet';
 import { Cizim } from './Kare';
@@ -343,6 +344,10 @@ export const BloggerHeader: React.FC<BloggerHeaderProps> = ({
   const profileSheet = useSheet<HTMLDivElement>(() => setIsProfileOpen(false));
   const appearanceSheet = useSheet<HTMLDivElement>(() => setIsAppearanceOpen(false));
   const translateSheet = useSheet<HTMLDivElement>(() => setIsTranslateOpen(false));
+
+  useKatman(isProfileOpen, () => profileRef.current?.querySelector<HTMLElement>('.popX') ?? null, () => setIsProfileOpen(false));
+  useKatman(isAppearanceOpen, () => appearanceRef.current?.querySelector<HTMLElement>('.popX') ?? null, () => setIsAppearanceOpen(false));
+  useKatman(isTranslateOpen, () => translateRef.current?.querySelector<HTMLElement>('.popX') ?? null, () => setIsTranslateOpen(false));
 
   const kapat = () => { setIsProfileOpen(false); setIsAppearanceOpen(false); setIsTranslateOpen(false); setIsBookmarkOpen(false); };
   const Bas = ({ ad, f }: { ad: string; f: () => void }) => (

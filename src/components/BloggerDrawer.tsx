@@ -1,4 +1,4 @@
-import React, { useEffect, useRef } from 'react';
+import React, { useRef } from 'react';
 import {
   HomeIcon, Hierarchy4Icon, FolderFavoriteIcon, Folder2Icon, TagBloggerIcon, PlusNavIcon, Link21Icon, CloseIcon,
   Edit3Icon, Profile2UserIcon, SmsEditIcon, ArrowSwapHorizontalIcon, SearchNormalIcon, SpeedometerIcon,
@@ -7,6 +7,7 @@ import {
 import { Settings, Trash2, HardDriveDownload } from 'lucide-react';
 import { openContact } from '../utils/contact';
 import { APPS_SCRIPT_URL } from '../config';
+import { useKatman } from '../utils/katman';
 import { FEED_SAYFA, TARTISMA } from '../utils/akis';
 
 interface BloggerDrawerProps {
@@ -50,23 +51,7 @@ export const BOLUM_SIMGE = { uygulama: Hierarchy4Icon, topluluk: Profile2UserIco
 /** Soldan açılan menü: başlık, kapatma karesi, hep açık bölümler, altta sayfalar ve hesaplar. */
 export const BloggerDrawer: React.FC<BloggerDrawerProps> = ({ isOpen, onClose, currentTab, onSelectTab, onOpenNewLink, onOpenImportExport, onOpenSettings }) => {
   const kutu = useRef<HTMLElement>(null);
-  const kapa = useRef(onClose);
-  kapa.current = onClose;
-  useEffect(() => {
-    if (!isOpen) return;
-    const once = document.activeElement as HTMLElement | null;
-    kutu.current?.querySelector<HTMLButtonElement>('.svMnX')?.focus({ preventScroll: true });
-    const tus = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') { e.stopPropagation(); kapa.current(); return; }
-      if (e.key !== 'Tab' || !kutu.current) return;
-      const L = Array.from(kutu.current.querySelectorAll<HTMLElement>('a[href],button'));
-      const i = L.indexOf(document.activeElement as HTMLElement);
-      if (e.shiftKey && i <= 0) { e.preventDefault(); L[L.length - 1]?.focus(); }
-      else if (!e.shiftKey && i === L.length - 1) { e.preventDefault(); L[0]?.focus(); }
-    };
-    window.addEventListener('keydown', tus);
-    return () => { window.removeEventListener('keydown', tus); if (once?.isConnected && (!document.activeElement || document.activeElement === document.body)) once.focus({ preventScroll: true }); };
-  }, [isOpen]);
+  useKatman(isOpen, () => kutu.current, onClose, '.svMnX');
 
   if (!isOpen) return null;
   const git = (tab: string) => () => onSelectTab(tab);
