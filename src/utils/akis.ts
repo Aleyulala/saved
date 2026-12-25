@@ -80,8 +80,8 @@ const depodan = (): Sakli => {
   try {
     const v = JSON.parse(localStorage.getItem(KEY) || '{}');
     const tem = (L: unknown) => (Array.isArray(L) ? (L as AkisOge[]).filter((x) => typeof x?.ad === 'string' && guvenli(x.href)) : []);
-    return { t: v.b === BICIM ? Number(v.t) || 0 : 0, b: BICIM, y: tem(v.y), k: tem(v.k), f: tem(v.f) };
-  } catch { return { t: 0, b: BICIM, y: [], k: [], f: [] }; }
+    return { t: v.b === BICIM ? Number(v.t) || 0 : 0, b: v.b === BICIM ? BICIM : 0, y: tem(v.y), k: tem(v.k), f: tem(v.f) };
+  } catch { return { t: 0, b: 0, y: [], k: [], f: [] }; }
 };
 const al = async (u: string) => {
   const r = await fetch(u, { credentials: 'omit', referrerPolicy: 'no-referrer', signal: AbortSignal.timeout?.(20000) });
@@ -94,7 +94,7 @@ const oku = (): Promise<Sakli> => (sirada ??= (async () => {
   const v = sakli();
   const [y, f] = await Promise.allSettled([al(FEED + '?format=json').then((j) => ({ y: yazilar(j, false), k: yazilar(j, true) })), al(KONU).then(konular)]);
   const yy = y.status === 'fulfilled' ? y.value : { y: [], k: [] }, ff = f.status === 'fulfilled' ? f.value : [];
-  if (yy.y.length || yy.k.length) { v.y = yy.y; v.k = yy.k; }
+  if (yy.y.length || yy.k.length) { v.y = yy.y; v.k = yy.k; v.b = BICIM; }
   if (ff.length) v.f = ff;
   /* iki liste de geldiyse bir saat beklenir; biri eksikse 10 dakika sonra yeniden denenir */
   v.t = (yy.y.length || yy.k.length) && ff.length ? Date.now() : Date.now() - SAAT + 6e5;

@@ -45,14 +45,15 @@ const koyuYazi = (hex: string): boolean => {
   return 0.2126 * k[0] + 0.7152 * k[1] + 0.0722 * k[2] > 0.184;
 };
 /** Varsayılan renk sitenin profil resminden gelir: Saved'inki NSONE avatarının petrol yeşilidir (4 ve 9'un koyu/açık tonları pano.css'te).
+    Mavi yalnız 'saved_renk_v1' ile birlikteyken kendiliğinden gelmiştir; ondan önce varsayılan griydi, yani mavi bilerek seçilmişti.
     Kendiliğinden mavi ya da gri açılmış okur bir kez bu renge geçer; başka renk seçmiş olan ve sonradan seçen onda kalır.
     Aynı hesap index.html'de, sayfa çizilmeden önce de yapılır: açılışta başka renk görünmez. */
 const VARSAYILAN = 9;
 const RENK_BAYRAK = 'saved_renk_v2';
 const ilkRenk = (id: number): number => {
-  let yeni = true, griSecti = false;
-  try { yeni = localStorage.getItem(RENK_BAYRAK) !== '1'; griSecti = localStorage.getItem('saved_renk_v1') === '1'; localStorage.setItem(RENK_BAYRAK, '1'); } catch { /* yok say */ }
-  if (yeni && (id === 11 || (!id && !griSecti))) return VARSAYILAN;
+  let yeni = true, v1 = false;
+  try { yeni = localStorage.getItem(RENK_BAYRAK) !== '1'; v1 = localStorage.getItem('saved_renk_v1') === '1'; localStorage.setItem(RENK_BAYRAK, '1'); } catch { /* yok say */ }
+  if (yeni && (v1 ? id === 11 : !id)) return VARSAYILAN;
   return THEME_COLORS[id] ? id : VARSAYILAN;
 };
 const YAZILI: Record<'light' | 'dark' | 'system', [string, string]> = { light: ['Aydınlık', 'gunes'], dark: ['Karanlık', 'ay'], system: ['Sistem', 'cip'] };

@@ -18,7 +18,7 @@
         document.documentElement.classList.add(k === 'light' ? 'lgT' : 'drK');
         /* renk de önceden konur (kural: BloggerHeader.tsx, ilkRenk) */
         var t = +g.theme || 0, e = localStorage.getItem('saved_renk_v1') === '1', h = localStorage.getItem('saved_theme_color') || '';
-        if (localStorage.getItem('saved_renk_v2') !== '1' && (t === 11 || (!t && !e))) t = 9;
+        if (localStorage.getItem('saved_renk_v2') !== '1' && (e ? t === 11 : !t)) t = 9;
         document.documentElement.classList.add('th' + t);
         if (t !== 9 && t !== 4 && t !== 11 && /^#[0-9a-f]{6}$/i.test(h)) document.documentElement.style.setProperty('--linkC', h);
       } catch (e) { document.documentElement.classList.add('drK'); }
