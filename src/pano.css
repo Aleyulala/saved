@@ -157,33 +157,41 @@ div.svKr{cursor:default}div.svKr:active{transform:none}
 .svKapA{font-size:14px;font-weight:600}.svKapT{font-size:18px;font-weight:700;text-align:center}
 
 /* ---------- geniş canlı kare (kaydırıcı): resim 3:2 ve bütün; adı, sayacı ve düğmeleri yanında ya da altında — resmin üstüne hiçbir şey gelmez ---------- */
-.svSld{position:relative;min-width:0;border-radius:4px;overflow:hidden}
-.svSldY{position:relative;display:flex;gap:4px;height:100%;overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x mandatory;scrollbar-width:none;border-radius:4px}
+/* eski Plus UI slaydı gibi: resim kutuyu doldurur, adı ve alt yazısı altta üstündedir (iki temada da beyaz yazı, koyu geçiş); sayaç ve büyütme resmin altında */
+.svSld{--gc:linear-gradient(to top,rgb(8 9 11/.92),rgb(8 9 11/.68) 38%,rgb(8 9 11/.22) 72%,transparent);position:relative;display:flex;flex-direction:column;min-width:0}
+.svSldY{position:relative;flex:1;display:flex;gap:8px;min-height:0;overflow-x:auto;overflow-y:hidden;overscroll-behavior-x:contain;scroll-snap-type:x mandatory;scrollbar-width:none;border-radius:4px}
 .svSldY::-webkit-scrollbar,.svYol::-webkit-scrollbar{display:none}
-.svSldK{position:relative;flex:none;display:flex;flex-direction:column;width:calc(100% - 20px);margin:0;scroll-snap-align:start;border-radius:4px;overflow:hidden;background:var(--pn-1);color:var(--pn-t)}
-.svSldK:last-child{width:100%}
-.svSldR{position:relative;flex:none;display:flex;align-items:center;justify-content:center;width:100%;aspect-ratio:3/2;padding:0;border:0;background:none;color:var(--ay);cursor:zoom-in}
-.svSldR img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:50% 0}
-.svSldK figcaption{position:relative;flex:1;display:flex;flex-direction:column;align-items:stretch;justify-content:center;min-width:0;min-height:84px;padding:0 0 0 12px}
-.svSldK figcaption>span{display:flex;flex-direction:column;align-items:flex-start;gap:4px;min-width:0;padding-inline-end:74px}
-.svSldK b{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:28px;font-weight:700;line-height:32px;letter-spacing:-.035em}
-.svSldK small{order:-1;max-width:100%;padding:0 7px;border-radius:4px;background:var(--ac);color:var(--acfg);font-size:12px;font-weight:700;line-height:20px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.svSldK figcaption button{position:absolute;inset:0;display:flex;align-items:flex-end;justify-content:flex-end;width:100%;height:100%;padding:12px;border:1px solid transparent;border-radius:4px;background:none;color:var(--ay);cursor:pointer}
-.svSldK figcaption button svg{display:none}
-.svSldN{position:absolute;inset-inline-end:28px;bottom:20px;display:grid;place-items:center;width:58px;height:44px;border-radius:4px;background:var(--pn-g);color:var(--pn-t);font-size:13px;font-weight:700;font-variant-numeric:tabular-nums;pointer-events:none;z-index:2}
-.svSldO{display:none}
-.svSldO button{display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;border:1px solid transparent;border-radius:4px;background:var(--pn-g);color:var(--pn-t);cursor:pointer}
-@media (hover:hover) and (pointer:fine){.svSldO{display:flex;gap:4px;position:absolute;inset-inline-end:90px;bottom:22px;z-index:2}.svSldK figcaption>span{padding-inline-end:162px}.svSldO button:hover,.svSldK figcaption button:hover{border-color:var(--pn-t)}}
+.svSldK{position:relative;flex:none;display:flex;align-items:center;justify-content:center;box-sizing:border-box;width:calc(100% - 28px);aspect-ratio:3/2;margin:0;border:1px solid transparent;scroll-snap-align:start;scroll-snap-stop:always;border-radius:4px;overflow:hidden;background:#17181b padding-box;color:#fff}
+.svSldK>.cz{color:var(--ac)}
+.svSldK img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.svSldK figcaption{position:absolute;inset:auto 0 0;display:flex;align-items:flex-end;gap:12px;height:58%;padding:14px;background:var(--gc)}
+.svSldK figcaption i{flex:none;display:grid;place-items:center;width:40px;height:40px;border-radius:4px;background:rgb(30 31 35/.86);color:#fff}
+.svSldK figcaption span{flex:1;display:flex;flex-direction:column;justify-content:center;min-width:0;min-height:40px}
+.svSldK :is(b,small){overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.svSldK b{color:#fff;font-size:19px;font-weight:700;line-height:24px;letter-spacing:-.015em}
+.svSldK small{color:rgb(255 255 255/.8);font-size:13px;line-height:18px}
+.svSldR{position:absolute;inset:0;z-index:2;padding:0;border:0;border-radius:4px;background:none;cursor:pointer}
+.svSldR:focus-visible{outline-offset:-3px!important}
+.svSldO{flex:none;display:flex;align-items:center;gap:4px;height:44px;padding-inline-start:4px}
+.svSldN{margin-inline-end:4px;color:var(--pn-m);font-size:13px;font-weight:700;font-variant-numeric:tabular-nums}
+.svSldO button{display:grid;place-items:center;width:44px;height:44px;padding:0;border:0;border-radius:4px;background:none;color:var(--pn-m);cursor:pointer}
+.svSldB{margin-inline-start:auto}
+@media (hover:hover) and (pointer:fine){.svSldK:hover{border-color:var(--ac)}.svSldO button:hover{background:var(--pn-1);color:var(--pn-t)}}
+/* geniş ekranda soldaki karelerin iki sırası boyunca uzanır */
 @container (min-width:640px){
-.svSld{height:calc(var(--u)*2 + var(--g))}
-.svSldK{flex-direction:row;height:100%}
-.svSldR{width:62%;height:100%;aspect-ratio:auto}.svSldR img{object-position:0 50%}.svSldK:last-child .svSldR{width:calc((100% - 20px)*.62)}
-.svSldK figcaption{justify-content:flex-start;min-height:0;padding:38px 12px 0}.svSldK figcaption>span{padding-inline-end:0}
-.svSldK b{font-size:clamp(17px,2.5cqw,24px);line-height:28px}
-.svSldK figcaption button svg{display:block}
-.svSldN{inset-inline:calc((100% - 20px)*.62 + 12px) auto;bottom:auto;top:12px;width:auto;height:18px;background:none;color:var(--pn-m)}
-.svSldO{inset-inline:calc((100% - 20px)*.62 + 12px) auto;bottom:12px}
-.svSldO button{width:36px;height:36px}}
+.svUst>.svSld{grid-column:2;grid-row:1/3}.svUst>.svIs{grid-column:1;grid-row:1}.svUst.svUst>.svSelam.svSelam:last-child:nth-child(odd){grid-column:1;grid-row:2;grid-template-columns:repeat(4,minmax(0,1fr))}.svUst.svUst>.svSelam.svSelam:last-child:nth-child(odd)>.orta{grid-column:span 2}
+.svSld{height:calc(var(--u)*4 + var(--g)*3)}.svSldK{height:100%;aspect-ratio:auto}}
+/* yan çevrilmiş telefon: slayt ve altındaki satır üst çubukla birlikte ekrana sığar */
+@media (max-height:500px) and (min-width:640px){.svUst>.svSld{height:min(calc(var(--u)*4 + var(--g)*3),calc(100svh - 68px));align-self:start}}
+@container (min-width:1040px){
+.svUst>.svIs,.svUst.svUst>.svSelam.svSelam:last-child:nth-child(odd){grid-column:1/3}.svUst>.svSld{grid-column:3/7}
+.svSldK figcaption{gap:16px;padding:24px}.svSldK figcaption i{width:56px;height:56px}.svSldK figcaption i svg{width:26px;height:26px}.svSldK figcaption span{min-height:56px}.svSldK b{font-size:30px;line-height:36px;letter-spacing:-.025em}.svSldK small{font-size:15px;line-height:20px}}
+/* aynı resim dili koleksiyon karelerinde: resim gelmezse çizimli kare durur */
+.svKr.resimli:has(img){background:#17181b;color:#fff}
+.svKr.resimli:has(img) .cz{visibility:hidden}
+.svKr.resimli img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.svKr.resimli:has(img)::after{content:"";position:absolute;inset:0;background:linear-gradient(to top,rgb(8 9 11/.92),rgb(8 9 11/.3) 60%,rgb(8 9 11/.5))}
+.svKr.resimli:has(img) :is(b,i){z-index:1;color:#fff}.svKr.resimli:has(img) b{position:relative}
 
 /* ---------- bölümler ve yan yana kayan kareler ---------- */
 .svBol{min-width:0}
@@ -291,10 +299,11 @@ div.svKr{cursor:default}div.svKr:active{transform:none}
 .svMnK [aria-current]{background:var(--pn-t);color:var(--pn-w)}
 .svMnK svg{width:22px;height:22px}
 .svMnF{flex:none;display:grid;gap:6px;padding:8px 12px calc(12px + env(safe-area-inset-bottom,0px))}
-.svMnF>div{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
-.svMnF>.svMnS{grid-template-columns:repeat(6,minmax(0,1fr))}
-.svMnF :is(a,button){display:flex;align-items:center;justify-content:center;gap:6px;height:44px;padding:0;border:0;border-radius:4px;background:var(--pn-w1);color:var(--pn-t);font-size:13px;font-weight:600;text-decoration:none;cursor:pointer}
-.svMnF svg{width:18px;height:18px}
+.svDn{position:relative;height:48px;border-radius:4px;background:var(--pn-w1);overflow:hidden;touch-action:pan-y}
+.svDn>:is(a,button):not(.svDnS){position:absolute;inset:0;display:flex;align-items:center;gap:12px;width:100%;padding:0 56px 0 14px;border:0;border-radius:4px;background:none;color:var(--pn-t);font-size:14px;font-weight:700;line-height:20px;text-align:start;text-decoration:none;cursor:pointer;visibility:hidden;opacity:0;transform:translateX(18px);transition:opacity .28s,transform .28s,visibility 0s .28s}
+.svDn>.on.on{visibility:inherit;opacity:1;transform:none;transition:opacity .28s,transform .28s,visibility 0s}
+.svDn svg{flex:none;width:22px;height:22px}.svDn span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.svDnS{position:absolute;inset-block:0;inset-inline-end:0;z-index:1;display:grid;place-items:center;width:48px;padding:0;border:0;border-radius:4px;background:none;color:var(--pn-m);cursor:pointer}.svDnS svg{width:18px;height:18px}
 @media (max-height:500px) and (min-width:640px){.svMnG{width:600px}.svMnK{grid-template-columns:repeat(6,minmax(0,1fr))}.svMnF{grid-template-columns:1fr 1fr}.svMnO h3{margin-top:10px}}
 
 /* ---------- yüzen düğmeler ---------- */
@@ -437,7 +446,7 @@ div.svKr{cursor:default}div.svKr:active{transform:none}
 @media (min-width:1700px){.svDipK,.svDipA{max-width:1592px}}
 
 @media (hover:hover){
-.svKr:not(div):hover,.svLk:hover,.svYz:hover,.svK:not(.burada):hover,.svEtk button:hover,.svMnK>*:hover,.svMnF :is(a,button):hover,.svSolA>*:hover,.svYuzK button:hover,.svNtf>*:hover,.svSatA:hover,.svPop button:hover,.svIs1>*:hover,.shBtn:hover,.svAra>button:first-child:hover{outline:2px solid var(--pn-t);outline-offset:-2px}
+.svKr:not(div):hover,.svLk:hover,.svYz:hover,.svK:not(.burada):hover,.svEtk button:hover,.svMnK>*:hover,.svDn:hover,.svSolA>*:hover,.svYuzK button:hover,.svNtf>*:hover,.svSatA:hover,.svPop button:hover,.svIs1>*:hover,.shBtn:hover,.svAra>button:first-child:hover{outline:2px solid var(--pn-t);outline-offset:-2px}
 .svKd:not(.on):hover,.svX:hover,.svOk:hover,.svSatX:hover,.svHep:hover,.svSek [aria-selected=false]:hover,.svSyf>button:not(:disabled,[aria-current]):hover,.svYol1>button:hover{background:var(--pn-2)}
 .svYuzD:not(.on):hover{background:var(--ac)}
 .svDipA nav :is(a,button):hover{color:var(--pn-t);text-decoration:underline}}
@@ -461,6 +470,16 @@ div.svKr{cursor:default}div.svKr:active{transform:none}
 :is(.cSheet,.fsSheet,.advSheet,#ContactForm2Spotlight,#ShareFullscreenModal){--pn-g:var(--pn-w)!important;--pn-1:var(--pn-w1)!important;--pn-2:var(--pn-w2)!important}
 .cGrip{height:18px!important}
 .cGrip span{height:4px!important}
+.cGrip{border:0!important;padding:0!important;border-radius:0!important;color:inherit!important}
+/* tutamacın dokunma yeri 44px: ince çizginin altına, başlığın ortasına uzar */
+.cGrip::after{content:"";position:absolute;top:0;left:50%;width:120px;height:44px;margin-left:-60px}
+:is(.cGrip,.cSheet .popH,.cSheet>.advBottomBar){-webkit-user-select:none;user-select:none;cursor:grab}
+/* yukarı çekilen pencere tam ekran olur (utils/sheet.tsx); --kl: telefon klavyesinin örttüğü yükseklik */
+.cSheet.klv:not(#a#b){inset:auto 0 var(--kl) 0!important;max-height:calc(100dvh - var(--kl) - 8px)!important}
+.cSheet.tam:not(#a#b){height:calc(100dvh - var(--kl,0px))!important;max-height:none!important;max-width:none!important;border-radius:0!important;padding-top:env(safe-area-inset-top,0px)!important}
+.cSheet.tam>:is(.popBody,.adv-input-bar,.adv-pills-row,.adv-banner,.adv-results-list):not(#a#b){padding-inline:max(var(--ic,0px),calc((100% - 760px)/2))!important}
+.cSheet.tam>.popBody{--ic:16px;align-content:start!important}
+@media (min-width:480px){.cSheet.tam .svGorR{grid-template-columns:repeat(8,52px)!important}}
 /* pencere başlığı üstte, kapatma karesi sağda */
 .fsSheet>.advBottomBar,.advSheet>.advBottomBar,.popH.svPnH{position:relative!important;inset:auto!important;order:-1!important;flex:none!important;display:flex!important;align-items:center!important;justify-content:space-between!important;height:56px!important;margin:0!important;padding:0 12px 0 16px!important;border:0!important;background:inherit!important;color:var(--pn-t)!important;opacity:1!important;touch-action:none!important}
 .advSheet>.advBottomBar{padding:0!important}

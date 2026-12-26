@@ -125,6 +125,16 @@ const FALLBACK_IMAGE = 'https://images.unsplash.com/photo-1526374965328-7f61d4dc
 /* resim gelmezse arkada görünen çizimler, slayt sırasıyla */
 const CIZ = ['resim', 'yildiz', 'kol', 'cip', 'kulaklik', 'kitap', 'roket', 'hedef', 'kristal', 'kupa'];
 
+const Bag = () => <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M10 13.5a4.2 4.2 0 0 0 6.2.3l2.8-2.8a4.2 4.2 0 0 0-6-6l-1.3 1.3M14 10.5a4.2 4.2 0 0 0-6.2-.3L5 13a4.2 4.2 0 0 0 6 6l1.3-1.3" /></svg>;
+const Buyut = () => <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M14.5 4H20v5.5M20 4l-6.5 6.5M9.5 20H4v-5.5M4 20l6.5-6.5" /></svg>;
+
+/** Ana sayfadaki koleksiyon karesinin arkasında aynı adlı slaytın resmi; yoksa ya da gelmezse kare çizimli kalır */
+export const KareResmi: React.FC<{ ad: string }> = ({ ad }) => {
+  const [yok, setYok] = useState(false);
+  const u = BLOGGER_SLIDES.find((s) => s.collectionName?.toLowerCase() === ad.toLowerCase())?.imageUrl;
+  return !u || yok ? null : <img src={u.replace('w=1920', 'w=640')} alt="" loading="lazy" decoding="async" referrerPolicy="no-referrer" draggable={false} onError={() => setYok(true)} />;
+};
+
 interface BloggerHeroSliderProps {
   collections?: CollectionItem[];
   onSelectCollection?: (id: number) => void;
@@ -132,7 +142,8 @@ interface BloggerHeroSliderProps {
   onOpenMedia?: (items: MediaItem[], initialIndex?: number) => void;
 }
 
-/** Geniş canlı kare: parmağı izler, sıradaki resim kenardan görünür, yalnız "1 / 10" yazar. */
+/** Eski Plus UI slaydı gibi: resim kutuyu doldurur; adı ve alt yazısı altta resmin üstünde, solunda bağlantı simgesi.
+    Parmağı izler, sıradaki resim kenardan görünür; "1 / 10" ve büyütme düğmesi resmin altındadır. */
 export const BloggerHeroSlider: React.FC<BloggerHeroSliderProps> = ({
   collections = [],
   onSelectCollection,
@@ -214,27 +225,25 @@ export const BloggerHeroSlider: React.FC<BloggerHeroSliderProps> = ({
       <div className="svSldY" ref={yol}>
         {BLOGGER_SLIDES.map((s, i) => (
           <figure key={s.id} className="svSldK" aria-hidden={i !== no}>
-            <button type="button" className="svSldR" tabIndex={i === no ? 0 : -1} aria-label={`${s.title}: resmi büyüt`} onClick={() => goster(i)}>
-              <Cizim ad={CIZ[i % CIZ.length]} />
-              <img src={s.imageUrl} alt="" loading={i < 2 ? 'eager' : 'lazy'} draggable={false} referrerPolicy="no-referrer"
-                onError={(e) => {
-                  const t = e.currentTarget;
-                  // 1) yedek görsel, 2) o da yüklenmezse resim gizlenir, arkadaki çizim görünür
-                  if (t.dataset.fb !== '1' && t.src !== FALLBACK_IMAGE) { t.dataset.fb = '1'; t.src = FALLBACK_IMAGE; }
-                  else t.style.visibility = 'hidden';
-                }} />
-            </button>
-            <figcaption>
-              <span><b>{s.title}</b>{s.subtitle && <small>{s.subtitle}</small>}</span>
-              <button type="button" tabIndex={i === no ? 0 : -1} title={s.collectionName || s.category} aria-label={`${s.collectionName || s.category} bağlantılarını aç`} onClick={() => kategori(s)}><Ok yon={1} /></button>
-            </figcaption>
+            <Cizim ad={CIZ[i % CIZ.length]} />
+            <img src={s.imageUrl} alt="" loading={i < 2 ? 'eager' : 'lazy'} draggable={false} referrerPolicy="no-referrer"
+              onError={(e) => {
+                const t = e.currentTarget;
+                // 1) yedek görsel, 2) o da yüklenmezse resim gizlenir, arkadaki çizim görünür
+                if (t.dataset.fb !== '1' && t.src !== FALLBACK_IMAGE) { t.dataset.fb = '1'; t.src = FALLBACK_IMAGE; }
+                else t.style.visibility = 'hidden';
+              }} />
+            <figcaption><i aria-hidden="true"><Bag /></i><span><b>{s.title}</b>{s.subtitle && <small>{s.subtitle}</small>}</span></figcaption>
+            {/* slaydın her yeri bağlantıdır */}
+            <button type="button" className="svSldR" tabIndex={i === no ? 0 : -1} title={s.collectionName || s.category} aria-label={`${s.title}: ${s.collectionName || s.category} bağlantılarını aç`} onClick={() => kategori(s)} />
           </figure>
         ))}
       </div>
-      <span className="svSldN" aria-hidden="true">{no + 1} / {n}</span>
       <div className="svSldO">
-        <button type="button" title="Önceki" aria-label="Önceki resim" onClick={() => adim(-1)}><Ok yon={-1} /></button>
-        <button type="button" title="Sonraki" aria-label="Sonraki resim" onClick={() => adim(1)}><Ok yon={1} /></button>
+        <span className="svSldN" aria-hidden="true">{no + 1} / {n}</span>
+        <button type="button" className="ok" title="Önceki" aria-label="Önceki resim" onClick={() => adim(-1)}><Ok yon={-1} /></button>
+        <button type="button" className="ok" title="Sonraki" aria-label="Sonraki resim" onClick={() => adim(1)}><Ok yon={1} /></button>
+        <button type="button" className="svSldB" title="Resmi büyüt" aria-label={`${BLOGGER_SLIDES[no]?.title ?? ''}: resmi büyüt`} onClick={() => goster(no)}><Buyut /></button>
       </div>
     </div>
   );

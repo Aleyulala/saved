@@ -1,13 +1,14 @@
-import React, { useRef } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
   HomeIcon, Hierarchy4Icon, FolderFavoriteIcon, Folder2Icon, TagBloggerIcon, PlusNavIcon, Link21Icon, CloseIcon,
   Edit3Icon, Profile2UserIcon, SmsEditIcon, ArrowSwapHorizontalIcon, SearchNormalIcon, SpeedometerIcon,
-  InstagramIcon, TelegramIcon, MailIcon, VkIcon, MatrixIcon, WhatsappIcon, TiktokIcon, LabsIcon, ChatBloggerIcon, DocumentIcon, FolderCodeIcon
+  InstagramIcon, TelegramIcon, MailIcon, VkIcon, MatrixIcon, WhatsappIcon, TiktokIcon, LabsIcon, ChatBloggerIcon, DocumentIcon, FolderCodeIcon, Verify1Icon
 } from './BloggerIcons';
 import { Settings, Trash2, HardDriveDownload } from 'lucide-react';
 import { openContact } from '../utils/contact';
 import { APPS_SCRIPT_URL } from '../config';
 import { useKatman } from '../utils/katman';
+import { Ok } from './Kare';
 import { FEED_SAYFA, TARTISMA } from '../utils/akis';
 
 interface BloggerDrawerProps {
@@ -48,6 +49,33 @@ export const ARAC: Oge[] = [
 ];
 export const BOLUM_SIMGE = { uygulama: Hierarchy4Icon, topluluk: Profile2UserIcon, arac: FolderCodeIcon };
 
+/** Menünün altında kendi kendine dönen satır (bloglardaki gibi): simge, ad, sağda "sonraki". Yana kaydırınca da döner;
+    üzerine gelince, odaktayken ve hareketi azaltta durur. Görünmeyen ögeler odak almaz. */
+const Donen: React.FC<{ ad: string; L: Oge[]; sure: number; kapat: () => void }> = ({ ad, L, sure, kapat }) => {
+  const [i, setI] = useState(0);
+  const [dur, setDur] = useState(false);
+  const x0 = useRef<number | null>(null), cekildi = useRef(false);
+  const git = (d: number) => setI((n) => (n + d + L.length) % L.length);
+  useEffect(() => {
+    if (dur || window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
+    const z = window.setInterval(() => { if (!document.hidden) git(1); }, sure);
+    return () => window.clearInterval(z);
+  }, [dur, sure, i]);
+  return (
+    <div className="svDn" role="group" aria-label={ad} onMouseEnter={() => setDur(true)} onMouseLeave={() => setDur(false)} onFocusCapture={() => setDur(true)} onBlurCapture={() => setDur(false)}
+      onPointerDown={(e) => { x0.current = e.clientX; cekildi.current = false; }}
+      onPointerUp={(e) => { const d = x0.current === null ? 0 : e.clientX - x0.current; x0.current = null; if (Math.abs(d) > 40) { cekildi.current = true; git(d < 0 ? 1 : -1); } }}
+      onPointerCancel={() => { x0.current = null; }}
+      onClickCapture={(e) => { if (cekildi.current) { cekildi.current = false; e.preventDefault(); e.stopPropagation(); } }}>
+      {L.map((o, n) => {
+        const p = { className: n === i ? 'on' : '', tabIndex: n === i ? 0 : -1, 'aria-hidden': n !== i, title: o.ad, draggable: false, children: <><o.I className="" /><span>{o.ad}</span></> };
+        return o.u ? <a key={o.ad} href={o.u} {...(/^https?:/.test(o.u) ? DIS : {})} {...p} /> : <button key={o.ad} type="button" onClick={() => { kapat(); o.f?.(); }} {...p} />;
+      })}
+      <button type="button" className="svDnS" title="Sonraki" aria-label={`${ad}: sonraki`} onClick={() => git(1)}><Ok yon={1} /></button>
+    </div>
+  );
+};
+
 /** Soldan açılan menü: başlık, kapatma karesi, hep açık bölümler, altta sayfalar ve hesaplar. */
 export const BloggerDrawer: React.FC<BloggerDrawerProps> = ({ isOpen, onClose, currentTab, onSelectTab, onOpenNewLink, onOpenImportExport, onOpenSettings }) => {
   const kutu = useRef<HTMLElement>(null);
@@ -86,12 +114,12 @@ export const BloggerDrawer: React.FC<BloggerDrawerProps> = ({ isOpen, onClose, c
           <Bolum ad="Araçlar" L={[...ARAC, ...ayar]} />
         </div>
         <div className="svMnF">
-          <div>
-            <button type="button" onClick={() => { onClose(); openContact(); }}>#İletişim</button>
-            <button type="button" onClick={() => { onClose(); onSelectTab('privacy'); }}>Gizlilik</button>
-            <a href="mailto:mrstar14155@gmail.com"><MailIcon className="" />E-posta</a>
-          </div>
-          <div className="svMnS">{SOSYAL.map((o) => <a key={o.ad} href={o.u} target="_blank" rel="noopener noreferrer" title={o.ad} aria-label={o.ad}><o.I className="" /></a>)}</div>
+          <Donen ad="Sayfalar" sure={5000} kapat={onClose} L={[
+            { ad: '#İletişim', I: SmsEditIcon, f: () => openContact() },
+            { ad: 'Gizlilik', I: Verify1Icon, f: () => onSelectTab('privacy') },
+            { ad: 'E-posta', I: MailIcon, u: 'mailto:mrstar14155@gmail.com' }
+          ]} />
+          <Donen ad="Sosyal hesaplar" sure={4000} kapat={onClose} L={SOSYAL} />
         </div>
       </aside>
     </div>

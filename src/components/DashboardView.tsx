@@ -1,7 +1,7 @@
 import React, { useState, useMemo, useEffect, useRef } from 'react';
 import { CollectionItem, LinkItem } from '../types';
 import { LinkCard } from './LinkCard';
-import { BloggerHeroSlider } from './BloggerHeroSlider';
+import { BloggerHeroSlider, KareResmi } from './BloggerHeroSlider';
 import { BloggerNotificationBar } from './BloggerNotificationBar';
 import { BloggerPager } from './BloggerPager';
 import { MediaItem } from './UniversalMediaModal';
@@ -228,8 +228,10 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
           <div className="svPano">
             {bloklar(koleksiyonlar).map((k, i) => (
               <div className="svBlok" key={i}>{k.map(({ boy, x }) => (
-                <button key={x.c.id} type="button" className={`svKr ${boy}${boy === 'kucuk' ? '' : ' hafif'}`} onClick={() => x.c.id && onViewCollection(x.c.id)} title={x.c.name} aria-label={`${x.c.name}: ${x.n} bağlantı`}>
-                  <Cizim ad={cizimSec(x.c.name)} /><i>{x.n}</i><b>{x.c.name}</b>
+                <button key={x.c.id} type="button" className={`svKr ${boy}${boy === 'kucuk' ? '' : ' hafif resimli'}`} onClick={() => x.c.id && onViewCollection(x.c.id)} title={x.c.name} aria-label={`${x.c.name}: ${x.n} bağlantı`}>
+                  <Cizim ad={cizimSec(x.c.name)} />
+                  {boy !== 'kucuk' && <KareResmi ad={x.c.name} />}
+                  <i>{x.n}</i><b>{x.c.name}</b>
                 </button>
               ))}</div>
             ))}
