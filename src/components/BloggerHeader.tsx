@@ -371,7 +371,7 @@ export const BloggerHeader: React.FC<BloggerHeaderProps> = ({
       <div className={`svUstS ${hasContextOpen ? '' : 'z-20'}`}>
             {/* 1. Buton: Yazarlar & Profil (.isPrf - Blogger XML 1:1 yalnızca liste/ana sayfada, yazı detayında yerini .isEditPost alır) */}
             {!isPostDetail && (
-            <div className={`relative ${isProfileOpen ? 'z-50' : ''}`} ref={profileRef}>
+            <div className="relative" ref={profileRef}>
               <button
                 onClick={() => {
                   setIsAppearanceOpen(false);
@@ -425,7 +425,7 @@ export const BloggerHeader: React.FC<BloggerHeaderProps> = ({
             )}
 
             {/* 2. Buton: Yer İmleri (.isBkm - svg.archive) + açılır panel (.wBkm) */}
-            <div className={`relative ${isBookmarkOpen ? 'z-50' : ''}`} ref={bookmarkRef}>
+            <div className="relative" ref={bookmarkRef}>
               <button
                 type="button"
                 onClick={() => {
@@ -461,7 +461,7 @@ export const BloggerHeader: React.FC<BloggerHeaderProps> = ({
             </div>
 
             {/* 3. Buton: Ay / Görünüm & Tema (.isMode - svg.moon-sun-icon & .aprW & .thmW) */}
-            <div className={`relative ${isAppearanceOpen ? 'z-50' : ''}`} ref={appearanceRef}>
+            <div className="relative" ref={appearanceRef}>
               <button
                 onClick={() => {
                   setIsProfileOpen(false);
@@ -499,7 +499,7 @@ export const BloggerHeader: React.FC<BloggerHeaderProps> = ({
             </div>
 
             {/* 4. Buton: Çeviri (.isTrans - TranslateIcon & .wTrans) */}
-            <div className={`relative ${isTranslateOpen ? 'z-50' : ''}`} ref={translateRef}>
+            <div className="relative" ref={translateRef}>
               <button
                 onClick={() => {
                   setIsProfileOpen(false);

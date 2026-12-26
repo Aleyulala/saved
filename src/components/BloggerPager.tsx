@@ -7,7 +7,7 @@ interface BloggerPagerProps {
   onChange: (page: number) => void;
 }
 
-/** Sayfa numaraları: ← 1 … 5 [6] 7 … 71 → (dar telefonda da tek satır) */
+/** Sayfa numaraları: ← 1 … 5 [6] 7 … 71 → (320px'te oklar alt satıra iner, hiçbir düğme 44px'in altına düşmez) */
 export const BloggerPager: React.FC<BloggerPagerProps> = ({ current, total, onChange }) => {
   if (total <= 1) return null;
   const L = new Set([1, total, current - 1, current, current + 1]);

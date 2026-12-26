@@ -1,6 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import { CollectionItem, LinkItem } from '../types';
-import { formatDate, getDomain } from '../utils/favicon';
+import { formatBlogDate, formatDate, getDomain } from '../utils/favicon';
 import { extractPostMedia, cleanMediaUrl } from '../utils/mediaExtractor';
 import { ArchiveAddIcon, ArchiveTickIcon } from './BloggerIcons';
 import { SiteLogo } from './BrandLogoCard';
@@ -44,10 +44,13 @@ export const LinkCard: React.FC<LinkCardProps> = ({ link, collection, boy = 'ort
         {resimli && <img className="svLkR" src={kapak} alt="" referrerPolicy="no-referrer" onError={() => setImgError(true)} loading="lazy" draggable={false} />}
         <SiteLogo url={link.url} />
         <span className="svLkT">
-          {boy !== 'kucuk' && <small>{collection?.name || link.tags[0] || domain}</small>}
+          {boy !== 'kucuk' && boy !== 'kapak' && <small>{collection?.name || link.tags[0] || domain}</small>}
           <b>{ad}</b>
           {boy === 'genis' && link.description && <em>{link.description}</em>}
-          {boy !== 'kucuk' && <i>{domain}<span>{formatDate(link.createdAt)}</span></i>}
+          {boy === 'kapak' && <em>{domain}{link.description && ` · ${link.description}`}</em>}
+          {boy === 'kapak' && <small>{collection?.name || link.tags[0] || domain}</small>}
+          {boy === 'kapak' && <i>{formatBlogDate(link.createdAt, new Date(link.createdAt).getFullYear() !== new Date().getFullYear())}</i>}
+          {boy !== 'kucuk' && boy !== 'kapak' && <i>{domain}<span>{formatDate(link.createdAt)}</span></i>}
         </span>
       </button>
       {link.isTrash && link.id != null && onRestoreFromTrash && (

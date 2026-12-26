@@ -31,6 +31,7 @@ import { getDomain } from './utils/favicon';
 import { minik } from './utils/akis';
 import { extractPostMedia } from './utils/mediaExtractor';
 import { BLOGGER_SLIDES } from './components/BloggerHeroSlider';
+import { gorunsun } from './components/Kare';
 
 // Yükleme bitene kadar kullanılan sabit boş listeler (her çizimde yeni dizi oluşmasın)
 const BOS_L: LinkItem[] = [];
@@ -861,7 +862,7 @@ export const App: React.FC = () => {
               </main>
 
               {/* SAĞ BAR: Popüler Post, Etiketler, Bize Ulaşın (.sideB - 897px+ Masaüstü / El Konsolunda 300px Sabit) */}
-              <aside className="svYan">
+              <aside className="svYan" onFocus={gorunsun}>
                 <BloggerRightSidebar
                   pinnedLinks={allLinks.filter(l => l.isPinned && !l.isTrash && !l.isArchived)}
                   allLinks={allLinks}

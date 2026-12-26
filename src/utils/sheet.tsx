@@ -34,6 +34,9 @@ const klavye = () => {
   document.querySelectorAll<HTMLElement>('.cSheet').forEach((m) => {
     m.classList.toggle('klv', k > 80);
     if (k > 80) m.style.setProperty('--kl', `${k}px`); else m.style.removeProperty('--kl');
+    // klavye açılıp kapanınca yazılan alan görünür kalır
+    const a = document.activeElement;
+    if (k > 80 && a && m.contains(a) && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)) requestAnimationFrame(() => a.scrollIntoView({ block: 'nearest', behavior: 'instant' }));
   });
 };
 

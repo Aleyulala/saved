@@ -1,5 +1,4 @@
 import React, { useState } from 'react';
-import { BloggerBIcon } from './BloggerIcons';
 import { Cizim } from './Kare';
 import { FEED_SAYFA, TARTISMA } from '../utils/akis';
 
@@ -37,7 +36,7 @@ export const BloggerFooter: React.FC<BloggerFooterProps> = ({ onOpenPrivacy }) =
       <Resim />
       <div>
         <b>NEGRONN</b>
-        <a className="svDipT" href="https://www.blogger.com/followers/follow/1915278968279215939?hl=tr" target="_blank" rel="nofollow noreferrer noopener" title="Blogger'da takip et"><BloggerBIcon className="" />Takip et</a>
+        <a className="svDipT" href="https://www.blogger.com/followers/follow/1915278968279215939?hl=tr" target="_blank" rel="nofollow noreferrer noopener" title="Blogger'da takip et">Takip et</a>
       </div>
       <nav className="svDipB" aria-label="Hesaplar">
         {HESAP.map(([ad, cz, u]) => <a key={ad} href={u} {...DIS}><Cizim ad={cz} />{ad}</a>)}

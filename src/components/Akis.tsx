@@ -14,8 +14,8 @@ const Kart: React.FC<{ x: AkisOge; cz: string }> = ({ x, cz }) => (
   </a>
 );
 
-/** Yazı kartı (bloglardakiyle aynı): üstte bütün kapak, altında etiket, başlık, özet ve tarih. Kapağın üstüne hiçbir şey konmaz;
-    resim gelmezse yerinde yazının konusunun çizimi durur. */
+/** Yazı kartı (bloglardakiyle aynı): üstte bütün kapak, altında başlık, iki satır özet, en altta solda etiket kutusu ve sağda tarih.
+    Kapağın üstüne hiçbir şey konmaz; resim gelmezse yerinde yazının konusunun çizimi durur. Etiketi olmayan yazıda yerinde blogun adı yazar. */
 const YaziKarti: React.FC<{ x: AkisOge }> = ({ x }) => {
   const [yok, setYok] = useState(false);
   const src = kapak(x.r);
@@ -26,10 +26,9 @@ const YaziKarti: React.FC<{ x: AkisOge }> = ({ x }) => {
           ? <img src={src} alt="" width={640} height={360} loading="lazy" decoding="async" referrerPolicy="no-referrer" draggable={false} onError={() => setYok(true)} />
           : <Cizim ad={konuCizimi(x.et)} />}
       </span>
-      {x.et && <span className="svYzE">{x.et}</span>}
       <b>{x.ad}</b>
       {x.ozet && <p>{x.ozet}</p>}
-      <span className="svA"><span>{x.alt}</span>{x.t ? <time>{formatBlogDate(x.t, new Date(x.t).getFullYear() !== new Date().getFullYear())}</time> : null}</span>
+      <span className="svYzA">{x.et ? <span className="svYzE">{x.et}</span> : <span>{x.alt}</span>}{x.t ? <time>{formatBlogDate(x.t, new Date(x.t).getFullYear() !== new Date().getFullYear())}</time> : null}</span>
     </a>
   );
 };
