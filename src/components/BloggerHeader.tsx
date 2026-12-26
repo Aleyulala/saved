@@ -179,7 +179,7 @@ export const BloggerHeader: React.FC<BloggerHeaderProps> = ({
       localStorage.setItem('PLUS_UI_APPEARANCE', JSON.stringify(prev));
       localStorage.setItem('saved_theme', mode);
     } catch { /* depolama kapalı ya da dolu: kip bu açılışta geçerli */ }
-    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', root.classList.contains('lgT') ? '#E4E5E8' : '#0E0F11');
+    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', root.classList.contains('lgT') ? '#e4e7ec' : '#08090c');
   };
 
   // "Sistem" seçiliyken telefonun aydınlık/karanlık ayarı değişince sayfa da değişir
@@ -403,7 +403,8 @@ export const BloggerHeader: React.FC<BloggerHeaderProps> = ({
                         <div className="prfTopRow flex items-center gap-3">
                           <img
                             src={author.avatar}
-                            alt={author.name}
+                            alt=""
+                            onError={(e) => { e.currentTarget.style.visibility = 'hidden'; }}
                             className="im w-[39px] h-[39px] rounded-full object-cover shrink-0 border border-transparent"
                           />
                           <div className="prfHeadMeta flex flex-col min-w-0">
@@ -442,7 +443,7 @@ export const BloggerHeader: React.FC<BloggerHeaderProps> = ({
               </button>
 
               {isBookmarkOpen && (
-                <FullscreenModal title="Yer imleri" ariaLabel="Yer imleri" maxWidth="max-w-xl" onClose={() => setIsBookmarkOpen(false)}>
+                <FullscreenModal title="Yer imleri" ariaLabel="Yer imleri" maxWidth="max-w-[720px]" onClose={() => setIsBookmarkOpen(false)}>
                 <div className="svYer">
                   {bookmarkedLinks.length === 0 ? (
                     <div className="svBos"><Cizim ad="bayrak" /><p>Henüz sabitlenmiş bağlantı yok.</p><button type="button" className="svDg" onClick={() => { setIsBookmarkOpen(false); onGoHome(); }}>Ana sayfaya dön</button></div>

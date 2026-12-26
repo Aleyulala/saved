@@ -345,7 +345,7 @@ export const UniversalMediaModal: React.FC<UniversalMediaModalProps> = ({
               title="Uzaklaştır (-)"
               aria-label="Uzaklaştır"
             >
-              <svg viewBox="0 0 24 24" className="w-3.5 h-3.5 sm:w-4 sm:h-4" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+              <svg viewBox="0 0 24 24" className="w-[18px] h-[18px]" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                 <circle cx="11" cy="11" r="8" />
                 <line x1="21" y1="21" x2="16.65" y2="16.65" />
                 <line x1="8" y1="11" x2="14" y2="11" />
@@ -360,7 +360,7 @@ export const UniversalMediaModal: React.FC<UniversalMediaModalProps> = ({
               title="Yakınlaştır (+)"
               aria-label="Yakınlaştır"
             >
-              <svg viewBox="0 0 24 24" className="w-3.5 h-3.5 sm:w-4 sm:h-4" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+              <svg viewBox="0 0 24 24" className="w-[18px] h-[18px]" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                 <circle cx="11" cy="11" r="8" />
                 <line x1="21" y1="21" x2="16.65" y2="16.65" />
                 <line x1="11" y1="8" x2="11" y2="14" />
@@ -376,7 +376,7 @@ export const UniversalMediaModal: React.FC<UniversalMediaModalProps> = ({
               title="Sola Döndür (L)"
               aria-label="Sola Döndür"
             >
-              <svg viewBox="0 0 24 24" className="w-3.5 h-3.5 sm:w-4 sm:h-4" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+              <svg viewBox="0 0 24 24" className="w-[18px] h-[18px]" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                 <path d="M3 12a9 9 0 1 0 9-9c-2.52 0-4.93 1-6.74 2.74L3 8" />
                 <path d="M3 3v5h5" />
               </svg>
@@ -390,7 +390,7 @@ export const UniversalMediaModal: React.FC<UniversalMediaModalProps> = ({
               title="Sağa Döndür (R)"
               aria-label="Sağa Döndür"
             >
-              <svg viewBox="0 0 24 24" className="w-3.5 h-3.5 sm:w-4 sm:h-4" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+              <svg viewBox="0 0 24 24" className="w-[18px] h-[18px]" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                 <path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8" />
                 <path d="M21 3v5h-5" />
               </svg>
@@ -404,7 +404,7 @@ export const UniversalMediaModal: React.FC<UniversalMediaModalProps> = ({
               title="İndir"
               aria-label="İndir"
             >
-              <svg viewBox="0 0 24 24" className="w-3.5 h-3.5 sm:w-4 sm:h-4" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+              <svg viewBox="0 0 24 24" className="w-[18px] h-[18px]" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                 <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
                 <polyline points="7 10 12 15 17 10" />
                 <line x1="12" y1="15" x2="12" y2="3" />
@@ -421,7 +421,7 @@ export const UniversalMediaModal: React.FC<UniversalMediaModalProps> = ({
               title={copiedLink ? 'Kopyalandı!' : 'Bağlantıyı Kopyala'}
               aria-label="Bağlantıyı Kopyala"
             >
-              <svg viewBox="0 0 24 24" className="w-3.5 h-3.5 sm:w-4 sm:h-4" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+              <svg viewBox="0 0 24 24" className="w-[18px] h-[18px]" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                 <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71" />
                 <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71" />
               </svg>
@@ -437,7 +437,7 @@ export const UniversalMediaModal: React.FC<UniversalMediaModalProps> = ({
           title="Kayan Pencere"
           aria-label="Kayan Pencere"
         >
-          <svg viewBox="0 0 24 24" className="w-3.5 h-3.5 sm:w-4 sm:h-4" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+          <svg viewBox="0 0 24 24" className="w-[18px] h-[18px]" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
             <rect x="3" y="4" width="18" height="14" rx="2" />
             <rect x="12" y="11" width="7" height="5" rx="1" />
           </svg>
@@ -451,7 +451,7 @@ export const UniversalMediaModal: React.FC<UniversalMediaModalProps> = ({
           title="Tam Ekran (F)"
           aria-label="Tam Ekran"
         >
-          <svg viewBox="0 0 24 24" className="w-3.5 h-3.5 sm:w-4 sm:h-4" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+          <svg viewBox="0 0 24 24" className="w-[18px] h-[18px]" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
             <polyline points="15 3 21 3 21 9" />
             <polyline points="9 21 3 21 3 15" />
             <line x1="21" y1="3" x2="14" y2="10" />
@@ -519,11 +519,11 @@ export const UniversalMediaModal: React.FC<UniversalMediaModalProps> = ({
         </div>
       )}
 
-      {/* Medya İçeriği (Screenshot 1:1: Ortalanmış, rounded-[12px] sm:rounded-[12px] köşe yuvarlaklığı) */}
+      {/* Medya İçeriği (Screenshot 1:1: Ortalanmış, rounded-[4px]  köşe yuvarlaklığı) */}
       <div 
         className={
           isFloating
-            ? `fixed z-10 ${isShorts ? 'w-[160px] aspect-[9/16]' : 'w-[260px] min-[897px]:w-[330px] aspect-video'} max-w-[calc(100vw-32px)] pointer-events-auto rounded-[12px] overflow-hidden bg-black border border-white/10 shadow-[0_8px_30px_rgba(0,0,0,0.6)] flex items-center justify-center ${floatPos ? '' : 'right-4 bottom-[calc(66px+env(safe-area-inset-bottom,0px))] min-[897px]:right-6 min-[897px]:bottom-6'}`
+            ? `fixed z-10 ${isShorts ? 'w-[160px] aspect-[9/16]' : 'w-[260px] min-[897px]:w-[330px] aspect-video'} max-w-[calc(100vw-32px)] pointer-events-auto rounded-[4px] overflow-hidden bg-black shadow-[0_2px_10px_rgba(0,0,0,0.3)] flex items-center justify-center ${floatPos ? '' : 'right-4 bottom-[calc(66px+env(safe-area-inset-bottom,0px))] min-[897px]:right-6 min-[897px]:bottom-6'}`
             : 'relative flex items-center justify-center max-w-[88vw] max-h-[82vh] overflow-hidden'
         }
         ref={floatBoxRef}
@@ -531,13 +531,13 @@ export const UniversalMediaModal: React.FC<UniversalMediaModalProps> = ({
         onClick={(e) => e.stopPropagation()}
       >
         {currentItem.type === 'image' && imgFailed && (
-          <div className="flex flex-col items-center gap-3 px-6 py-10 rounded-[12px] bg-[#1e1e1e] text-center text-[#e8eaed]">
+          <div className="flex flex-col items-center gap-3 px-6 py-10 rounded-[4px] bg-[#15171d] text-center text-[#e8eaed]">
             <p className="text-sm">Görsel yüklenemedi.</p>
             <a
               href={currentItem.url}
               target="_blank"
               rel="noopener noreferrer"
-              className="px-4 h-7 inline-flex items-center rounded-[12px] bg-[#56595e] hover:bg-[#62666b] text-[12px] text-white"
+              className="px-4 h-11 inline-flex items-center rounded-[4px] bg-[#30343e] hover:bg-[#3a3f4a] text-[14px] text-white"
             >
               Yeni sekmede aç
             </a>
@@ -549,7 +549,7 @@ export const UniversalMediaModal: React.FC<UniversalMediaModalProps> = ({
             onError={() => setImgFailed(true)}
             src={currentItem.url}
             alt={currentItem.title || 'Blogger Görsel'}
-            className={`${isFloating ? 'w-full h-full object-cover rounded-none' : 'max-w-[86vw] max-h-[82vh] rounded-[12px] sm:rounded-[12px]'} object-contain shadow-2xl transition-transform duration-200 select-none ${
+            className={`${isFloating ? 'w-full h-full object-cover rounded-none' : 'max-w-[86vw] max-h-[82vh] rounded-[4px] '} object-contain transition-transform duration-200 select-none ${
               zoomLevel > 1 ? 'cursor-grab active:cursor-grabbing' : 'cursor-zoom-in'
             }`}
             style={{
@@ -579,7 +579,7 @@ export const UniversalMediaModal: React.FC<UniversalMediaModalProps> = ({
 
         {(currentItem.type === 'youtube' || currentItem.type === 'shorts') && (
           <div
-            className={`relative rounded-[12px] overflow-hidden bg-black shadow-2xl ${
+            className={`relative rounded-[4px] overflow-hidden bg-black ${
               isFloating
                 ? (isShorts ? 'w-[150px] aspect-[9/16]' : 'w-full aspect-video')
                 : isShorts && !isWidescreen 
@@ -601,7 +601,7 @@ export const UniversalMediaModal: React.FC<UniversalMediaModalProps> = ({
 
         {currentItem.type === 'video' && (
           <div
-            className={`relative rounded-[12px] overflow-hidden bg-black shadow-2xl ${
+            className={`relative rounded-[4px] overflow-hidden bg-black ${
               isFloating ? 'w-full aspect-video' : isWidescreen 
                 ? 'w-[min(94vw,1200px)] aspect-video' 
                 : 'w-[min(88vw,960px)] aspect-video'
@@ -621,7 +621,7 @@ export const UniversalMediaModal: React.FC<UniversalMediaModalProps> = ({
           <>
             {/* Sürükleme tutacağı (iframe'ler dokunmayı yuttuğu için üst şerit) */}
             <div
-              className="absolute top-0 left-0 right-0 h-9 z-10 cursor-grab active:cursor-grabbing touch-none bg-gradient-to-b from-black/55 to-transparent"
+              className="absolute top-0 left-0 right-0 h-12 z-10 cursor-grab active:cursor-grabbing touch-none"
               onPointerDown={(e) => {
                 const box = floatBoxRef.current;
                 if (!box || (e.target as HTMLElement).closest('button')) return;
@@ -652,22 +652,22 @@ export const UniversalMediaModal: React.FC<UniversalMediaModalProps> = ({
             >
               <div className="mx-auto mt-1.5 w-8 h-1 rounded-full bg-white/40" />
             </div>
-            <div className="absolute top-1.5 right-1.5 z-20 flex items-center gap-1.5">
+            <div className="absolute top-1 right-1 z-20 flex flex-wrap justify-end gap-1">
               {items.length > 1 && (
                 <>
-                  <button type="button" onClick={() => setCurrentIndex((currentIndex - 1 + items.length) % items.length)} className="w-7 h-7 inline-flex items-center justify-center rounded-[12px] bg-black/65 hover:bg-black/85 text-white border border-white/15 cursor-pointer" title="Önceki" aria-label="Önceki">
-                    <svg viewBox="0 0 24 24" className="w-3.5 h-3.5" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><polyline points="15 18 9 12 15 6" /></svg>
+                  <button type="button" onClick={() => setCurrentIndex((currentIndex - 1 + items.length) % items.length)} className="svKyD" title="Önceki" aria-label="Önceki">
+                    <svg viewBox="0 0 24 24" className="w-5 h-5" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><polyline points="15 18 9 12 15 6" /></svg>
                   </button>
-                  <button type="button" onClick={() => setCurrentIndex((currentIndex + 1) % items.length)} className="w-7 h-7 inline-flex items-center justify-center rounded-[12px] bg-black/65 hover:bg-black/85 text-white border border-white/15 cursor-pointer" title="Sonraki" aria-label="Sonraki">
-                    <svg viewBox="0 0 24 24" className="w-3.5 h-3.5" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><polyline points="9 18 15 12 9 6" /></svg>
+                  <button type="button" onClick={() => setCurrentIndex((currentIndex + 1) % items.length)} className="svKyD" title="Sonraki" aria-label="Sonraki">
+                    <svg viewBox="0 0 24 24" className="w-5 h-5" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><polyline points="9 18 15 12 9 6" /></svg>
                   </button>
                 </>
               )}
-              <button type="button" onClick={() => setIsFloating(false)} className="w-7 h-7 inline-flex items-center justify-center rounded-[12px] bg-black/65 hover:bg-black/85 text-white border border-white/15 cursor-pointer" title="Tam ekrana büyüt" aria-label="Tam ekrana büyüt">
-                <svg viewBox="0 0 24 24" className="w-3.5 h-3.5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polyline points="15 3 21 3 21 9" /><polyline points="9 21 3 21 3 15" /><line x1="21" y1="3" x2="14" y2="10" /><line x1="3" y1="21" x2="10" y2="14" /></svg>
+              <button type="button" onClick={() => setIsFloating(false)} className="svKyD" title="Tam ekrana büyüt" aria-label="Tam ekrana büyüt">
+                <svg viewBox="0 0 24 24" className="w-5 h-5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polyline points="15 3 21 3 21 9" /><polyline points="9 21 3 21 3 15" /><line x1="21" y1="3" x2="14" y2="10" /><line x1="3" y1="21" x2="10" y2="14" /></svg>
               </button>
-              <button type="button" onClick={onClose} className="w-7 h-7 inline-flex items-center justify-center rounded-[12px] bg-black/65 hover:bg-red-500/90 text-white border border-white/15 cursor-pointer" title="Kapat" aria-label="Kayan pencereyi kapat">
-                <svg viewBox="0 0 24 24" className="w-3.5 h-3.5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><line x1="18" y1="6" x2="6" y2="18" /><line x1="6" y1="6" x2="18" y2="18" /></svg>
+              <button type="button" onClick={onClose} className="svKyD" title="Kapat" aria-label="Kayan pencereyi kapat">
+                <svg viewBox="0 0 24 24" className="w-5 h-5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><line x1="18" y1="6" x2="6" y2="18" /><line x1="6" y1="6" x2="18" y2="18" /></svg>
               </button>
             </div>
           </>

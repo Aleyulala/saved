@@ -566,7 +566,7 @@ export const SearchOverlayModal: React.FC<SearchOverlayModalProps> = ({
                     ? 'Bulunamadı'
                     : 'Son eklenenler'}
               </span>
-              <span className="text-[12px] font-normal opacity-75 shrink-0 whitespace-nowrap">Gezinmek için ↑ ↓</span>
+              <span className="text-[13px] font-normal shrink-0 whitespace-nowrap">Gezinmek için ↑ ↓</span>
             </div>
 
             {results.length > 0 ? (

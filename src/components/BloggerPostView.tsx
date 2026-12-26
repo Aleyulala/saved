@@ -15,7 +15,7 @@ import { getAuthorData } from '../utils/bloggerAuthors';
 import { extractPostMedia } from '../utils/mediaExtractor';
 import { LinkCard } from './LinkCard';
 import { SiteLogo } from './BrandLogoCard';
-import { Ok, bloklar } from './Kare';
+import { Cizim, Ok, bloklar } from './Kare';
 import { openContact } from '../utils/contact';
 
 interface BloggerPostViewProps {
@@ -179,7 +179,7 @@ export const BloggerPostView: React.FC<BloggerPostViewProps> = ({
 
       {relatedPosts.length > 0 && (
         <section className="svBol" aria-label="Benzer bağlantılar">
-          <div className="svB"><h2>Benzerleri</h2>{link.tags[0] && onSelectTag && <button type="button" className="svHep" onClick={() => onSelectTag(link.tags[0])}>Tümü</button>}</div>
+          <div className="svB"><Cizim ad="kristal" /><h2>Benzerleri</h2>{link.tags[0] && onSelectTag && <button type="button" className="svHep" onClick={() => onSelectTag(link.tags[0])}>Tümü</button>}</div>
           <div className="svPano">
             {bloklar(relatedPosts).map((k, i) => (
               <div className="svBlok" key={i}>{k.map(({ boy, x }) => <LinkCard key={x.id || x.url} link={x} boy={boy} onOpenPostPage={onNavigatePost} onTogglePin={onTogglePin} />)}</div>

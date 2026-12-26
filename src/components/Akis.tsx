@@ -44,12 +44,12 @@ export const Akis: React.FC<{ konu: KonuDisi }> = ({ konu }) => {
   const kart = konu.yedek && disi.length ? [] : konu.kart;
   return (
     <>
-      <Serit id="akYazi" baslik="Yazılar" adet={yazi.length}>{yazi.map((x) => <YaziKarti key={x.href} x={x} />)}</Serit>
+      <Serit id="akYazi" baslik="Yazılar" cz="gazete" adet={yazi.length}>{yazi.map((x) => <YaziKarti key={x.href} x={x} />)}</Serit>
       {/* key: blog yazıları sonradan başa eklenince raf ortadan değil baştan açılır */}
-      <Serit key={disi.length ? 'dolu' : 'bos'} id="akKonu" baslik={konu.ad} adet={disi.length + kart.length} ek={kart.length ? konu.ek : undefined}>{[...disi.map((x) => <YaziKarti key={x.href} x={x} />), ...kart]}</Serit>
-      <Serit id="akForum" baslik="Forum" adet={forum.length}>{forum.map((x) => <Kart key={x.href + x.ad} x={x} cz="forum" />)}</Serit>
+      <Serit key={disi.length ? 'dolu' : 'bos'} id="akKonu" baslik={konu.ad} cz="sohbet" adet={disi.length + kart.length} ek={kart.length ? konu.ek : undefined}>{[...disi.map((x) => <YaziKarti key={x.href} x={x} />), ...kart]}</Serit>
+      <Serit id="akForum" baslik="Forum" cz="forum" adet={forum.length}>{forum.map((x) => <Kart key={x.href + x.ad} x={x} cz="forum" />)}</Serit>
       <section id="akSite" className="svBol" aria-label="Sitelerimiz">
-        <div className="svB"><h2>Sitelerimiz</h2></div>
+        <div className="svB"><Cizim ad="kol" /><h2>Sitelerimiz</h2></div>
         <div className="svS">
           {SITELER.map((x) => x.burada
             ? <div key={x.ad} className="svK burada" aria-current="page"><Cizim ad={x.cz!} /><b>{x.ad}</b></div>

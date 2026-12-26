@@ -213,7 +213,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
 
       {pinned.length > 0 && (
         <section className="svBol" aria-label="Sabitlenenler">
-          <div className="svB"><h2>Sabitlenenler</h2><button type="button" className="svHep" onClick={() => onNavigateTab?.('pinned')}>Tümü</button></div>
+          <div className="svB"><Cizim ad="bayrak" /><h2>Sabitlenenler</h2><button type="button" className="svHep" onClick={() => onNavigateTab?.('pinned')}>Tümü</button></div>
           <div className="svPano">
             {bloklar(pinned).map((k, i) => (
               <div className="svBlok" key={i}>{k.map(({ boy, x }) => <LinkCard key={x.id} link={x} boy={boy} collection={x.collectionId ? collectionMap.get(x.collectionId) : undefined} onOpenPostPage={onOpenPostPage} onTogglePin={onTogglePin} />)}</div>
@@ -224,7 +224,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
 
       {koleksiyonlar.length > 0 && (
         <section className="svBol" aria-label="Koleksiyonlar">
-          <div className="svB"><h2>Koleksiyonlar</h2><button type="button" className="svHep" onClick={() => onNavigateTab?.('collections_list')}>Tümü</button></div>
+          <div className="svB"><Cizim ad="kup" /><h2>Koleksiyonlar</h2><button type="button" className="svHep" onClick={() => onNavigateTab?.('collections_list')}>Tümü</button></div>
           <div className="svPano">
             {bloklar(koleksiyonlar).map((k, i) => (
               <div className="svBlok" key={i}>{k.map(({ boy, x }) => (
@@ -242,7 +242,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
       {/* Çapa: sayfa değişince buraya kayılır */}
       <div id="latestPostsAnchor" />
       <section className="svBol" aria-label="En son eklenenler">
-        <div className="svB"><h2>En son eklenenler</h2><button type="button" className="svHep" onClick={onViewAllRecent}>Tümü</button></div>
+        <div className="svB"><Cizim ad="simsek" /><h2>En son eklenenler</h2><button type="button" className="svHep" onClick={onViewAllRecent}>Tümü</button></div>
         <div className="svPano">
           {[0, 2, 4].map(i => latestPosts.slice(i, i + 2)).filter(k => k.length).map((k, i) => (
             <div className="svBlok" key={i}>{k.map(p => <LinkCard key={p.id} link={p} boy={k.length > 1 ? 'orta' : 'genis'} collection={p.collectionId ? collectionMap.get(p.collectionId) : undefined} onOpenPostPage={onOpenPostPage} onTogglePin={onTogglePin} />)}</div>

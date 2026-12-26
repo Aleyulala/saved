@@ -54,12 +54,12 @@ const VideoFrame: React.FC<{ url: string }> = ({ url }) => {
     io.observe(c);
     return () => { io.disconnect(); end(); };
   }, [url]);
-  return <canvas ref={ref} className="absolute inset-0 w-full h-full object-cover opacity-0 transition-opacity duration-300" aria-hidden="true" />;
+  return <canvas ref={ref} className="absolute inset-0 w-full h-full object-contain opacity-0 transition-opacity duration-300" aria-hidden="true" />;
 };
 
 /**
  * Blogger .post-media-slider 1:1: kaydırmalı slayt, ok düğmeleri, noktalar, tam ekran ve kayan pencere
- * düğmeleri; altında hikaye (story) şeridi — her küçük resim bir medya, aktif olan çerçeveli.
+ * düğmeleri; üstünde hikaye (story) şeridi — her küçük resim bir medya, açık olan çerçeveli.
  */
 export const PostMediaSlider: React.FC<PostMediaSliderProps> = ({ items, index, onIndexChange, title, onOpenMedia, brand }) => {
   const trackRef = useRef<HTMLDivElement>(null);
@@ -111,7 +111,6 @@ export const PostMediaSlider: React.FC<PostMediaSliderProps> = ({ items, index, 
     window.addEventListener('saved-now', on);
     return () => window.removeEventListener('saved-now', on);
   }, []);
-  const iconBtn = 'w-10 h-10 rounded-[4px] bg-kutu hover:bg-kutu2 text-yazi border-0 flex items-center justify-center cursor-pointer active:scale-95 transition-all';
 
   return (
     <div className="post-media-slider space-y-2.5">
@@ -126,9 +125,9 @@ export const PostMediaSlider: React.FC<PostMediaSliderProps> = ({ items, index, 
               aria-label={brand.title}
               title={brand.title}
               onClick={() => goTo(0)}
-              className={`insta-story-item shrink-0 w-[104px] h-[58px] p-0 border-0 bg-transparent cursor-pointer transition-all hover:-translate-y-0.5 active:scale-95 ${index === 0 ? 'opacity-100' : 'opacity-70 hover:opacity-100'}`}
+              className={`insta-story-item shrink-0 w-[112px] h-[63px] p-0 border-0 bg-transparent cursor-pointer transition-all active:scale-95 ${index === 0 ? 'opacity-100' : 'opacity-70 hover:opacity-100'}`}
             >
-              <span className={`relative block w-full h-full rounded-[4px] ${index === 0 ? '' : ''}`}>
+              <span className="relative block w-full h-full rounded-[4px]">
                 <span className="svHik"><SiteLogo url={brand.url} /></span>
               </span>
             </button>
@@ -146,18 +145,12 @@ export const PostMediaSlider: React.FC<PostMediaSliderProps> = ({ items, index, 
                 aria-label={it.title || `İçerik ${i + 1}`}
                 title={it.title || `İçerik ${i + 1}`}
                 onClick={() => (active ? openAt(i) : goTo(i))}
-                className={`insta-story-item shrink-0 w-[104px] h-[58px] p-0 border-0 bg-transparent cursor-pointer transition-all hover:-translate-y-0.5 active:scale-95 ${active ? 'opacity-100' : 'opacity-70 hover:opacity-100'}`}
+                className={`insta-story-item shrink-0 w-[112px] h-[63px] p-0 border-0 bg-transparent cursor-pointer transition-all active:scale-95 ${active ? 'opacity-100' : 'opacity-70 hover:opacity-100'}`}
               >
-                <span className={`relative block w-full h-full rounded-[4px] ${active || (nowUrl && it.url === nowUrl) ? '' : ''}`}>
+                <span className="relative block w-full h-full rounded-[4px]">
                   <span className="relative block w-full h-full rounded-[4px] overflow-hidden bg-kutu">
                     {thumb && <img src={thumb} alt="" draggable={false} className="w-full h-full object-cover" onError={(e) => { e.currentTarget.style.display = 'none'; }} />}
-                    <span className="absolute inset-0 flex items-center justify-center bg-black/[0.16]">
-                      {it.type === 'image' ? (
-                        <svg viewBox="0 0 24 24" className="w-[18px] h-[18px]" fill="none" stroke="#fff" strokeWidth="2"><rect x="3" y="3" width="18" height="18" rx="2" /><circle cx="8.5" cy="8.5" r="1.5" fill="#fff" /><polyline points="21 15 16 10 5 21" /></svg>
-                      ) : (
-                        camIcon('w-[18px] h-[18px] text-yazi')
-                      )}
-                    </span>
+                    {it.type !== 'image' && !thumb && <span className="absolute inset-0 flex items-center justify-center">{camIcon('w-5 h-5 text-yazi')}</span>}
                   </span>
                 </span>
               </button>
@@ -174,7 +167,7 @@ export const PostMediaSlider: React.FC<PostMediaSliderProps> = ({ items, index, 
           style={{ overscrollBehaviorX: 'contain' }}
         >
           {brand && (
-            <div className="relative w-full h-full shrink-0 snap-center bg-black">
+            <div className="relative w-full h-full shrink-0 snap-center bg-kutu">
               <a href={brand.url} target="_blank" rel="noopener noreferrer" title={`${brand.title || brand.url} Sitesine Git`} className="block w-full h-full no-underline active:scale-[0.99] transition-transform">
                 <BrandLogoCard url={brand.url} title={brand.title} size="detail" />
               </a>
@@ -185,14 +178,14 @@ export const PostMediaSlider: React.FC<PostMediaSliderProps> = ({ items, index, 
             const isActive = i === index;
             const thumb = thumbOf(it);
             return (
-              <div key={i} className="relative w-full h-full shrink-0 snap-center bg-black">
+              <div key={i} className="relative w-full h-full shrink-0 snap-center bg-kutu">
                 {it.type === 'image' ? (
                   <img
                     src={it.url}
                     alt={it.title || title}
                     referrerPolicy="no-referrer"
                     draggable={false}
-                    className="w-full h-full object-cover object-center cursor-pointer"
+                    className="w-full h-full object-contain object-center cursor-pointer"
                     onClick={() => openAt(i)}
                     onError={(e) => {
                       const t = e.currentTarget;
@@ -209,14 +202,11 @@ export const PostMediaSlider: React.FC<PostMediaSliderProps> = ({ items, index, 
                   >
                     <span className="absolute inset-0 flex items-center justify-center opacity-30">{camIcon('w-16 h-16')}</span>
                     {thumb ? (
-                      <img src={thumb} alt="" className="absolute inset-0 w-full h-full object-cover transition-transform duration-500 group-hover:scale-[1.03]" draggable={false} onError={(e) => { e.currentTarget.style.display = 'none'; }} />
+                      <img src={thumb} alt="" className="absolute inset-0 w-full h-full object-contain" draggable={false} onError={(e) => { e.currentTarget.style.display = 'none'; }} />
                     ) : it.type === 'video' ? (
                       <VideoFrame url={it.url} />
                     ) : null}
-                    <span className="absolute left-2.5 bottom-2.5 max-w-[calc(100%-20px)] inline-flex items-center gap-1.5 pl-2 pr-2.5 py-1.5 rounded-[4px] bg-[rgba(10,12,18,0.72)] border border-transparent text-[13px] pointer-events-none">
-                      {camIcon('w-4 h-4 shrink-0 text-vurgu')}
-                      <b className="font-semibold truncate">{it.title || (it.type === 'shorts' ? 'Shorts' : 'Video')}</b>
-                    </span>
+                    {nowUrl !== it.url && <span className="svOyn" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z" /></svg></span>}
                     {nowUrl === it.url && (
                       <span className="saved-now absolute inset-0 flex items-center justify-center gap-1 bg-black/60 pointer-events-none">
                         <i /><i /><i /><b className="ml-2 font-bold text-sm">Oynatılıyor</b>
@@ -229,24 +219,23 @@ export const PostMediaSlider: React.FC<PostMediaSliderProps> = ({ items, index, 
           })}
         </div>
 
-        {total >= 2 && <span className="svMedN" aria-hidden="true">{index + 1} / {total}</span>}
-        {/* Sağ üst: video → kayan pencerede izle; görsel → tam ekran (karta dokunmak da tam ekran açar) */}
-        {onOpenMedia && cur && (
-          <div className="absolute top-3 right-3 z-10 flex items-center gap-2">
-            {cur.type === 'image' ? (
-              <button type="button" className={iconBtn} title="Tam Ekran" aria-label="Tam Ekran" onClick={(e) => { e.stopPropagation(); openAt(index); }}>
-                <svg viewBox="0 0 24 24" className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth="2"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7" /></svg>
-              </button>
-            ) : (
-              <button type="button" className={iconBtn} title="Kayan pencerede izle" aria-label="Kayan pencerede izle" onClick={(e) => { e.stopPropagation(); openAt(index, true); }}>
-                <svg viewBox="0 0 24 24" className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect x="2" y="4" width="20" height="16" rx="3" /><rect x="11.5" y="11.5" width="7.5" height="5.5" rx="1.5" /></svg>
-              </button>
-            )}
-          </div>
-        )}
-
       </div>
-
+      {/* Sayı, ad ve büyütme düğmesi resmin altındadır: video → kayan pencere, görsel → tam ekran */}
+      {(total >= 2 || (onOpenMedia && cur)) && (
+        <div className="svSldO svMedO">
+          {total >= 2 && <span className="svSldN" aria-hidden="true">{index + 1} / {total}</span>}
+          <span className="svMedA">{cur && cur.type !== 'image' ? cur.title || (cur.type === 'shorts' ? 'Shorts' : 'Video') : ''}</span>
+          {onOpenMedia && cur && (cur.type === 'image' ? (
+            <button type="button" className="svSldB" title="Tam Ekran" aria-label="Tam Ekran" onClick={(e) => { e.stopPropagation(); openAt(index); }}>
+              <svg viewBox="0 0 24 24" className="w-5 h-5" fill="none" stroke="currentColor" strokeWidth="2"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7" /></svg>
+            </button>
+          ) : (
+            <button type="button" className="svSldB" title="Kayan pencerede izle" aria-label="Kayan pencerede izle" onClick={(e) => { e.stopPropagation(); openAt(index, true); }}>
+              <svg viewBox="0 0 24 24" className="w-5 h-5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect x="2" y="4" width="20" height="16" rx="3" /><rect x="11.5" y="11.5" width="7.5" height="5.5" rx="1.5" /></svg>
+            </button>
+          ))}
+        </div>
+      )}
     </div>
   );
 };

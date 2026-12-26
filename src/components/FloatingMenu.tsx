@@ -102,7 +102,7 @@ export const FloatingMenu: React.FC<FloatingMenuProps> = ({
 
   return (
     <>
-      {isOpen && <div className="fixed inset-0 z-40 bg-black/40" onClick={() => setIsOpen(false)} aria-hidden="true" />}
+      {isOpen && <div className="svYuzP" onClick={() => setIsOpen(false)} aria-hidden="true" />}
       <div className="svYuz">
         {isOpen && (
           <div className="svYuzK" role="group" aria-label="Hızlı işlemler">

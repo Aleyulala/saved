@@ -26,7 +26,7 @@ export const CookieNotice: React.FC<CookieNoticeProps> = ({ onOpenPolicy }) => {
   if (!open) return null;
 
   return (
-    <FullscreenModal id="cookieNotice" title="Çerezler" ariaLabel="Çerez Politikası" maxWidth="max-w-[520px]" onClose={accept} ilkOdak="[data-cookie-accept]">
+    <FullscreenModal id="cookieNotice" title="Çerezler" ariaLabel="Çerez Politikası" maxWidth="max-w-[720px]" onClose={accept} ilkOdak="[data-cookie-accept]">
       <p className="px-1 text-[15px] leading-[1.8] text-yazi">
         Tercihlerinizi hatırlamak ve sitemizi kullanma deneyiminizi iyileştirmek için tarayıcınızda yerel depolama ve çerezler kullanıyoruz; buna Google Çeviri dil tercihi de dahildir.
         <button

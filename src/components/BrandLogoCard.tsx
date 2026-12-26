@@ -73,7 +73,7 @@ const BRAND_MAP: Record<string, BrandDefinition> = {
   'eksisozluk.com': {
     name: 'Ekşi Sözlük',
     svg: (
-      <div className="w-full h-full rounded-full bg-[#82bc41] flex items-center justify-center text-yazi font-serif font-black text-2xl select-none">
+      <div className="w-full h-full rounded-full bg-[#82bc41] flex items-center justify-center text-yazi font-black text-2xl select-none">
         e
       </div>
     )
@@ -81,7 +81,7 @@ const BRAND_MAP: Record<string, BrandDefinition> = {
   'donanimhaber.com': {
     name: 'DonanımHaber',
     svg: (
-      <div className="w-full h-full rounded-[4px] bg-gradient-to-tr from-[#0047ba] to-[#0072ff] flex items-center justify-center text-yazi font-sans font-black text-xs tracking-tighter">
+      <div className="w-full h-full rounded-[4px] bg-gradient-to-tr from-[#0047ba] to-[#0072ff] flex items-center justify-center text-yazi font-sans font-black text-[13px] tracking-tighter">
         DH
       </div>
     )

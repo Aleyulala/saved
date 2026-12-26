@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="tr" data-theme="dark" data-custom-theme="0" data-embed="1" style="--cf-accent:#fffdfc;">
+<html lang="tr" data-theme="dark" data-custom-theme="0" data-embed="1">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
@@ -15,51 +15,39 @@
   </script>
   <style>
     :root {
-      --cf-bg: #1e1e1e;
-      --cf-text: #fffdfc;
-      --cf-body: #e4e4e7;
-      --cf-muted: #949ba4;
-      --cf-bar: #fffdfc;
-      --cf-user-bar: rgba(255, 253, 252, 0.55);
-      --cf-surface: rgba(255, 255, 255, 0.04);
-      --cf-editor-bg: rgba(0, 0, 0, 0.22);
-      --cf-border: rgba(255, 255, 255, 0.08);
-      --cf-halo: rgba(255, 255, 255, 0.06);
-      --cf-badge-bg: rgba(255, 255, 255, 0.07);
-      --cf-badge-text: #a1a1aa;
-      --cf-pop-bg: #252526;
-      --cf-font-sans: "Google Sans Text", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      --cf-font-serif: Georgia, Cambria, "Times New Roman", serif;
+      --cf-accent: #4fa9ad;
+      --cf-bg: #08090c;
+      --cf-text: #f4f5f7;
+      --cf-body: #e2e4e8;
+      --cf-muted: #b2b6be;
+      --cf-bar: var(--cf-accent);
+      --cf-user-bar: #5a606b;
+      --cf-surface: #15171d;
+      --cf-editor-bg: #15171d;
+      --cf-border: transparent;
+      --cf-halo: #23262e;
+      --cf-badge-bg: #23262e;
+      --cf-badge-text: #cdd0d6;
+      --cf-pop-bg: #23262e;
+      --cf-hata: #ff8a9b;
+      --cf-font-sans: "Google Sans Text", "Google Sans Flex", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     }
     html[data-theme="light"] {
-      --cf-bg: #ffffff;
-      --cf-text: #111214;
-      --cf-body: #27272a;
-      --cf-muted: #71717a;
-      --cf-bar: #111214;
-      --cf-user-bar: #52525b;
-      --cf-surface: rgba(0, 0, 0, 0.035);
-      --cf-editor-bg: rgba(0, 0, 0, 0.025);
-      --cf-border: rgba(0, 0, 0, 0.08);
-      --cf-halo: rgba(0, 0, 0, 0.05);
-      --cf-badge-bg: rgba(0, 0, 0, 0.05);
-      --cf-badge-text: #52525b;
-      --cf-pop-bg: #ffffff;
-    }
-    html[data-theme="dark"] {
-      --cf-bg: #1e1e1e;
-      --cf-text: #fffdfc;
-      --cf-body: #e4e4e7;
-      --cf-muted: #949ba4;
-      --cf-bar: #fffdfc;
-      --cf-user-bar: rgba(255, 253, 252, 0.55);
-      --cf-surface: rgba(255, 255, 255, 0.04);
-      --cf-editor-bg: rgba(0, 0, 0, 0.22);
-      --cf-border: rgba(255, 255, 255, 0.08);
-      --cf-halo: rgba(255, 255, 255, 0.06);
-      --cf-badge-bg: rgba(255, 255, 255, 0.07);
-      --cf-badge-text: #a1a1aa;
-      --cf-pop-bg: #252526;
+      --cf-accent: #2f7478;
+      --cf-bg: #e4e7ec;
+      --cf-text: #121418;
+      --cf-body: #23262c;
+      --cf-muted: #494e57;
+      --cf-bar: var(--cf-accent);
+      --cf-user-bar: #8a8f98;
+      --cf-surface: #f8f9fb;
+      --cf-editor-bg: #f8f9fb;
+      --cf-border: transparent;
+      --cf-halo: #d9dde4;
+      --cf-badge-bg: #d9dde4;
+      --cf-badge-text: #30343c;
+      --cf-pop-bg: #f8f9fb;
+      --cf-hata: #b3233f;
     }
     html[data-custom-theme="1"] {
       --cf-bar: var(--cf-accent);
@@ -78,7 +66,7 @@
       background: var(--cf-bg);
       color: var(--cf-text);
       font-family: var(--cf-font-sans);
-      font-size: 13.5px;
+      font-size: 15px;
       line-height: 1.48;
       -webkit-font-smoothing: antialiased;
       -moz-osx-font-smoothing: grayscale;
@@ -122,8 +110,9 @@
       width: 100%;
       background: var(--cf-surface);
       border: 1px solid var(--cf-border);
-      border-radius: 10px;
-      padding: 9px 14px;
+      border-radius: 4px;
+      padding: 0 14px;
+      height: 48px;
       transition: border-color 0.15s ease, background 0.15s ease;
     }
     .cf-search-wrap:focus-within {
@@ -166,21 +155,17 @@
     }
     .cf-cm-row {
       display: grid;
-      grid-template-columns: 24px minmax(0, 1fr);
-      column-gap: 8px;
+      grid-template-columns: 40px minmax(0, 1fr);
+      column-gap: 12px;
       row-gap: 2px;
-      border: none;
-      border-left: 3px solid var(--cf-bar);
-      padding: 3px 8px 3px 12px;
-      background: transparent;
+      border-radius: 4px;
+      padding: 14px;
+      background: var(--cf-surface);
       width: 100%;
       animation: cfFadeIn 0.18s ease-out;
     }
     .cf-cm-row.is-user {
-      border-left-color: var(--cf-user-bar);
-    }
-    html[data-custom-theme="1"] .cf-cm-row {
-      border-left-color: var(--cf-accent);
+      background: color-mix(in srgb, var(--cf-accent) 16%, var(--cf-surface));
     }
     @keyframes cfFadeIn {
       from { opacity: 0; transform: translateY(4px); }
@@ -189,8 +174,8 @@
     .cf-cm-av {
       grid-column: 1;
       grid-row: 1 / span 4;
-      width: 24px;
-      height: 24px;
+      width: 40px;
+      height: 40px;
       border-radius: 50%;
       background: var(--cf-badge-bg);
       border: 1px solid var(--cf-border);
@@ -198,21 +183,15 @@
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      font-size: 9.5px;
+      font-size: 13px;
       font-weight: 700;
       margin-top: 1px;
       flex-shrink: 0;
       overflow: hidden;
     }
     .cf-cm-av.bot-av {
-      background: #14532d;
-      color: #86efac;
-      border-color: rgba(134, 239, 172, 0.25);
-    }
-    html[data-theme="light"] .cf-cm-av.bot-av {
-      background: #dcfce7;
-      color: #166534;
-      border-color: rgba(22, 101, 52, 0.2);
+      background: var(--cf-halo);
+      color: var(--cf-text);
     }
     .cf-cm-av svg {
       width: 14px;
@@ -237,11 +216,11 @@
       letter-spacing: -0.1px;
     }
     .cf-cm-badge {
-      font-size: 10px;
+      font-size: 13px;
       font-weight: 500;
       line-height: 1.3;
       padding: 1px 6px;
-      border-radius: 5px;
+      border-radius: 4px;
       background: var(--cf-badge-bg);
       border: 1px solid var(--cf-border);
       color: var(--cf-badge-text);
@@ -257,7 +236,7 @@
       fill: currentColor;
     }
     .cf-cm-time {
-      font-size: 11.5px;
+      font-size: 13px;
       color: var(--cf-muted);
       font-weight: 400;
     }
@@ -269,16 +248,12 @@
       align-items: center;
       justify-content: space-between;
       width: 100%;
-      background: var(--cf-surface);
+      background: var(--cf-halo);
       border: none;
-      border-left: 3.5px solid var(--cf-bar);
-      border-radius: 0 6px 6px 0;
+      border-radius: 4px;
       padding: 5px 10px;
       margin: 2px 0 4px 0;
       gap: 10px;
-    }
-    html[data-custom-theme="1"] .cf-quote-ref {
-      border-left-color: var(--cf-accent);
     }
     .cf-rq-left {
       display: flex;
@@ -288,9 +263,7 @@
       flex: 1;
     }
     .cf-rq-tag {
-      font-family: var(--cf-font-serif);
-      font-size: 11px;
-      font-style: italic;
+      font-size: 13px;
       color: var(--cf-muted);
       line-height: 14px;
     }
@@ -298,7 +271,7 @@
       display: flex;
       align-items: baseline;
       gap: 6px;
-      font-size: 12.5px;
+      font-size: 13px;
       line-height: 16px;
       overflow: hidden;
       text-overflow: ellipsis;
@@ -320,7 +293,7 @@
       white-space: nowrap;
     }
     .cf-rq-jump {
-      font-size: 11px;
+      font-size: 13px;
       font-weight: 600;
       color: var(--cf-muted);
       white-space: nowrap;
@@ -328,7 +301,7 @@
     }
     .cf-cm-co {
       grid-column: 2;
-      font-size: 13.5px;
+      font-size: 15px;
       line-height: 1.48;
       color: var(--cf-body);
       word-break: break-word;
@@ -354,13 +327,13 @@
       display: inline-flex;
       align-items: center;
       gap: 4px;
-      height: 24px;
-      padding: 0 7px;
-      border-radius: 6px;
+      height: 44px;
+      padding: 0 12px;
+      border-radius: 4px;
       background: var(--cf-surface);
       border: 1px solid var(--cf-border);
       color: var(--cf-text);
-      font-size: 11.5px;
+      font-size: 13px;
       font-weight: 600;
       cursor: pointer;
     }
@@ -369,11 +342,11 @@
     }
     .cf-icon-btn {
       position: relative;
-      width: 26px;
-      height: 26px;
-      min-width: 26px;
-      min-height: 26px;
-      border-radius: 50%;
+      width: 44px;
+      height: 44px;
+      min-width: 44px;
+      min-height: 44px;
+      border-radius: 4px;
       background: transparent;
       border: none;
       color: var(--cf-text);
@@ -387,33 +360,25 @@
       content: "";
       position: absolute;
       inset: 0;
-      border-radius: 50%;
+      border-radius: 4px;
       background: var(--cf-halo);
       opacity: 0;
       visibility: hidden;
-      transform: scale(0.85);
-      transition: all 0.18s ease;
     }
     .cf-icon-btn:hover::before {
       opacity: 1;
       visibility: visible;
-      transform: scale(1.25);
     }
     .cf-icon-btn svg {
       position: relative;
       z-index: 1;
-      width: 16px;
-      height: 16px;
+      width: 20px;
+      height: 20px;
       stroke: currentColor;
       stroke-width: 1.5;
       stroke-linecap: round;
       stroke-linejoin: round;
       fill: none;
-      opacity: 0.78;
-      transition: opacity 0.18s ease;
-    }
-    .cf-icon-btn:hover svg {
-      opacity: 1;
     }
     .cf-rx-pop {
       position: absolute;
@@ -421,12 +386,12 @@
       left: 0;
       background: var(--cf-pop-bg);
       border: 1px solid var(--cf-border);
-      border-radius: 10px;
+      border-radius: 4px;
       padding: 4px 6px;
       display: none;
       align-items: center;
       gap: 4px;
-      box-shadow: 0 8px 24px rgba(0,0,0,0.45);
+      box-shadow: 0 2px 10px rgba(0,0,0,0.3);
       z-index: 100;
     }
     .cf-rx-pop.is-open {
@@ -435,14 +400,14 @@
     .cf-rx-opt {
       background: transparent;
       border: none;
-      font-size: 16px;
-      padding: 3px 4px;
+      width: 44px;
+      height: 44px;
+      font-size: 20px;
+      padding: 0;
       cursor: pointer;
-      border-radius: 6px;
-      transition: transform 0.12s ease;
+      border-radius: 4px;
     }
     .cf-rx-opt:hover {
-      transform: scale(1.2);
       background: var(--cf-halo);
     }
     .cf-ac-right {
@@ -452,13 +417,12 @@
       margin-left: auto;
     }
     .cf-typing-row {
-      border-left: 3px solid var(--cf-border);
-      padding: 3px 0 3px 12px;
+      padding: 3px 0 3px 14px;
       display: inline-flex;
       align-items: center;
       gap: 8px;
       color: var(--cf-muted);
-      font-size: 12.5px;
+      font-size: 13px;
     }
     .cf-dots { display: inline-flex; gap: 3px; }
     .cf-dot {
@@ -478,14 +442,10 @@
     .cf-composer-section {
       width: 100%;
       margin-top: 6px;
-      border-left: 3px solid var(--cf-bar);
-      padding: 4px 0 4px 16px;
+      padding: 4px 0;
       display: flex;
       flex-direction: column;
       gap: 6px;
-    }
-    html[data-custom-theme="1"] .cf-composer-section {
-      border-left-color: var(--cf-accent);
     }
     .cf-comp-head {
       display: flex;
@@ -494,16 +454,17 @@
       gap: 12px;
     }
     .cf-comp-title {
-      font-size: 13.5px;
+      font-size: 15px;
       font-weight: 700;
       color: var(--cf-text);
     }
     .cf-refresh-btn {
       background: var(--cf-surface);
       border: 1px solid var(--cf-border);
-      border-radius: 8px;
-      padding: 5px 13px;
-      font-size: 11.5px;
+      border-radius: 4px;
+      min-height: 44px;
+      padding: 0 14px;
+      font-size: 13px;
       font-weight: 600;
       color: var(--cf-text);
       cursor: pointer;
@@ -513,15 +474,15 @@
       background: var(--cf-halo);
     }
     .cf-comp-sub {
-      font-size: 11.5px;
+      font-size: 13px;
       color: var(--cf-muted);
       margin-top: 2px;
     }
     .cf-progress-track {
       width: 100%;
       height: 5px;
-      background: var(--cf-surface);
-      border-radius: 99px;
+      background: var(--cf-halo);
+      border-radius: 4px;
       overflow: hidden;
       position: relative;
       margin: 2px 0 4px 0;
@@ -530,22 +491,22 @@
       height: 100%;
       width: 16px;
       background: var(--cf-bar);
-      border-radius: 99px;
+      border-radius: 4px;
       transition: width 0.28s ease;
     }
     html[data-custom-theme="1"] .cf-progress-fill {
       background: var(--cf-accent);
     }
     .cf-input-error {
-      font-size: 12px;
-      color: #ef4444;
+      font-size: 13px;
+      color: var(--cf-hata);
       display: none;
     }
     .cf-editor-box {
       width: 100%;
       background: var(--cf-editor-bg);
       border: 1px solid var(--cf-border);
-      border-radius: 6px;
+      border-radius: 4px;
       padding: 14px 16px;
       min-height: 118px;
       display: flex;
@@ -586,7 +547,7 @@
       outline: none;
       color: var(--cf-text);
       font-family: var(--cf-font-sans);
-      font-size: 14px;
+      font-size: 16px;
       line-height: 1.5;
       padding: 3px 0;
     }
@@ -599,7 +560,6 @@
       justify-content: space-between;
       gap: 10px;
       padding-top: 6px;
-      border-top: 1px solid var(--cf-border);
     }
     .cf-step-pills {
       display: flex;
@@ -612,37 +572,37 @@
       align-items: center;
       gap: 5px;
       padding: 3px 9px;
-      border-radius: 6px;
-      background: var(--cf-surface);
+      border-radius: 4px;
+      background: var(--cf-halo);
       border: 1px solid var(--cf-border);
-      font-size: 11px;
+      font-size: 13px;
       color: var(--cf-muted);
     }
     .cf-step-chip.active {
+      background: color-mix(in srgb, var(--cf-accent) 26%, var(--cf-halo));
       color: var(--cf-text);
-      border-color: var(--cf-bar);
       font-weight: 600;
     }
     .cf-send-pill {
       display: inline-flex;
       align-items: center;
       gap: 6px;
-      padding: 6px 14px;
-      border-radius: 8px;
-      background: var(--cf-surface);
-      border: 1px solid var(--cf-border);
-      color: var(--cf-text);
-      font-size: 12px;
-      font-weight: 600;
+      min-height: 44px;
+      padding: 0 16px;
+      border-radius: 4px;
+      background: var(--cf-accent);
+      border: 0;
+      color: #101113;
+      font-size: 15px;
+      font-weight: 700;
       cursor: pointer;
-      transition: background 0.15s ease, border-color 0.15s ease;
     }
-    .cf-send-pill:hover {
-      background: var(--cf-halo);
-      border-color: var(--cf-bar);
+    html[data-theme="light"] .cf-send-pill {
+      color: #fff;
     }
     .cf-send-pill:disabled {
-      opacity: 0.4;
+      background: var(--cf-halo);
+      color: var(--cf-muted);
       cursor: not-allowed;
     }
     .cf-send-pill svg {
@@ -658,8 +618,7 @@
     }
     .cf-bottom-bar {
       flex-shrink: 0;
-      background: var(--cf-bg);
-      border-top: 1px solid var(--cf-border);
+      background: var(--cf-surface);
       padding: 12px 20px;
       padding-bottom: max(12px, env(safe-area-inset-bottom));
     }
@@ -687,14 +646,19 @@
       gap: 6px;
       background: var(--cf-surface);
       color: var(--cf-muted);
-      font-size: 12px;
+      font-size: 13px;
       padding: 2px 9px;
-      border-radius: 10px;
+      border-radius: 4px;
     }
     @media (max-width: 640px) {
       .cf-main-area { padding: 12px 14px 16px 14px; }
       .cf-editor-box { padding: 12px; min-height: 104px; }
     }
+      /* klavyeyle gezerken vurgu renginde tek çizgi; hareketi azaltta durur */
+    :is(button, input):focus-visible { outline: 2px solid var(--cf-accent); outline-offset: 2px; }
+    .cf-input-field:focus-visible, .cf-search-input:focus-visible { outline: 0; }
+    .cf-editor-box:focus-within { border-color: var(--cf-accent); }
+    @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
   </style>
 </head>
 <body>
@@ -934,7 +898,7 @@
       var text = textEl ? textEl.textContent.trim() : "";
       if (text && navigator.clipboard && navigator.clipboard.writeText) {
         navigator.clipboard.writeText(text);
-        btn.style.color = "#23a55a";
+        btn.style.color = "var(--cf-accent)";
         setTimeout(function() { btn.style.color = ""; }, 1000);
       }
     }

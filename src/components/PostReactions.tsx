@@ -73,10 +73,10 @@ export const PostReactions: React.FC<PostReactionsProps> = ({ postKey }) => {
           onClick={() => choose(current)}
           title="Tepkiyi kaldır"
           aria-label="Tepkiyi kaldır"
-          className="h-[34px] px-2.5 inline-flex items-center gap-1.5 rounded-[4px] border border-transparent bg-[var(--pn-h)] hover:bg-kutu2 text-yazi cursor-pointer"
+          className="h-11 px-3 inline-flex items-center gap-1.5 rounded-[4px] border border-transparent bg-[var(--pn-h)] hover:bg-kutu2 text-yazi cursor-pointer"
         >
-          <span className="text-[15px] leading-none">{current}</span>
-          <span className="text-[12px] font-bold leading-none text-[var(--ay)]">1</span>
+          <span className="text-[18px] leading-none">{current}</span>
+          <span className="text-[14px] font-bold leading-none text-[var(--ay)]">1</span>
         </button>
       )}
 
@@ -86,9 +86,9 @@ export const PostReactions: React.FC<PostReactionsProps> = ({ postKey }) => {
         title="Tepki Ekle"
         aria-label="Tepki Ekle"
         aria-expanded={open}
-        className="w-[34px] h-[34px] inline-flex items-center justify-center rounded-[4px] border border-transparent bg-kutu hover:bg-kutu2 text-yazi cursor-pointer transition-colors"
+        className="w-11 h-11 inline-flex items-center justify-center rounded-[4px] border border-transparent bg-kutu hover:bg-kutu2 text-yazi cursor-pointer transition-colors"
       >
-        <svg viewBox="0 0 24 24" className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
+        <svg viewBox="0 0 24 24" className="w-5 h-5" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
           <circle cx="12" cy="12" r="9" />
           <path d="M8.5 14s1.2 2 3.5 2 3.5-2 3.5-2" />
           <path d="M9 9.5h.01M15 9.5h.01" />
@@ -96,14 +96,14 @@ export const PostReactions: React.FC<PostReactionsProps> = ({ postKey }) => {
       </button>
 
       {open && (
-        <div className="absolute left-0 bottom-[calc(100%+6px)] z-20 flex items-center gap-1 px-1.5 py-1 rounded-[4px] bg-kutu border border-transparent animate-in fade-in duration-150">
+        <div className="absolute left-0 bottom-[calc(100%+6px)] z-20 flex items-center gap-0.5 p-1 rounded-[4px] bg-kutu2 animate-in fade-in duration-150">
           {EMOJIS.map(em => (
             <button
               key={em}
               type="button"
               onClick={() => choose(em)}
               aria-label={`Tepki: ${em}`}
-              className={`px-1.5 py-1 rounded-[4px] text-[17px] leading-none cursor-pointer hover:bg-kutu2 hover:scale-110 transition ${current === em ? 'bg-kutu2' : ''}`}
+              className={`w-11 h-11 grid place-items-center rounded-[4px] text-[20px] leading-none cursor-pointer hover:bg-kutu ${current === em ? 'bg-kutu' : ''}`}
             >
               {em}
             </button>

@@ -8,7 +8,7 @@ import { Settings, Trash2, HardDriveDownload } from 'lucide-react';
 import { openContact } from '../utils/contact';
 import { APPS_SCRIPT_URL } from '../config';
 import { useKatman } from '../utils/katman';
-import { Ok } from './Kare';
+import { Cizim, Ok } from './Kare';
 import { FEED_SAYFA, TARTISMA } from '../utils/akis';
 
 interface BloggerDrawerProps {
@@ -21,7 +21,7 @@ interface BloggerDrawerProps {
   onOpenSettings: () => void;
 }
 
-type Oge = { ad: string; I: React.ComponentType<{ className?: string }>; u?: string; f?: () => void; on?: boolean };
+type Oge = { ad: string; I: React.ComponentType<{ className?: string }>; /** menü karesinin çizimi ve boyu (1 küçük, 2 geniş, 4 büyük) */ cz?: string; boy?: 1 | 2 | 4; u?: string; f?: () => void; on?: boolean };
 const DIS = { target: '_blank', rel: 'nofollow noreferrer noopener' } as const;
 
 export const SOSYAL: Oge[] = [
@@ -33,19 +33,19 @@ export const SOSYAL: Oge[] = [
   { ad: 'WhatsApp', I: WhatsappIcon, u: 'tel:05446412904' }
 ];
 export const UYGULAMA: Oge[] = [
-  { ad: 'Class', I: Edit3Icon, u: 'https://aleyulala.github.io/class/' },
-  { ad: 'Feed', I: DocumentIcon, u: FEED_SAYFA },
-  { ad: 'Formlar', I: Profile2UserIcon, u: 'https://docs.google.com/forms/u/0/' }
+  { ad: 'Class', cz: 'kitap', boy: 2, I: Edit3Icon, u: 'https://aleyulala.github.io/class/' },
+  { ad: 'Feed', cz: 'gazete', I: DocumentIcon, u: FEED_SAYFA },
+  { ad: 'Formlar', cz: 'form', I: Profile2UserIcon, u: 'https://docs.google.com/forms/u/0/' }
 ];
 export const TOPLULUK: Oge[] = [
-  { ad: 'Chat', I: SmsEditIcon, u: APPS_SCRIPT_URL },
-  { ad: 'Tartışmalar', I: ChatBloggerIcon, u: TARTISMA + '/?pli=1' },
-  { ad: 'Labs', I: LabsIcon, u: 'https://labs.google.com/' }
+  { ad: 'Chat', cz: 'sohbet', I: SmsEditIcon, u: APPS_SCRIPT_URL },
+  { ad: 'Tartışmalar', cz: 'forum', boy: 2, I: ChatBloggerIcon, u: TARTISMA + '/?pli=1' },
+  { ad: 'Labs', cz: 'cip', I: LabsIcon, u: 'https://labs.google.com/' }
 ];
 export const ARAC: Oge[] = [
-  { ad: 'SEO', I: SearchNormalIcon, u: 'https://search.google.com/test/rich-results' },
-  { ad: 'Hız', I: SpeedometerIcon, u: 'https://pagespeed.web.dev/analysis' },
-  { ad: 'Ayna', I: ArrowSwapHorizontalIcon, f: () => { const h = document.documentElement; h.setAttribute('dir', h.getAttribute('dir') === 'rtl' ? 'ltr' : 'rtl'); } }
+  { ad: 'SEO', cz: 'hedef', I: SearchNormalIcon, u: 'https://search.google.com/test/rich-results' },
+  { ad: 'Hız', cz: 'simsek', I: SpeedometerIcon, u: 'https://pagespeed.web.dev/analysis' },
+  { ad: 'Ayna', cz: 'cevir', boy: 2, I: ArrowSwapHorizontalIcon, f: () => { const h = document.documentElement; h.setAttribute('dir', h.getAttribute('dir') === 'rtl' ? 'ltr' : 'rtl'); } }
 ];
 export const BOLUM_SIMGE = { uygulama: Hierarchy4Icon, topluluk: Profile2UserIcon, arac: FolderCodeIcon };
 
@@ -54,18 +54,20 @@ export const BOLUM_SIMGE = { uygulama: Hierarchy4Icon, topluluk: Profile2UserIco
 const Donen: React.FC<{ ad: string; L: Oge[]; sure: number; kapat: () => void }> = ({ ad, L, sure, kapat }) => {
   const [i, setI] = useState(0);
   const [dur, setDur] = useState(false);
+  // Parmak basılıyken dönmez: dokunulan hesap açılır, araya giren değil
+  const [bas, setBas] = useState(false);
   const x0 = useRef<number | null>(null), cekildi = useRef(false);
   const git = (d: number) => setI((n) => (n + d + L.length) % L.length);
   useEffect(() => {
-    if (dur || window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
+    if (dur || bas || window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
     const z = window.setInterval(() => { if (!document.hidden) git(1); }, sure);
     return () => window.clearInterval(z);
-  }, [dur, sure, i]);
+  }, [dur, bas, sure, i]);
   return (
     <div className="svDn" role="group" aria-label={ad} onMouseEnter={() => setDur(true)} onMouseLeave={() => setDur(false)} onFocusCapture={() => setDur(true)} onBlurCapture={() => setDur(false)}
-      onPointerDown={(e) => { x0.current = e.clientX; cekildi.current = false; }}
-      onPointerUp={(e) => { const d = x0.current === null ? 0 : e.clientX - x0.current; x0.current = null; if (Math.abs(d) > 40) { cekildi.current = true; git(d < 0 ? 1 : -1); } }}
-      onPointerCancel={() => { x0.current = null; }}
+      onPointerDown={(e) => { x0.current = e.clientX; cekildi.current = false; setBas(true); }}
+      onPointerUp={(e) => { setBas(false); const d = x0.current === null ? 0 : e.clientX - x0.current; x0.current = null; if (Math.abs(d) > 40) { cekildi.current = true; git(d < 0 ? 1 : -1); } }}
+      onPointerCancel={() => { x0.current = null; setBas(false); }} onPointerLeave={() => setBas(false)}
       onClickCapture={(e) => { if (cekildi.current) { cekildi.current = false; e.preventDefault(); e.stopPropagation(); } }}>
       {L.map((o, n) => {
         const p = { className: n === i ? 'on' : '', tabIndex: n === i ? 0 : -1, 'aria-hidden': n !== i, title: o.ad, draggable: false, children: <><o.I className="" /><span>{o.ad}</span></> };
@@ -84,20 +86,21 @@ export const BloggerDrawer: React.FC<BloggerDrawerProps> = ({ isOpen, onClose, c
   if (!isOpen) return null;
   const git = (tab: string) => () => onSelectTab(tab);
   const benim: Oge[] = [
-    { ad: 'Yeni', I: PlusNavIcon, f: onOpenNewLink },
-    { ad: 'Tümü', I: Link21Icon, f: git('links'), on: currentTab === 'links' },
-    { ad: 'Sabit', I: FolderFavoriteIcon, f: git('pinned'), on: currentTab === 'pinned' },
-    { ad: 'Koleksiyon', I: Folder2Icon, f: git('collections_list'), on: currentTab === 'collections_list' || currentTab === 'collection' },
-    { ad: 'Etiket', I: TagBloggerIcon, f: git('tags_list'), on: currentTab === 'tags_list' || currentTab === 'tag' },
-    { ad: 'Çöp', I: Trash2, f: git('trash'), on: currentTab === 'trash' }
+    { ad: 'Yeni', cz: 'arti', boy: 4, I: PlusNavIcon, f: onOpenNewLink },
+    { ad: 'Tümü', cz: 'kristal', boy: 2, I: Link21Icon, f: git('links'), on: currentTab === 'links' },
+    { ad: 'Sabit', cz: 'bayrak', boy: 2, I: FolderFavoriteIcon, f: git('pinned'), on: currentTab === 'pinned' },
+    { ad: 'Koleksiyon', cz: 'kup', boy: 2, I: Folder2Icon, f: git('collections_list'), on: currentTab === 'collections_list' || currentTab === 'collection' },
+    { ad: 'Etiket', cz: 'yildiz', I: TagBloggerIcon, f: git('tags_list'), on: currentTab === 'tags_list' || currentTab === 'tag' },
+    { ad: 'Çöp', cz: 'cop', I: Trash2, f: git('trash'), on: currentTab === 'trash' }
   ];
   const ayar: Oge[] = [
-    { ad: 'Ayarlar', I: Settings, f: onOpenSettings },
-    { ad: 'Yedek', I: HardDriveDownload, f: onOpenImportExport }
+    { ad: 'Ayarlar', cz: 'ayar', boy: 2, I: Settings, f: onOpenSettings },
+    { ad: 'Yedek', cz: 'kalkan', boy: 2, I: HardDriveDownload, f: onOpenImportExport }
   ];
-  const Kr = ({ o }: { o: Oge }) => o.u
-    ? <a href={o.u} {...DIS} title={o.ad} onClick={onClose}><o.I className="" /><span>{o.ad}</span></a>
-    : <button type="button" title={o.ad} aria-current={o.on ? 'page' : undefined} onClick={() => { onClose(); o.f?.(); }}><o.I className="" /><span>{o.ad}</span></button>;
+  const Kr = ({ o }: { o: Oge }) => {
+    const p = { className: o.boy === 4 ? 'buyuk2' : o.boy === 2 ? 'genis2' : '', title: o.ad, children: <><Cizim ad={o.cz || 'kristal'} /><span>{o.ad}</span></> };
+    return o.u ? <a href={o.u} {...DIS} onClick={onClose} {...p} /> : <button type="button" aria-current={o.on ? 'page' : undefined} onClick={() => { onClose(); o.f?.(); }} {...p} />;
+  };
   const Bolum = ({ ad, L }: { ad: string; L: Oge[] }) => (
     <section aria-label={ad}><h3>{ad}</h3><div className="svMnK">{L.map((o) => <Kr key={o.ad} o={o} />)}</div></section>
   );
@@ -105,7 +108,7 @@ export const BloggerDrawer: React.FC<BloggerDrawerProps> = ({ isOpen, onClose, c
     <div className="svMn">
       <div className="svMnP" onClick={onClose} aria-hidden="true" />
       <aside ref={kutu} className="blogger-drawer svMnG" role="dialog" aria-modal="true" aria-label="Menü">
-        <div className="svMnH"><b>NESCİONE</b><button type="button" className="svMnX" onClick={onClose} aria-label="Menüyü kapat" title="Kapat"><CloseIcon className="" /></button></div>
+        <div className="svMnH"><b>Menü</b><button type="button" className="svMnX" onClick={onClose} aria-label="Menüyü kapat" title="Kapat"><CloseIcon className="" /></button></div>
         <div className="svMnO">
           {currentTab !== 'dashboard' && <button type="button" className="svMnE" onClick={() => { onClose(); onSelectTab('dashboard'); }}><HomeIcon className="" /><span>Ana Sayfa</span></button>}
           <Bolum ad="Bağlantılarım" L={benim} />

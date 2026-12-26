@@ -1,6 +1,7 @@
 import React from 'react';
 import { Plus } from 'lucide-react';
 import { TagItem } from '../types';
+import { Cizim, cizimSec } from './Kare';
 
 interface TagsViewProps {
   tags: TagItem[];
@@ -20,7 +21,7 @@ export const TagsView: React.FC<TagsViewProps> = ({ tags, counts, onSelectTag, o
       </div>
       <div className="svEtk">
         {sirali.map((t, i) => (
-          <button key={t.name} type="button" className={i < 4 ? 'iri' : ''} onClick={() => onSelectTag(t.name)}><b>{t.name}</b><i>{counts[t.name] || 0}</i></button>
+          <button key={t.name} type="button" className={i < 4 ? 'iri' : ''} onClick={() => onSelectTag(t.name)}>{i < 4 && <Cizim ad={cizimSec(t.name)} />}<b>{t.name}</b><i>{counts[t.name] || 0}</i></button>
         ))}
       </div>
     </div>

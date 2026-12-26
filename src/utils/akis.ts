@@ -44,6 +44,11 @@ export const kapak = (u: unknown): string => {
   const h = guvenli(u);
   return h.startsWith(RESIM) ? h.replace(/\/(?:w|h|s)\d+[\w-]*\/([^/]*)$/, '/w640-rw/$1') : '';
 };
+/** Resmin en küçük kopyası: sayfanın tepesindeki kapak ışığı bunu bulandırır (büyüğü boşuna indirilmez) */
+export const minik = (u: unknown): string => guvenli(u).replace(/\\/g, '%5C')
+  .replace(/^(https:\/\/images\.unsplash\.com\/.*[?&]w=)\d+/, '$124')
+  .replace(/^(https:\/\/(?:i|img)\.(?:ytimg|youtube)\.com\/vi\/[\w-]+\/)\w+\.jpg/, '$1default.jpg')
+  .replace(/^(https:\/\/blogger\.googleusercontent\.com\/img\/.*\/)(?:w|h|s)\d+[\w-]*(\/[^/]*)$/, '$1s64$2');
 /* konu → çizim (bloglardakiyle aynı) */
 const KONU_CZ: Record<string, string> = { bilgisayar: 'cip', oyun: 'kol', 'öneri': 'yildiz', programlama: 'kup', teknoloji: 'simsek', videolar: 'resim', telefon: 'sohbet', televizyon: 'kulaklik', dersler: 'kitap', bilim: 'kristal', haber: 'gazete', felsefe: 'hedef', 'sağlık': 'kalkan', 'mühendislik': 'roket', sanat: 'kilic', ticaret: 'kupa' };
 const kucuk = (s: string) => s.toLocaleLowerCase('tr');

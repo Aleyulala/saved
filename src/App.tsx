@@ -28,6 +28,9 @@ import { BloggerPrivacyView } from './components/BloggerPrivacyView';
 import { UniversalMediaModal, MediaItem } from './components/UniversalMediaModal';
 import { getStorageUsage } from './utils/exportImport';
 import { getDomain } from './utils/favicon';
+import { minik } from './utils/akis';
+import { extractPostMedia } from './utils/mediaExtractor';
+import { BLOGGER_SLIDES } from './components/BloggerHeroSlider';
 
 // Yükleme bitene kadar kullanılan sabit boş listeler (her çizimde yeni dizi oluşmasın)
 const BOS_L: LinkItem[] = [];
@@ -217,6 +220,11 @@ export const App: React.FC = () => {
 
   // Açık bağlantının güncel hâli: sabitleme, not ya da düzenleme anında ekrana yansır
   const acikYazi = useMemo(() => (selectedPost?.id ? allLinks.find((l) => l.id === selectedPost.id) ?? selectedPost : selectedPost), [allLinks, selectedPost]);
+  // Tepedeki kapak ışığının resmi: açık bağlantının kapağı, yoksa ilk slayt
+  const isik = useMemo(() => {
+    const u = activeView === 'post_detail' && acikYazi ? acikYazi.thumbnail || extractPostMedia(acikYazi).primaryImage : '';
+    return minik(u) || minik(BLOGGER_SLIDES[0].imageUrl);
+  }, [activeView, acikYazi]);
   const acikAyrinti = useMemo(() => (detailLink?.id ? allLinks.find((l) => l.id === detailLink.id) ?? detailLink : detailLink), [allLinks, detailLink]);
 
   // Map collections for O(1) lookups
@@ -539,7 +547,7 @@ export const App: React.FC = () => {
   }
 
   return (
-    <div className="svKok">
+    <div className="svKok" style={{ '--gx-kapak': `url("${isik}")` } as React.CSSProperties}>
       <CookieNotice onOpenPolicy={() => setActiveView('privacy')} />
       
       {/* 1. ÜST BAR: Blogger Header (.mainH - Fixed at Top) */}
@@ -595,6 +603,8 @@ export const App: React.FC = () => {
           id="mainScrollContainer"
           className="flex-1 h-full overflow-y-auto overflow-x-hidden min-w-0 bg-zemin flex flex-col justify-between"
         >
+          {/* Tepedeki kapak ışığı: süs, sayfayla birlikte kayar */}
+          <div className="svIsik" aria-hidden="true" />
           {/* Ana İçerik ve Sağ Bar Konteyneri */}
           <div className="w-full flex-1">
             <div className="svIc">

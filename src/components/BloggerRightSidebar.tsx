@@ -5,6 +5,7 @@ import { CloseIcon, ChatBloggerIcon } from './BloggerIcons';
 import { CollectionItem, LinkItem, TagItem } from '../types';
 import { getDomain } from '../utils/favicon';
 import { SiteLogo } from './BrandLogoCard';
+import { Cizim } from './Kare';
 import { useKatman } from '../utils/katman';
 import { APPS_SCRIPT_URL, CONTACT_WIDGET_URL } from '../config';
 
@@ -539,7 +540,7 @@ export const BloggerRightSidebar: React.FC<BloggerRightSidebarProps> = ({
   const icerik = (
     <div className="svAna">
       <section className="svBol" aria-label="Popüler">
-        <div className="svB"><h2>Popüler</h2></div>
+        <div className="svB"><Cizim ad="kupa" /><h2>Popüler</h2></div>
         <ol className="svPop">
           {listPosts.map((post, i) => (
             <li key={post.id || i}>
@@ -551,7 +552,7 @@ export const BloggerRightSidebar: React.FC<BloggerRightSidebarProps> = ({
         </ol>
       </section>
       <section className="svBol" aria-label="Etiketler">
-        <div className="svB"><h2>Etiketler</h2></div>
+        <div className="svB"><Cizim ad="hedef" /><h2>Etiketler</h2></div>
         <div className="svEtk kck">
           {etiketler.map((t) => <button key={t.ad} type="button" onClick={() => { onSelectTag(t.ad); kapa(); }}><b>{t.ad}</b><i>{t.n}</i></button>)}
         </div>
