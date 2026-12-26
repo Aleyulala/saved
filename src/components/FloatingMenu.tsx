@@ -39,6 +39,9 @@ export const FloatingMenu: React.FC<FloatingMenuProps> = ({
       const root = document.documentElement;
       const scrollTop = el ? el.scrollTop : (window.scrollY || root.scrollTop);
       const max = el ? el.scrollHeight - el.clientHeight : root.scrollHeight - window.innerHeight;
+      // Sayfa sonunda çekmeye devam edince telefon bütün ekranı (alt menüyü de) esnetmesin; en tepede açık kalır ki aşağı çekip yenilemek çalışsın
+      const esneme = scrollTop > 0 ? 'contain' : 'auto';
+      if (el && el.style.overscrollBehaviorY !== esneme) el.style.overscrollBehaviorY = esneme;
       setIsScrolled(scrollTop > 20);
       setAtEdge(max < 60 || scrollTop <= 20 || scrollTop >= max - 24);
       setProgress(max > 0 ? Math.min(100, Math.max(0, (scrollTop / max) * 100)) : 0);

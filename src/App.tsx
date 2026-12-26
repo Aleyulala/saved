@@ -535,7 +535,7 @@ export const App: React.FC = () => {
   if (activeView === 'widget') {
     const iframeSrc = `./widget.html${window.location.search || ''}${window.location.hash || ''}`;
     return (
-      <div id="topicroom-widget" className="w-full h-screen bg-zemin flex flex-col p-0 m-0 overflow-hidden">
+      <div id="topicroom-widget" className="w-full h-dvh bg-zemin flex flex-col p-0 m-0 overflow-hidden">
         <iframe
           src={iframeSrc}
           className="w-full h-full border-0 bg-transparent block"
