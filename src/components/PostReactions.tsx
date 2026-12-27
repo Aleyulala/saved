@@ -73,7 +73,7 @@ export const PostReactions: React.FC<PostReactionsProps> = ({ postKey }) => {
           onClick={() => choose(current)}
           title="Tepkiyi kaldır"
           aria-label="Tepkiyi kaldır"
-          className="h-11 px-3 inline-flex items-center gap-1.5 rounded-[4px] border border-transparent bg-[var(--pn-h)] hover:bg-kutu2 text-yazi cursor-pointer"
+          className="h-11 px-3 inline-flex items-center gap-1.5 rounded-k border border-transparent bg-[var(--pn-h)] hover:bg-kutu2 text-yazi cursor-pointer"
         >
           <span className="text-[18px] leading-none">{current}</span>
           <span className="text-[14px] font-bold leading-none text-[var(--ay)]">1</span>
@@ -86,7 +86,7 @@ export const PostReactions: React.FC<PostReactionsProps> = ({ postKey }) => {
         title="Tepki Ekle"
         aria-label="Tepki Ekle"
         aria-expanded={open}
-        className="w-11 h-11 inline-flex items-center justify-center rounded-[4px] border border-transparent bg-kutu hover:bg-kutu2 text-yazi cursor-pointer transition-colors"
+        className="w-11 h-11 inline-flex items-center justify-center rounded-k border border-transparent bg-kutu hover:bg-kutu2 text-yazi cursor-pointer transition-colors"
       >
         <svg viewBox="0 0 24 24" className="w-5 h-5" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
           <circle cx="12" cy="12" r="9" />
@@ -96,14 +96,14 @@ export const PostReactions: React.FC<PostReactionsProps> = ({ postKey }) => {
       </button>
 
       {open && (
-        <div className="absolute left-0 bottom-[calc(100%+6px)] z-20 flex items-center gap-0.5 p-1 rounded-[4px] bg-kutu2 animate-in fade-in duration-150">
+        <div className="absolute left-0 bottom-[calc(100%+6px)] z-20 flex items-center gap-0.5 p-1 rounded-k bg-kutu2 animate-in fade-in duration-150">
           {EMOJIS.map(em => (
             <button
               key={em}
               type="button"
               onClick={() => choose(em)}
               aria-label={`Tepki: ${em}`}
-              className={`w-11 h-11 grid place-items-center rounded-[4px] text-[20px] leading-none cursor-pointer hover:bg-kutu ${current === em ? 'bg-kutu' : ''}`}
+              className={`w-11 h-11 grid place-items-center rounded-k text-[20px] leading-none cursor-pointer hover:bg-kutu ${current === em ? 'bg-kutu' : ''}`}
             >
               {em}
             </button>

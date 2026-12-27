@@ -519,11 +519,11 @@ export const UniversalMediaModal: React.FC<UniversalMediaModalProps> = ({
         </div>
       )}
 
-      {/* Medya İçeriği (Screenshot 1:1: Ortalanmış, rounded-[4px]  köşe yuvarlaklığı) */}
+      {/* Medya İçeriği (Screenshot 1:1: Ortalanmış, rounded-k  köşe yuvarlaklığı) */}
       <div 
         className={
           isFloating
-            ? `fixed z-10 ${isShorts ? 'w-[160px] aspect-[9/16]' : 'w-[260px] min-[897px]:w-[330px] aspect-video'} max-w-[calc(100vw-32px)] pointer-events-auto rounded-[4px] overflow-hidden bg-black shadow-[0_2px_10px_rgba(0,0,0,0.3)] flex items-center justify-center ${floatPos ? '' : 'right-4 bottom-[calc(66px+env(safe-area-inset-bottom,0px))] min-[897px]:right-6 min-[897px]:bottom-6'}`
+            ? `fixed z-10 ${isShorts ? 'w-[160px] aspect-[9/16]' : 'w-[260px] min-[901px]:w-[330px] aspect-video'} max-w-[calc(100vw-32px)] pointer-events-auto rounded-k overflow-hidden bg-black shadow-[0_2px_10px_rgba(0,0,0,0.3)] flex items-center justify-center ${floatPos ? '' : 'right-4 bottom-[calc(66px+env(safe-area-inset-bottom,0px))] min-[897px]:right-6 min-[897px]:bottom-6'}`
             : 'relative flex items-center justify-center max-w-[88vw] max-h-[82vh] overflow-hidden'
         }
         ref={floatBoxRef}
@@ -531,13 +531,13 @@ export const UniversalMediaModal: React.FC<UniversalMediaModalProps> = ({
         onClick={(e) => e.stopPropagation()}
       >
         {currentItem.type === 'image' && imgFailed && (
-          <div className="flex flex-col items-center gap-3 px-6 py-10 rounded-[4px] bg-[#15171d] text-center text-[#e8eaed]">
+          <div className="flex flex-col items-center gap-3 px-6 py-10 rounded-k bg-[#15171d] text-center text-[#e8eaed]">
             <p className="text-sm">Görsel yüklenemedi.</p>
             <a
               href={currentItem.url}
               target="_blank"
               rel="noopener noreferrer"
-              className="px-4 h-11 inline-flex items-center rounded-[4px] bg-[#30343e] hover:bg-[#3a3f4a] text-[14px] text-white"
+              className="px-4 h-11 inline-flex items-center rounded-k bg-[#30343e] hover:bg-[#3a3f4a] text-[14px] text-white"
             >
               Yeni sekmede aç
             </a>
@@ -549,7 +549,7 @@ export const UniversalMediaModal: React.FC<UniversalMediaModalProps> = ({
             onError={() => setImgFailed(true)}
             src={currentItem.url}
             alt={currentItem.title || 'Blogger Görsel'}
-            className={`${isFloating ? 'w-full h-full object-cover rounded-none' : 'max-w-[86vw] max-h-[82vh] rounded-[4px] '} object-contain transition-transform duration-200 select-none ${
+            className={`${isFloating ? 'w-full h-full object-cover rounded-none' : 'max-w-[86vw] max-h-[82vh] rounded-k '} object-contain transition-transform duration-200 select-none ${
               zoomLevel > 1 ? 'cursor-grab active:cursor-grabbing' : 'cursor-zoom-in'
             }`}
             style={{
@@ -579,7 +579,7 @@ export const UniversalMediaModal: React.FC<UniversalMediaModalProps> = ({
 
         {(currentItem.type === 'youtube' || currentItem.type === 'shorts') && (
           <div
-            className={`relative rounded-[4px] overflow-hidden bg-black ${
+            className={`relative rounded-k overflow-hidden bg-black ${
               isFloating
                 ? (isShorts ? 'w-[150px] aspect-[9/16]' : 'w-full aspect-video')
                 : isShorts && !isWidescreen 
@@ -601,7 +601,7 @@ export const UniversalMediaModal: React.FC<UniversalMediaModalProps> = ({
 
         {currentItem.type === 'video' && (
           <div
-            className={`relative rounded-[4px] overflow-hidden bg-black ${
+            className={`relative rounded-k overflow-hidden bg-black ${
               isFloating ? 'w-full aspect-video' : isWidescreen 
                 ? 'w-[min(94vw,1200px)] aspect-video' 
                 : 'w-[min(88vw,960px)] aspect-video'

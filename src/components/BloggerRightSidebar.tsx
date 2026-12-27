@@ -360,13 +360,13 @@ export const BloggerRightSidebar: React.FC<BloggerRightSidebarProps> = ({
       {/* Nsone Bot Tane Tane Mesaj Baloncukları (yazıyor... → sırayla belirir) */}
       <div className="flex flex-col gap-1.5 max-w-[96%] mb-3.5">
         {!typingDone && (
-          <div className="cf-typing rounded-[4px] bg-kutu px-3.5 py-3 w-fit">
+          <div className="cf-typing rounded-k bg-kutu px-3.5 py-3 w-fit">
             <i /><i /><i />
           </div>
         )}
         <div
           style={{ transitionDelay: typingDone ? '0ms' : '0ms' }}
-          className={`rounded-[4px] bg-kutu p-2.5 px-3.5 text-xs text-yazi leading-relaxed transition-all duration-300 ${
+          className={`rounded-k bg-kutu p-2.5 px-3.5 text-xs text-yazi leading-relaxed transition-all duration-300 ${
             typingDone ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-2'
           }`}
         >
@@ -374,7 +374,7 @@ export const BloggerRightSidebar: React.FC<BloggerRightSidebarProps> = ({
         </div>
         <div
           style={{ transitionDelay: typingDone ? '120ms' : '0ms' }}
-          className={`rounded-[4px] bg-kutu p-2.5 px-3.5 text-xs text-yazi leading-relaxed transition-all duration-300 ${
+          className={`rounded-k bg-kutu p-2.5 px-3.5 text-xs text-yazi leading-relaxed transition-all duration-300 ${
             typingDone ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-2'
           }`}
         >
@@ -382,7 +382,7 @@ export const BloggerRightSidebar: React.FC<BloggerRightSidebarProps> = ({
         </div>
         <div
           style={{ transitionDelay: typingDone ? '240ms' : '0ms' }}
-          className={`rounded-[4px] bg-kutu p-2.5 px-3.5 text-xs text-yazi leading-relaxed transition-all duration-300 ${
+          className={`rounded-k bg-kutu p-2.5 px-3.5 text-xs text-yazi leading-relaxed transition-all duration-300 ${
             typingDone ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-2'
           }`}
         >
@@ -397,7 +397,7 @@ export const BloggerRightSidebar: React.FC<BloggerRightSidebarProps> = ({
       </div>
 
       {sentSuccess ? (
-        <div className="p-3.5 rounded-[4px] bg-hafif text-vurgu text-xs text-center font-medium animate-in fade-in">
+        <div className="p-3.5 rounded-k bg-hafif text-vurgu text-xs text-center font-medium animate-in fade-in">
           Mesajınız başarıyla iletildi! En kısa sürede dönüş yapacağız.
         </div>
       ) : (
@@ -526,7 +526,7 @@ export const BloggerRightSidebar: React.FC<BloggerRightSidebarProps> = ({
 
           {/* Hata Bildirimi */}
           {errorMessage && (
-            <div className="mt-2.5 p-2 rounded-[4px] bg-hatah text-hata text-xs text-center font-medium">
+            <div className="mt-2.5 p-2 rounded-k bg-hatah text-hata text-xs text-center font-medium">
               {errorMessage}
             </div>
           )}

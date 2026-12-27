@@ -16,37 +16,37 @@
   <style>
     :root {
       --cf-accent: #4fa9ad;
-      --cf-bg: #08090c;
+      --cf-bg: #131314;
       --cf-text: #f4f5f7;
       --cf-body: #e2e4e8;
       --cf-muted: #b2b6be;
       --cf-bar: var(--cf-accent);
       --cf-user-bar: #5a606b;
-      --cf-surface: #15171d;
-      --cf-editor-bg: #15171d;
+      --cf-surface: #1e1f20;
+      --cf-editor-bg: #1e1f20;
       --cf-border: transparent;
-      --cf-halo: #23262e;
-      --cf-badge-bg: #23262e;
+      --cf-halo: #2d2f31;
+      --cf-badge-bg: #2d2f31;
       --cf-badge-text: #cdd0d6;
-      --cf-pop-bg: #23262e;
+      --cf-pop-bg: #2d2f31;
       --cf-hata: #ff8a9b;
       --cf-font-sans: "Google Sans Text", "Google Sans Flex", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     }
     html[data-theme="light"] {
       --cf-accent: #2f7478;
-      --cf-bg: #e4e7ec;
+      --cf-bg: #ffffff;
       --cf-text: #121418;
       --cf-body: #23262c;
       --cf-muted: #494e57;
       --cf-bar: var(--cf-accent);
       --cf-user-bar: #8a8f98;
-      --cf-surface: #f8f9fb;
-      --cf-editor-bg: #f8f9fb;
+      --cf-surface: #f0f4f9;
+      --cf-editor-bg: #f0f4f9;
       --cf-border: transparent;
-      --cf-halo: #d9dde4;
-      --cf-badge-bg: #d9dde4;
+      --cf-halo: #dde3ea;
+      --cf-badge-bg: #dde3ea;
       --cf-badge-text: #30343c;
-      --cf-pop-bg: #f8f9fb;
+      --cf-pop-bg: #f0f4f9;
       --cf-hata: #b3233f;
     }
     html[data-custom-theme="1"] {
@@ -96,7 +96,7 @@
     .cf-main-area::-webkit-scrollbar { width: 5px; }
     .cf-main-area::-webkit-scrollbar-thumb {
       background: var(--cf-border);
-      border-radius: 4px;
+      border-radius: 12px;
     }
     /* TOP SEARCH BAR (1:1 WITH #SOHBET) */
     .cf-top-search {
@@ -110,7 +110,7 @@
       width: 100%;
       background: var(--cf-surface);
       border: 1px solid var(--cf-border);
-      border-radius: 4px;
+      border-radius: 12px;
       padding: 0 14px;
       height: 48px;
       transition: border-color 0.15s ease, background 0.15s ease;
@@ -158,7 +158,7 @@
       grid-template-columns: 40px minmax(0, 1fr);
       column-gap: 12px;
       row-gap: 2px;
-      border-radius: 4px;
+      border-radius: 12px;
       padding: 14px;
       background: var(--cf-surface);
       width: 100%;
@@ -220,7 +220,7 @@
       font-weight: 500;
       line-height: 1.3;
       padding: 1px 6px;
-      border-radius: 4px;
+      border-radius: 12px;
       background: var(--cf-badge-bg);
       border: 1px solid var(--cf-border);
       color: var(--cf-badge-text);
@@ -250,7 +250,7 @@
       width: 100%;
       background: var(--cf-halo);
       border: none;
-      border-radius: 4px;
+      border-radius: 12px;
       padding: 5px 10px;
       margin: 2px 0 4px 0;
       gap: 10px;
@@ -329,7 +329,7 @@
       gap: 4px;
       height: 44px;
       padding: 0 12px;
-      border-radius: 4px;
+      border-radius: 12px;
       background: var(--cf-surface);
       border: 1px solid var(--cf-border);
       color: var(--cf-text);
@@ -346,7 +346,7 @@
       height: 44px;
       min-width: 44px;
       min-height: 44px;
-      border-radius: 4px;
+      border-radius: 12px;
       background: transparent;
       border: none;
       color: var(--cf-text);
@@ -360,7 +360,7 @@
       content: "";
       position: absolute;
       inset: 0;
-      border-radius: 4px;
+      border-radius: 12px;
       background: var(--cf-halo);
       opacity: 0;
       visibility: hidden;
@@ -386,7 +386,7 @@
       left: 0;
       background: var(--cf-pop-bg);
       border: 1px solid var(--cf-border);
-      border-radius: 4px;
+      border-radius: 12px;
       padding: 4px 6px;
       display: none;
       align-items: center;
@@ -405,7 +405,7 @@
       font-size: 20px;
       padding: 0;
       cursor: pointer;
-      border-radius: 4px;
+      border-radius: 12px;
     }
     .cf-rx-opt:hover {
       background: var(--cf-halo);
@@ -461,7 +461,7 @@
     .cf-refresh-btn {
       background: var(--cf-surface);
       border: 1px solid var(--cf-border);
-      border-radius: 4px;
+      border-radius: 12px;
       min-height: 44px;
       padding: 0 14px;
       font-size: 13px;
@@ -482,7 +482,7 @@
       width: 100%;
       height: 5px;
       background: var(--cf-halo);
-      border-radius: 4px;
+      border-radius: 12px;
       overflow: hidden;
       position: relative;
       margin: 2px 0 4px 0;
@@ -491,7 +491,7 @@
       height: 100%;
       width: 16px;
       background: var(--cf-bar);
-      border-radius: 4px;
+      border-radius: 12px;
       transition: width 0.28s ease;
     }
     html[data-custom-theme="1"] .cf-progress-fill {
@@ -506,7 +506,7 @@
       width: 100%;
       background: var(--cf-editor-bg);
       border: 1px solid var(--cf-border);
-      border-radius: 4px;
+      border-radius: 12px;
       padding: 14px 16px;
       min-height: 118px;
       display: flex;
@@ -572,7 +572,7 @@
       align-items: center;
       gap: 5px;
       padding: 3px 9px;
-      border-radius: 4px;
+      border-radius: 12px;
       background: var(--cf-halo);
       border: 1px solid var(--cf-border);
       font-size: 13px;
@@ -589,7 +589,7 @@
       gap: 6px;
       min-height: 44px;
       padding: 0 16px;
-      border-radius: 4px;
+      border-radius: 12px;
       background: var(--cf-accent);
       border: 0;
       color: #101113;
@@ -648,7 +648,7 @@
       color: var(--cf-muted);
       font-size: 13px;
       padding: 2px 9px;
-      border-radius: 4px;
+      border-radius: 12px;
     }
     @media (max-width: 640px) {
       .cf-main-area { padding: 12px 14px 16px 14px; }

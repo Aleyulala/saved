@@ -75,7 +75,6 @@ export const LinksView: React.FC<LinksViewProps> = ({
     container.scrollTo({ top: 0, behavior: 'instant' });
   };
 
-  const ikili = Array.from({ length: Math.ceil(paginatedLinks.length / 2) }, (_, i) => paginatedLinks.slice(i * 2, i * 2 + 2));
   const kol = (l: LinkItem) => (l.collectionId ? collectionMap.get(l.collectionId) : undefined);
 
   return (
@@ -104,14 +103,8 @@ export const LinksView: React.FC<LinksViewProps> = ({
 
       {paginatedLinks.length > 0 ? (
         viewMode === 'grid' ? (
-          <div className="svPano">
-            {ikili.map((k, i) => (
-              <div className="svBlok" key={i}>
-                {k.map((link) => (
-                  <LinkCard key={link.id} link={link} boy={k.length > 1 ? 'orta' : 'genis'} collection={kol(link)} onTogglePin={onTogglePin} onRestoreFromTrash={onRestoreFromTrash} onPermanentDelete={onPermanentDelete} onOpenDetail={onOpenDetail} />
-                ))}
-              </div>
-            ))}
+          <div className="vt-ig">
+            {paginatedLinks.map((link) => <LinkCard key={link.id} link={link} collection={kol(link)} onTogglePin={onTogglePin} onRestoreFromTrash={onRestoreFromTrash} onPermanentDelete={onPermanentDelete} onOpenDetail={onOpenDetail} />)}
           </div>
         ) : (
           <div className="svYer">

@@ -5,7 +5,7 @@ import { useCallback, useRef } from 'react';
    - tam ekrandayken başlıktan ya da en üstteki içerikten aşağı çekince eski boyuna döner, bir daha çekince kapanır;
    - fareyle tutamaç ya da başlık sürüklenir; tutamaca basmak (Enter, boşluk) tam ekranı açıp kapatır.
    Esc ve Geri doğrudan kapatır (utils/katman.ts). */
-const MQ = typeof window !== 'undefined' && window.matchMedia ? window.matchMedia('(max-width: 896px)') : null;
+const MQ = typeof window !== 'undefined' && window.matchMedia ? window.matchMedia('(max-width: 900px)') : null;
 export const isPhone = () => !!MQ?.matches;
 const sakin = () => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches === true;
 

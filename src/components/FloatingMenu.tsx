@@ -16,6 +16,8 @@ interface FloatingMenuProps {
   onOpenPinned?: () => void;
   onToggleViewMode?: () => void;
   viewMode?: ViewMode;
+  /** ana sayfa: aynı işler Araçlar'da ve kapalı menüde; düğmeler kapakların üstüne binmesin */
+  gizli?: boolean;
 }
 
 export const FloatingMenu: React.FC<FloatingMenuProps> = ({
@@ -26,7 +28,8 @@ export const FloatingMenu: React.FC<FloatingMenuProps> = ({
   onOpenImportExport,
   onOpenTags,
   onOpenAllLinks,
-  onOpenPinned
+  onOpenPinned,
+  gizli
 }) => {
   const [isOpen, setIsOpen] = useState(false);
   const [isScrolled, setIsScrolled] = useState(false);
@@ -59,7 +62,7 @@ export const FloatingMenu: React.FC<FloatingMenuProps> = ({
     };
   }, []);
 
-  useKatman(isOpen, () => document.querySelector<HTMLElement>('.svYuz'), () => setIsOpen(false));
+  useKatman(isOpen && !gizli, () => document.querySelector<HTMLElement>('.svYuz'), () => setIsOpen(false));
 
   const hideGear = !isOpen && !atEdge;
 
@@ -89,6 +92,8 @@ export const FloatingMenu: React.FC<FloatingMenuProps> = ({
       console.error('Quick backup failed:', e);
     }
   };
+
+  if (gizli) return null; // kaydırma dinleyicisi (esneme ayarı) yine çalışır
 
   const yap = (f?: () => void) => () => { setIsOpen(false); f?.(); };
   const isler: [string, React.ReactNode, () => void][] = [

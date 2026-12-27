@@ -81,7 +81,7 @@ const BRAND_MAP: Record<string, BrandDefinition> = {
   'donanimhaber.com': {
     name: 'DonanımHaber',
     svg: (
-      <div className="w-full h-full rounded-[4px] bg-gradient-to-tr from-[#0047ba] to-[#0072ff] flex items-center justify-center text-yazi font-sans font-black text-[13px] tracking-tighter">
+      <div className="w-full h-full rounded-k bg-gradient-to-tr from-[#0047ba] to-[#0072ff] flex items-center justify-center text-yazi font-sans font-black text-[13px] tracking-tighter">
         DH
       </div>
     )
@@ -89,7 +89,7 @@ const BRAND_MAP: Record<string, BrandDefinition> = {
   'technopat.net': {
     name: 'Technopat',
     svg: (
-      <div className="w-full h-full rounded-[4px] bg-gradient-to-tr from-[#0088cc] to-[#00bfff] flex items-center justify-center text-yazi font-sans font-black text-sm">
+      <div className="w-full h-full rounded-k bg-gradient-to-tr from-[#0088cc] to-[#00bfff] flex items-center justify-center text-yazi font-sans font-black text-sm">
         TP
       </div>
     )
@@ -134,7 +134,7 @@ const BRAND_MAP: Record<string, BrandDefinition> = {
   'feedly.com': {
     name: 'Feedly',
     svg: (
-      <div className="w-full h-full rounded-[4px] bg-[#2bb24c] flex items-center justify-center text-yazi font-sans font-black text-base">
+      <div className="w-full h-full rounded-k bg-[#2bb24c] flex items-center justify-center text-yazi font-sans font-black text-base">
         f
       </div>
     )

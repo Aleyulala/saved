@@ -1,7 +1,6 @@
 import React, { useRef, useState, useEffect } from 'react';
 import { FullscreenModal } from './FullscreenModal';
 import { 
-  MenuHamburgerIcon, 
   SearchNormalIcon, 
   CloseIcon, CheckMarkIcon, 
   SunMoonIcon,
@@ -74,7 +73,6 @@ const LANGUAGES = [
 ];
 
 interface BloggerHeaderProps {
-  onToggleSidebar: () => void;
   onOpenDrawer: () => void;
   onOpenRightSidebar?: () => void;
   searchQuery: string;
@@ -93,7 +91,6 @@ interface BloggerHeaderProps {
 }
 
 export const BloggerHeader: React.FC<BloggerHeaderProps> = ({
-  onToggleSidebar,
   onOpenDrawer,
   onOpenRightSidebar,
   searchQuery,
@@ -179,7 +176,7 @@ export const BloggerHeader: React.FC<BloggerHeaderProps> = ({
       localStorage.setItem('PLUS_UI_APPEARANCE', JSON.stringify(prev));
       localStorage.setItem('saved_theme', mode);
     } catch { /* depolama kapalı ya da dolu: kip bu açılışta geçerli */ }
-    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', root.classList.contains('lgT') ? '#e4e7ec' : '#08090c');
+    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', root.classList.contains('lgT') ? '#ffffff' : '#131314');
   };
 
   // "Sistem" seçiliyken telefonun aydınlık/karanlık ayarı değişince sayfa da değişir
@@ -202,8 +199,10 @@ export const BloggerHeader: React.FC<BloggerHeaderProps> = ({
   // Mobil alt menüdeki ay (tema) butonu bu olayı gönderir
   useEffect(() => {
     const onToggle = () => applyThemeMode(isDark ? 'light' : 'dark');
+    const onYazar = () => setIsProfileOpen(true);
     window.addEventListener('saved:toggle-theme', onToggle);
-    return () => window.removeEventListener('saved:toggle-theme', onToggle);
+    window.addEventListener('saved:yazarlar', onYazar);
+    return () => { window.removeEventListener('saved:toggle-theme', onToggle); window.removeEventListener('saved:yazarlar', onYazar); };
   }, [isDark]);
 
   useEffect(() => {
@@ -358,7 +357,6 @@ export const BloggerHeader: React.FC<BloggerHeaderProps> = ({
 
   return (
     <header className={`svUst0 ${hasContextOpen ? 'z-[60]' : 'z-40'}`}>
-      <button type="button" onClick={onToggleSidebar} className="svKd svUstM" aria-label="Menü" title="Menü"><MenuHamburgerIcon className="" /></button>
       <a href="./" className="svAd" onClick={(e) => { e.preventDefault(); onGoHome(); }} title="Ana sayfa" aria-label="NESCİONE, ana sayfa">NESCİONE</a>
 
       <div className="svAra">
@@ -398,7 +396,7 @@ export const BloggerHeader: React.FC<BloggerHeaderProps> = ({
                         href={author.url}
                         target="_blank"
                         rel="noreferrer"
-                        className="prfAuthorBlock block px-3.5 py-3 rounded-[4px] bg-transparent border border-transparent no-underline text-inherit hover:bg-kutu2 transition-all duration-200"
+                        className="prfAuthorBlock block px-3.5 py-3 rounded-k bg-transparent border border-transparent no-underline text-inherit hover:bg-kutu2 transition-all duration-200"
                       >
                         <div className="prfTopRow flex items-center gap-3">
                           <img

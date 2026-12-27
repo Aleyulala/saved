@@ -1,7 +1,8 @@
 import React from 'react';
 import { Plus } from 'lucide-react';
 import { CollectionItem } from '../types';
-import { Cizim, bloklar, cizimSec } from './Kare';
+import { koleksiyonResmi } from './BloggerHeroSlider';
+import { Doseme } from './Tv';
 
 interface CollectionsViewProps {
   collections: CollectionItem[];
@@ -19,18 +20,7 @@ export const CollectionsView: React.FC<CollectionsViewProps> = ({ collections, c
         <span className="svN">{collections.length}</span>
         <button type="button" className="svYeni" onClick={onOpenManageCollections}><Plus /><span>Düzenle</span></button>
       </div>
-      <div className="svPano">
-        {bloklar(sirali).map((k, i) => (
-          <div className="svBlok" key={i}>{k.map(({ boy, x }) => {
-            const n = (x.id && counts[x.id]) || 0;
-            return (
-              <button key={x.id} type="button" className={`svKr ${boy}${boy === 'kucuk' ? '' : ' hafif'}`} onClick={() => x.id && onSelectCollection(x.id)} title={x.description || x.name} aria-label={`${x.name}: ${n} bağlantı`}>
-                <Cizim ad={cizimSec(x.name)} /><i>{n}</i><b>{x.name}</b>{boy === 'genis' && x.description && <small>{x.description}</small>}
-              </button>
-            );
-          })}</div>
-        ))}
-      </div>
+      <div className="vt-raf" data-b="et"><Doseme L={sirali.map((x) => ({ ad: x.name, n: (x.id && counts[x.id]) || 0, src: koleksiyonResmi(x.name), is: () => { if (x.id) onSelectCollection(x.id); } }))} /></div>
     </div>
   );
 };

@@ -82,6 +82,7 @@ function adres(d: Durum, ilk = false): string {
   u.searchParams.delete('view');
   u.searchParams.delete('tab');
   if (d.view !== 'dashboard' || !/^\d+$/.test(u.searchParams.get('page') || '')) u.searchParams.delete('page');
+  if (d.view !== 'dashboard') u.searchParams.delete('kanal');
   if (ADRESLI.includes(d.view)) u.searchParams.set('view', d.view);
   if (!ilk || ADLAR.has(u.hash.slice(1).toLowerCase())) u.hash = '';
   return u.pathname + u.search + u.hash;
@@ -372,8 +373,8 @@ export const App: React.FC = () => {
     setSelectedTag(null);
     setSearchQuery('');
     setResetPageTrigger((prev) => prev + 1);
-    // Zaten ana sayfadaysa yalnız ?page=3 gibi bir sayfadan ilk sayfaya dönülür
-    if (activeView === 'dashboard' && new URLSearchParams(window.location.search).has('page')) ilerle(null, window.location.pathname);
+    // Zaten ana sayfadaysa yalnız ?page=3 gibi bir sayfadan ya da kanaldan ilk sayfaya dönülür
+    if (activeView === 'dashboard' && /[?&](page|kanal)=/.test(window.location.search)) ilerle(null, window.location.pathname);
     const mainContainer = document.getElementById('mainScrollContainer');
     if (mainContainer) {
       mainContainer.scrollTo({ top: 0, behavior: 'smooth' });
@@ -553,7 +554,6 @@ export const App: React.FC = () => {
       
       {/* 1. ÜST BAR: Blogger Header (.mainH - Fixed at Top) */}
       <BloggerHeader
-        onToggleSidebar={() => setIsDrawerOpen(true)}
         onOpenDrawer={() => setIsDrawerOpen(true)}
         onOpenRightSidebar={() => setIsRightDrawerOpen(true)}
         searchQuery={searchQuery}
@@ -596,7 +596,6 @@ export const App: React.FC = () => {
           onGoHome={handleGoHome}
           onOpenSearch={() => setIsSearchOverlayOpen(true)}
           onOpenDrawer={() => setIsDrawerOpen(true)}
-          onOpenContact={() => setContactOpenSignal((prev) => prev + 1)}
         />
 
         {/* BİRLEŞİK KAYDIRMA ALANI: Orta İçerik ve Sağ Bar BİRLİKTE Kayar (.mainW) */}
@@ -604,11 +603,9 @@ export const App: React.FC = () => {
           id="mainScrollContainer"
           className="flex-1 h-full overflow-y-auto overflow-x-hidden min-w-0 bg-zemin flex flex-col justify-between"
         >
-          {/* Tepedeki kapak ışığı: süs, sayfayla birlikte kayar */}
-          <div className="svIsik" aria-hidden="true" />
           {/* Ana İçerik ve Sağ Bar Konteyneri */}
           <div className="w-full flex-1">
-            <div className="svIc">
+            <div className={activeView === 'dashboard' ? 'svIc ev' : 'svIc'}>
               <div className="svIki">
                 
                 {/* ORTA BÖLÜM: Ana İçerik Alanı (.blogB - 897px+ Masaüstü / El Konsolunda calc(100%-325px)) */}
@@ -916,6 +913,7 @@ export const App: React.FC = () => {
 
       {/* Blogger Float Sistemi: Hızlı İşlemler (.qeF) & Başa Dön / İlerleme (.tTb) */}
       <FloatingMenu
+        gizli={activeView === 'dashboard'}
         onOpenNewLink={() => {
           setEditingLink(null);
           setIsAddModalOpen(true);

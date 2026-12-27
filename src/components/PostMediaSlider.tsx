@@ -127,7 +127,7 @@ export const PostMediaSlider: React.FC<PostMediaSliderProps> = ({ items, index, 
               onClick={() => goTo(0)}
               className={`insta-story-item shrink-0 w-[112px] h-[63px] p-0 border-0 bg-transparent cursor-pointer transition-all active:scale-95 ${index === 0 ? 'opacity-100' : 'opacity-70 hover:opacity-100'}`}
             >
-              <span className="relative block w-full h-full rounded-[4px]">
+              <span className="relative block w-full h-full rounded-k">
                 <span className="svHik"><SiteLogo url={brand.url} /></span>
               </span>
             </button>
@@ -147,8 +147,8 @@ export const PostMediaSlider: React.FC<PostMediaSliderProps> = ({ items, index, 
                 onClick={() => (active ? openAt(i) : goTo(i))}
                 className={`insta-story-item shrink-0 w-[112px] h-[63px] p-0 border-0 bg-transparent cursor-pointer transition-all active:scale-95 ${active ? 'opacity-100' : 'opacity-70 hover:opacity-100'}`}
               >
-                <span className="relative block w-full h-full rounded-[4px]">
-                  <span className="relative block w-full h-full rounded-[4px] overflow-hidden bg-kutu">
+                <span className="relative block w-full h-full rounded-k">
+                  <span className="relative block w-full h-full rounded-k overflow-hidden bg-kutu">
                     {thumb && <img src={thumb} alt="" draggable={false} className="w-full h-full object-cover" onError={(e) => { e.currentTarget.style.display = 'none'; }} />}
                     {it.type !== 'image' && !thumb && <span className="absolute inset-0 flex items-center justify-center">{camIcon('w-5 h-5 text-yazi')}</span>}
                   </span>
@@ -159,7 +159,7 @@ export const PostMediaSlider: React.FC<PostMediaSliderProps> = ({ items, index, 
         </div>
       )}
 
-      <div className="relative w-full aspect-[16/10] sm:aspect-[16/9] rounded-[4px] overflow-hidden bg-zemin border-0">
+      <div className="relative w-full aspect-[16/10] sm:aspect-[16/9] rounded-k overflow-hidden bg-zemin border-0">
         <div
           ref={trackRef}
           onScroll={onScroll}

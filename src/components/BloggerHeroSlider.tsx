@@ -118,6 +118,9 @@ export const BLOGGER_SLIDES: BloggerSlide[] = [
   }
 ];
 
+/** Koleksiyonun döşemedeki resmi: aynı adlı slaytınki, 16:9 */
+export const koleksiyonResmi = (ad: string) => BLOGGER_SLIDES.find((s) => s.collectionName?.toLowerCase() === ad.toLowerCase())?.imageUrl.replace('w=1920', 'w=640&h=360');
+
 const FALLBACK_IMAGE = 'https://images.unsplash.com/photo-1526374965328-7f61d4dc18c5?auto=format&fit=crop&w=1920&q=85';
 
 
@@ -127,13 +130,6 @@ const CIZ = ['resim', 'yildiz', 'kol', 'cip', 'kulaklik', 'kitap', 'roket', 'hed
 
 const Bag = () => <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M10 13.5a4.2 4.2 0 0 0 6.2.3l2.8-2.8a4.2 4.2 0 0 0-6-6l-1.3 1.3M14 10.5a4.2 4.2 0 0 0-6.2-.3L5 13a4.2 4.2 0 0 0 6 6l1.3-1.3" /></svg>;
 const Buyut = () => <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M14.5 4H20v5.5M20 4l-6.5 6.5M9.5 20H4v-5.5M4 20l6.5-6.5" /></svg>;
-
-/** Ana sayfadaki koleksiyon karesinin arkasında aynı adlı slaytın resmi; yoksa ya da gelmezse kare çizimli kalır */
-export const KareResmi: React.FC<{ ad: string }> = ({ ad }) => {
-  const [yok, setYok] = useState(false);
-  const u = BLOGGER_SLIDES.find((s) => s.collectionName?.toLowerCase() === ad.toLowerCase())?.imageUrl;
-  return !u || yok ? null : <img src={u.replace('w=1920', 'w=640')} alt="" loading="lazy" decoding="async" referrerPolicy="no-referrer" draggable={false} onError={() => setYok(true)} />;
-};
 
 interface BloggerHeroSliderProps {
   collections?: CollectionItem[];
@@ -220,7 +216,7 @@ export const BloggerHeroSlider: React.FC<BloggerHeroSliderProps> = ({
   };
 
   return (
-    <div className="sldW svSld" role="region" aria-roledescription="carousel" aria-label="Öne çıkanlar" data-arrows="own" ref={bolge} onKeyDown={tus}
+    <div className="sldW svSld" role="region" aria-roledescription="carousel" aria-label="Koleksiyon resimleri" data-arrows="own" ref={bolge} onKeyDown={tus}
       onMouseEnter={beklet} onMouseLeave={() => setDur(false)} onTouchStart={() => { hedef.current = null; beklet(); }} onTouchEnd={birak} onTouchCancel={birak} onFocusCapture={beklet} onBlurCapture={birak}>
       <div className="svSldY" ref={yol}>
         {BLOGGER_SLIDES.map((s, i) => (
