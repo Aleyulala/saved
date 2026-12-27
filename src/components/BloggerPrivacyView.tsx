@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { PRIVACY_SECTIONS } from '../data/privacyContent';
 import { PostMediaSlider } from './PostMediaSlider';
-import { MediaItem } from './UniversalMediaModal';
+import type { MediaItem, MedyaAyar } from '../utils/izle';
 import { getCategoryFallbackImages } from '../utils/mediaExtractor';
 import { getAuthorData } from '../utils/bloggerAuthors';
 import { Ok } from './Kare';
@@ -9,7 +9,7 @@ import { Ok } from './Kare';
 interface BloggerPrivacyViewProps {
   onBack: () => void;
   onGoHome?: () => void;
-  onOpenMedia?: (items: MediaItem[], initialIndex?: number, opts?: { floating?: boolean }) => void;
+  onOpenMedia?: (items: MediaItem[], initialIndex?: number, opts?: MedyaAyar) => void;
 }
 
 export const BloggerPrivacyView: React.FC<BloggerPrivacyViewProps> = ({

@@ -1,5 +1,5 @@
 import { LinkItem } from '../types';
-import { MediaItem } from '../components/UniversalMediaModal';
+import type { MediaItem } from './izle';
 
 // Category-specific rich image pools (Curated, high-resolution, 100% verified Unsplash photos)
 const CATEGORY_IMAGES: Record<string, string[]> = {

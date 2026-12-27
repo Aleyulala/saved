@@ -302,3 +302,6 @@
 /* "Ayna": menü de sayaç da öteki yana geçer */
 [dir=rtl] .vt-rl{inset:6px 6px auto auto}
 [dir=rtl] .vt-no{inset:auto auto 110px var(--vi)}
+/* görüntüleyicinin küçük penceresi alt menünün üstünde durur (izle-1.js sayı okur: yalnız px) */
+@media (max-width:900px),(pointer:coarse) and (max-height:500px) and (min-width:560px){:root{--iz-kayan-alt:92px}}
+@media (pointer:coarse) and (max-height:500px) and (min-width:560px){:root{--iz-kayan-alt:12px}}

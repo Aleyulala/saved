@@ -336,10 +336,6 @@ div.svKr:active{transform:none}
 .svYuzK svg{width:22px;height:22px}
 .tTb{width:44px;height:44px;padding:0;border:0;border-radius:50%;background:none;color:var(--pn-t);cursor:pointer}
 .tTb svg{display:block;width:44px;height:44px}
-/* ---------- pencerelerdeki ortak parçalar ---------- */
-/* kayan video penceresinin düğmeleri */
-.svKyD{display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;padding:0;border:0;border-radius:var(--gx-k);background:rgb(28 30 37/.86);color:#fff;cursor:pointer}
-.svKyD:hover{background:#30343e}
 .svYer{display:grid;gap:6px}
 .svSat{display:flex;gap:6px}
 .svSatA{position:relative;flex:1;min-width:0;display:flex;align-items:center;gap:12px;min-height:60px;padding:8px 12px;border:0;border-radius:var(--gx-k);background:var(--pn-1);color:var(--pn-t);text-align:start;cursor:pointer}
@@ -687,7 +683,6 @@ div.svKr:active{transform:none}
 }
 /* iki cam üst üste binmez: yer imleri tam pencere açınca üst çubuğun perdesi söner */
 :root:has(.fsBackdrop) .head-context-backdrop{background:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
-#fsMediaModal img,#fsMediaModal video,#fsMediaModal iframe{box-shadow:none!important}
 /* site simgelerindeki marka renkleri karenin tonuna döner */
 .svL svg[class*="text-["]{color:currentColor!important}
 .svL .text-yazi{color:inherit!important}
@@ -742,32 +737,6 @@ div.svKr:active{transform:none}
 /* yönelt-seç noktası ve sanal imleç: ışıma yok */
 #tv-focus-dot{box-shadow:0 0 0 2px var(--ac)!important;background:var(--ac)!important}
 #tv-virtual-cursor,#tv-virtual-cursor.hovering-link,#tv-virtual-cursor.clicking{box-shadow:0 2px 10px rgb(0 0 0/.3)!important;background:var(--ac)!important}
-/* tam ekran medya: ikinci bir cam ve ışıma yok, düz koyu düğmeler; sayfa açık renkken de koyudur */
-#fsMediaModal{--gx-v:color-mix(in srgb,var(--ac) 60%,#fff);--pn-t:#f4f5f7;--pn-1:#1c1e25;--pn-2:#30343e;--gx-d1:rgb(255 255 255/.075);--gx-d2:rgb(255 255 255/.13)}
-#fsMediaModal>.advBottomBar{background:#15171d!important;border:0!important;color:#f4f5f7!important}
-.fsToolBtn,.fsClose,.fsNavBtn{width:44px!important;height:44px!important;max-width:44px!important;max-height:44px!important;border:0!important;background:rgb(28 30 37/.86)!important;color:#fff!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
-.fsToolBtn.active{background:var(--ac)!important;color:var(--acfg)!important;box-shadow:none!important}
-/* sayaç ve ad alt çubukta (telefonda iki okun arasında) durur, resmin üstüne hiçbir şey gelmez */
-.fsCounter.fsCounter{bottom:env(safe-area-inset-bottom,0px)!important;height:55px!important;padding:0!important;max-width:calc(100vw - 176px)!important;border:0!important;background:none!important;color:#f4f5f7!important;font-size:14px!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
-.fsCounter span:last-child{overflow:hidden!important;text-overflow:ellipsis!important}
-#fsMediaModal:not(.is-floating){box-sizing:border-box!important;padding:72px 0 calc(63px + env(safe-area-inset-bottom,0px))!important}
-#fsMediaModal:not(.is-floating)>div>img{max-width:calc(100vw - 136px)!important;max-height:calc(100dvh - 143px - env(safe-area-inset-bottom,0px))!important}
-#fsMediaModal:not(.is-floating)>div:has(>img){max-width:none!important;max-height:none!important}
-#fsMediaModal:not(.is-floating)>div:has(>div>video,>div>iframe){max-width:none!important;max-height:none!important}
-#fsMediaModal:not(.is-floating)>div>div:has(>video,>iframe){--fsb:143px;--fsy:136px;max-width:min((100dvh - var(--fsb))*16/9,100vw - var(--fsy))!important}
-#fsMediaModal:not(.is-floating)>div>div[class*='9/16']:has(>iframe){max-width:calc((100dvh - var(--fsb))*9/16)!important}
-@media (max-width:640px){
-.fsToolbar.fsToolbar{inset:0 0 auto!important;gap:0!important;background:#15171d!important}
-.fsToolbar .fsToolBtn{flex:1!important;width:auto!important;min-width:0!important;max-width:none!important;height:52px!important;max-height:52px!important;border-radius:0!important;background:none!important}
-#fsMediaModal:not(.is-floating)>div>img{max-width:100vw!important}
-#fsMediaModal:not(.is-floating)>div>div:has(>video,>iframe){--fsb:195px;--fsy:0px}
-.fsNavBtn.fsNavBtn{top:auto!important;bottom:calc(67px + env(safe-area-inset-bottom,0px))!important;transform:none!important}
-.fsPrev.fsPrev{left:12px!important}
-.fsNext.fsNext{right:12px!important}
-.fsCounter.fsCounter{bottom:calc(67px + env(safe-area-inset-bottom,0px))!important;height:44px!important;max-width:calc(100vw - 136px)!important}
-#fsMediaModal:not(.is-floating){padding-bottom:calc(123px + env(safe-area-inset-bottom,0px))!important}
-#fsMediaModal:not(.is-floating)>div>img{max-height:calc(100dvh - 195px - env(safe-area-inset-bottom,0px))!important}
-}
 }
 
 /* küçük rozetler (24px'ten kısa) büyük köşe almaz */

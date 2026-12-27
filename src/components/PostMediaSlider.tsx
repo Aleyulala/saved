@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useCallback, useState } from 'react';
-import { MediaItem } from './UniversalMediaModal';
+import type { MediaItem, MedyaAyar } from '../utils/izle';
 import { BrandLogoCard, SiteLogo } from './BrandLogoCard';
 
 interface PostMediaSliderProps {
@@ -7,7 +7,7 @@ interface PostMediaSliderProps {
   index: number;
   onIndexChange: (i: number) => void;
   title: string;
-  onOpenMedia?: (items: MediaItem[], initialIndex?: number, opts?: { floating?: boolean }) => void;
+  onOpenMedia?: (items: MediaItem[], initialIndex?: number, opts?: MedyaAyar) => void;
   /** Verilirse ilk slayt marka kartıdır; basınca siteye gider */
   brand?: { url: string; title: string };
 }
@@ -67,7 +67,11 @@ export const PostMediaSlider: React.FC<PostMediaSliderProps> = ({ items, index, 
   const rafRef = useRef(0);
   const off = brand ? 1 : 0; // marka slaydı varsa medya indeksleri 1 kayar
   const total = items.length + off;
-  const openAt = (i: number, floating?: boolean) => onOpenMedia && i >= off && onOpenMedia(items, i - off, floating ? { floating: true } : undefined);
+  const openAt = (i: number, floating?: boolean) => onOpenMedia && i >= off && onOpenMedia(items, i - off, {
+    floating,
+    kaynak: (k) => { const t = trackRef.current; return t && Math.round(t.scrollLeft / (t.clientWidth || 1)) === k + off ? t.children[k + off]?.querySelector('img') ?? null : null; },
+    degisince: (k) => { const t = trackRef.current; if (t) t.scrollTo({ left: (k + off) * t.clientWidth, behavior: 'instant' }); }
+  });
 
   const goTo = useCallback((i: number) => {
     const t = trackRef.current;
@@ -104,7 +108,7 @@ export const PostMediaSlider: React.FC<PostMediaSliderProps> = ({ items, index, 
   };
 
   const cur = index >= off ? items[index - off] : undefined;
-  // Tam ekran / kayan oynatıcıda çalan medya (UniversalMediaModal bildirir): kartında "Oynatılıyor"
+  // Tam ekran / kayan oynatıcıda çalan medya (utils/izle.ts bildirir): kartında "Oynatılıyor"
   const [nowUrl, setNowUrl] = useState<string | null>(null);
   useEffect(() => {
     const on = (e: Event) => setNowUrl((e as CustomEvent<string | null>).detail || null);

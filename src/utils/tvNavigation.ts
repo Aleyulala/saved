@@ -2,6 +2,7 @@
 // Extracted from Plus UI 3.0.0 (theme-1915278968279215939.xml lines 55-100, 17685-17720, 18540-18925)
 
 import { katmanVar, odaklar, ustKatman, ustuKapat } from './katman';
+import { medyaKol, medyaTam } from './izle';
 
 interface TVNavState {
   pointer: boolean;
@@ -56,7 +57,7 @@ function ensureVirtualCursor(): HTMLDivElement {
 
 export function updateFocusDot(el: HTMLElement | null) {
   const dot = ensureFocusDot();
-  if (state.pointer || !el || el === document.body || el === document.documentElement || el.tabIndex < 0) {
+  if (state.pointer || medyaTam() || !el || el === document.body || el === document.documentElement || el.tabIndex < 0) {
     dot.classList.remove('on');
     return;
   }
@@ -234,6 +235,7 @@ export function initTvNavigation(): () => void {
   if (typeof window === 'undefined') return () => {};
 
   const handleKey = (ev: KeyboardEvent) => {
+    if (medyaTam()) return; // tam ekran görüntüleyici tuşlarını kendisi yönetir
     const key = ev.key;
 
     if (key === 'Tab') {
@@ -259,8 +261,8 @@ export function initTvNavigation(): () => void {
     if (yon) {
       if (ev.ctrlKey || ev.metaKey || ev.altKey || ev.shiftKey) return;
       if (tur && !alandanCikar(odak as HTMLInputElement, tur, yon)) return;
-      // Kaydırıcı ve tam ekran resim sağ/sol oku kendisi kullanır
-      if ((yon === 'left' || yon === 'right') && (ustKatman()?.id === 'fsMediaModal' || odak?.closest('[data-arrows="own"]'))) return;
+      // Kaydırıcı sağ/sol oku kendisi kullanır
+      if ((yon === 'left' || yon === 'right') && odak?.closest('[data-arrows="own"]')) return;
       ev.preventDefault();
       spatialMove(yon);
       return;
@@ -333,7 +335,7 @@ export function initTvNavigation(): () => void {
       const deadzone = 0.15;
       const dotSpeed = 16;
 
-      if (Math.abs(lx) > deadzone || Math.abs(ly) > deadzone) {
+      if (!medyaTam() && (Math.abs(lx) > deadzone || Math.abs(ly) > deadzone)) {
         state.pointer = false;
         updateVirtualCursor(lx * dotSpeed, ly * dotSpeed);
       }
@@ -341,7 +343,7 @@ export function initTvNavigation(): () => void {
       // Right Stick (Scroll)
       const rx = axes[2] || 0;
       const ry = axes[3] || 0;
-      if (Math.abs(ry) > 0.2) {
+      if (!medyaTam() && Math.abs(ry) > 0.2) {
         scrollApp(ry * 20);
       }
 
@@ -356,6 +358,21 @@ export function initTvNavigation(): () => void {
           delete state.held[id];
         }
       };
+
+      // Tam ekran görüntüleyici: basışlar onun tuşlarına çevrilir
+      if (medyaTam()) {
+        hideFocusDot();
+        if (state.dotVisible) { virtualCursorEl?.classList.remove('active'); state.dotVisible = false; }
+        isPressed(0, 'pad-ok', () => medyaKol('Enter'));
+        isPressed(1, 'pad-back', () => medyaKol('Escape'));
+        isPressed(12, 'dpad-up', () => medyaKol('ArrowUp'));
+        isPressed(13, 'dpad-down', () => medyaKol('ArrowDown'));
+        isPressed(14, 'dpad-left', () => medyaKol('ArrowLeft'));
+        isPressed(15, 'dpad-right', () => medyaKol('ArrowRight'));
+        isPressed(4, 'pad-lb', () => medyaKol('onceki'));
+        isPressed(5, 'pad-rb', () => medyaKol('sonraki'));
+        continue;
+      }
 
       // Button 0 (A / OK)
       isPressed(0, 'pad-ok', () => {

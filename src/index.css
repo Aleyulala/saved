@@ -1,5 +1,6 @@
 /* "pano" katmanı en önde ilan edilir: içindeki !important kurallar aşağıdaki bütün eski kuralları (satır içi olanlar dahil) ezer */
-@layer pano, theme, base, components, utilities;
+@layer iz, pano, theme, base, components, utilities;
+@import "./izle-1.css";
 @import "tailwindcss";
 /* derlenmiş kopya taranmaz (içindeki eski sınıf adları stile karışmasın) */
 @source not "../saved.html";
@@ -298,29 +299,6 @@ body { top: 0 !important; }
 .hide-scrollbar {
   -ms-overflow-style: none;
   scrollbar-width: none;
-}
-
-/* ==========================================================================
-   Blogger XML 1:1 Universal Media Lightbox (#fsMediaModal - Screenshot 1:1)
-   ========================================================================== */
-#fsMediaModal {
-  position: fixed !important;
-  inset: 0 !important;
-  width: 100vw !important;
-  height: 100vh !important;
-  background: #000000 !important;
-  z-index: 1000000 !important;
-  display: flex !important;
-  align-items: center !important;
-  justify-content: center !important;
-}
-
-#fsMediaModal img {
-  max-width: 86vw !important;
-  max-height: 82vh !important;
-  border-radius:var(--gx-k) !important;
-  object-fit: contain !important;
-  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.9) !important;
 }
 
 /* ========================================================
@@ -1248,38 +1226,8 @@ body { top: 0 !important; }
 }
 .group:hover .pinGrd { opacity: .35; }
 
-/* --- Tam ekran medya penceresi (#fsMediaModal) — ali-v3.xml son kurallar --- */
-.fsToolbar { position: fixed; top: 18px; right: 20px; display: flex; align-items: center; gap: 8px; z-index: 1000005; }
-.fsToolBtn, .fsClose {
-  position: relative; width: 36px; height: 36px; min-width: 36px; min-height: 36px; max-width: 36px; max-height: 36px; box-sizing: border-box;
-  border-radius:var(--gx-k); background: rgba(255, 255, 255, 0.16); border: 1px solid rgba(255, 255, 255, 0.22); color: #fff;
-  display: inline-flex; align-items: center; justify-content: center; cursor: pointer; padding: 0; margin: 0; outline: none;
-  -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); transition: all .2s cubic-bezier(0.16, 1, 0.3, 1);
-}
-.fsToolBtn:hover, .fsClose:hover { background: rgba(255, 255, 255, 0.3); border-color: var(--linkC, #4fa9ad); color: var(--linkC, #4fa9ad); }
-.fsToolBtn:active, .fsClose:active { transform: scale(0.95); }
-.fsToolBtn:disabled { opacity: .4; cursor: not-allowed; }
-.fsToolBtn.active { background: var(--linkC, #4fa9ad); color: #000; border-color: var(--linkC, #4fa9ad); box-shadow: 0 0 16px var(--linkC, #4fa9ad); }
-.fsClose { margin-left: 6px; }
-.fsToolBtn svg, .fsClose svg { width: 18px; height: 18px; min-width: 18px; min-height: 18px; stroke: currentColor; fill: none; stroke-width: 2; display: block; margin: 0 auto; flex-shrink: 0; }
-.fsNavBtn {
-  position: fixed; top: 50%; transform: translateY(-50%); width: 40px; height: 40px; min-width: 40px; min-height: 40px; max-width: 40px; max-height: 40px; box-sizing: border-box;
-  border-radius:var(--gx-k); background: rgba(255, 255, 255, 0.16); border: 1px solid rgba(255, 255, 255, 0.22); color: #fff;
-  display: flex; align-items: center; justify-content: center; cursor: pointer; z-index: 1000002; padding: 0; user-select: none;
-  -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); transition: all .2s cubic-bezier(0.16, 1, 0.3, 1);
-}
-.fsNavBtn:hover { background: rgba(255, 255, 255, 0.3); border-color: var(--linkC, #4fa9ad); color: var(--linkC, #4fa9ad); }
-.fsNavBtn svg { width: 18px; height: 18px; stroke: currentColor; fill: none; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; display: block; margin: 0 auto; }
 .fsPrev { left: 24px; } .fsNext { right: 24px; }
-.fsCounter {
-  position: fixed; bottom: calc(55px + env(safe-area-inset-bottom, 0px) + 14px); left: 50%; transform: translateX(-50%); display: flex; align-items: center; gap: 8px; white-space: nowrap; pointer-events: none; user-select: none;
-  background: rgba(20, 22, 28, 0.82); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); border: 1px solid rgba(255, 255, 255, 0.08);
-  color: #fff; font-size: 13.5px; font-weight: 500; padding: 8px 18px; border-radius:var(--gx-k); z-index: 1000002;
-}
 @media screen and (max-width: 640px) {
-  .fsToolbar { top: 12px; right: 12px; gap: 6px; }
-  .fsClose { margin-left: 4px; }
-  .fsNavBtn { width: 40px; height: 40px; }
   .fsPrev { left: 10px; } .fsNext { right: 10px; }
 }
 
@@ -1574,17 +1522,12 @@ html body #advSearchModal .adv-search-input { padding-left: 12px !important; }
 :root .sldTitleWrap .sldL::after { width: 14px; height: 14px; background-image: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23ffffff' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M13.0601 10.9399C15.3101 13.1899 15.3101 16.8299 13.0601 19.0699C10.8101 21.3099 7.17009 21.3199 4.93009 19.0699C2.69009 16.8199 2.68009 13.1799 4.93009 10.9399'></path><path d='M10.59 13.4099C8.24996 11.0699 8.24996 7.26988 10.59 4.91988C12.93 2.56988 16.73 2.57988 19.08 4.91988C21.43 7.25988 21.42 11.0599 19.08 13.4099'></path></svg>"); background-position: center; background-repeat: no-repeat; background-size: contain; }
 
 /* Medya görüntüleyici: alt çubuk açık temada da koyu kalır (arka plan siyah) */
-:root #fsMediaModal .advBottomBar { background: #1e1e1e; color: #fffdfc; border-top-color: rgba(255, 255, 255, 0.08); }
-
 /* Yer imleri paneli tam ekran pencerenin içinde: açılır panel konumlandırmasını kapat */
 .wBkmX.bkmFull { position: static !important; width: 100% !important; max-height: none !important; min-height: 0 !important; border-radius: 0 !important; background: transparent !important; box-shadow: none !important; animation: none !important; overflow: visible !important; color: inherit; }
 .wBkmX.bkmFull .bkmH .c { display: none !important; }
 .wBkmX.bkmFull .bkmC { overflow: visible !important; max-height: none !important; padding-inline: 4px; }
 
 /* Kayan pencere: tam ekran siyah katmanı kaldır, sayfa görünür ve tıklanabilir kalsın */
-#fsMediaModal.is-floating { background: transparent !important; pointer-events: none !important; z-index: 999000 !important; display: block !important; }
-#fsMediaModal.is-floating img { max-width: 100% !important; max-height: none !important; border-radius: 0 !important; box-shadow: none !important; }
-
 /* Yazarlar ve Çeviri açılır kartları — Blogger ölçüleriyle: sağ üstte kart, arkası bulanık */
 .popX { position: fixed; top: 58px; right: 21px; width: min(304px, calc(100vw - 24px)); max-height: min(520px, calc(100vh - 130px)); display: flex; flex-direction: column; background: var(--pn-g); color: var(--pn-t); border-radius:var(--gx-k); border: 0; box-shadow: none; overflow: hidden; z-index: 70; animation: aprIn .2s cubic-bezier(0.16, 1, 0.3, 1) both; transform-origin: top right; }
 .popTrans { width: min(209px, calc(100vw - 24px)); }

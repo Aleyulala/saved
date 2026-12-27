@@ -10,7 +10,7 @@ import { ozNot } from '../utils/kayit';
 import { CollectionItem, LinkItem } from '../types';
 import { formatBlogDate, getDomain } from '../utils/favicon';
 import { ArchiveAddIcon, ArchiveTickIcon, BloggerEyeIcon, ChatBloggerIcon, Share1Icon, CloseIcon, FacebookIcon, WhatsappIcon, TwitterIcon, TelegramIcon } from './BloggerIcons';
-import { MediaItem } from './UniversalMediaModal';
+import type { MediaItem, MedyaAyar } from '../utils/izle';
 import { getAuthorData } from '../utils/bloggerAuthors';
 import { extractPostMedia } from '../utils/mediaExtractor';
 import { LinkCard } from './LinkCard';
@@ -29,7 +29,7 @@ interface BloggerPostViewProps {
   onToggleArchive: (id: number, current: boolean) => void;
   onMoveToTrash: (id: number) => void;
   onEdit: (link: LinkItem) => void;
-  onOpenMedia?: (items: MediaItem[], initialIndex?: number, opts?: { floating?: boolean }) => void;
+  onOpenMedia?: (items: MediaItem[], initialIndex?: number, opts?: MedyaAyar) => void;
   /** Etikete basınca o etiketli bağlantıları listeler */
   onSelectTag?: (tag: string) => void;
 }

@@ -25,7 +25,7 @@ import { CookieNotice } from './components/CookieNotice';
 import { BloggerFooter } from './components/BloggerFooter';
 import { BloggerPostView } from './components/BloggerPostView';
 import { BloggerPrivacyView } from './components/BloggerPrivacyView';
-import { UniversalMediaModal, MediaItem } from './components/UniversalMediaModal';
+import { MedyaKatmani, medyaAc } from './utils/izle';
 import { getStorageUsage } from './utils/exportImport';
 import { getDomain } from './utils/favicon';
 import { minik } from './utils/akis';
@@ -97,28 +97,6 @@ export const App: React.FC = () => {
   const [selectedCollectionId, setSelectedCollectionId] = useState<number | null>(ilk.kol ?? null);
   const [selectedTag, setSelectedTag] = useState<string | null>(ilk.etiket ?? null);
   const [resetPageTrigger, setResetPageTrigger] = useState<number>(0);
-
-  // Universal Media Modal State (#fsMediaModal)
-  const [mediaModal, setMediaModal] = useState<{
-    isOpen: boolean;
-    items: MediaItem[];
-    initialIndex: number;
-    floating: boolean;
-  }>({
-    isOpen: false,
-    items: [],
-    initialIndex: 0,
-    floating: false
-  });
-
-  const handleOpenMedia = (items: MediaItem[], initialIndex = 0, opts?: { floating?: boolean }) => {
-    setMediaModal({
-      isOpen: true,
-      items,
-      initialIndex,
-      floating: !!opts?.floating
-    });
-  };
 
   // Search, View & Sort States
   const [searchQuery, setSearchQuery] = useState('');
@@ -650,7 +628,7 @@ export const App: React.FC = () => {
                       setEditingLink(link);
                       setIsAddModalOpen(true);
                     }}
-                    onOpenMedia={handleOpenMedia}
+                    onOpenMedia={medyaAc}
                     onOpenContact={() => {
                       setContactOpenSignal((prev) => prev + 1);
                     }}
@@ -672,7 +650,7 @@ export const App: React.FC = () => {
                       setEditingLink(link);
                       setIsAddModalOpen(true);
                     }}
-                    onOpenMedia={handleOpenMedia}
+                    onOpenMedia={medyaAc}
                     onSelectTag={(tag) => {
                       setSelectedTag(tag);
                       setActiveView('tag');
@@ -685,7 +663,7 @@ export const App: React.FC = () => {
                   <BloggerPrivacyView
                     onBack={handleGoHome}
                     onGoHome={handleGoHome}
-                    onOpenMedia={handleOpenMedia}
+                    onOpenMedia={medyaAc}
                   />
                 )}
 
@@ -1049,14 +1027,8 @@ export const App: React.FC = () => {
         }}
       />
 
-      {/* Blogger Universal Medya Lightbox (#fsMediaModal) */}
-      <UniversalMediaModal
-        isOpen={mediaModal.isOpen}
-        onClose={() => setMediaModal(prev => ({ ...prev, isOpen: false }))}
-        items={mediaModal.items}
-        initialIndex={mediaModal.initialIndex}
-        initialFloating={mediaModal.floating}
-      />
+      {/* Tam ekran görüntüleyici (bütün sitelerde ortak) */}
+      <MedyaKatmani />
 
     </div>
   );

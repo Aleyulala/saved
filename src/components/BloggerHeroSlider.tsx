@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { CollectionItem } from '../types';
 import { Cizim, Ok, useSerit } from './Kare';
-import { MediaItem } from './UniversalMediaModal';
+import type { MediaItem, MedyaAyar } from '../utils/izle';
 
 export interface BloggerSlide {
   id: string;
@@ -135,7 +135,7 @@ interface BloggerHeroSliderProps {
   collections?: CollectionItem[];
   onSelectCollection?: (id: number) => void;
   onFilterTag?: (tag: string) => void;
-  onOpenMedia?: (items: MediaItem[], initialIndex?: number) => void;
+  onOpenMedia?: (items: MediaItem[], initialIndex?: number, opts?: MedyaAyar) => void;
 }
 
 /** Eski Plus UI slaydı gibi: resim kutuyu doldurur; adı ve alt yazısı altta resmin üstünde, solunda bağlantı simgesi.
@@ -200,7 +200,10 @@ export const BloggerHeroSlider: React.FC<BloggerHeroSliderProps> = ({
     if (a?.closest('.svSldK') && bolge.current?.contains(a)) yol.current?.children[no]?.querySelector<HTMLElement>('.svSldR')?.focus({ preventScroll: true });
   }, [no, yol]);
 
-  const goster = (i: number) => onOpenMedia?.(BLOGGER_SLIDES.map((s) => ({ type: 'image' as const, url: s.imageUrl, title: s.title })), i);
+  const goster = (i: number) => onOpenMedia?.(BLOGGER_SLIDES.map((s) => ({ type: 'image' as const, url: s.imageUrl, title: s.title })), i, {
+    kaynak: (k) => (k === noRef.current ? yol.current?.children[k]?.querySelector('img') ?? null : null),
+    degisince: (k) => { const o = yol.current, e = o?.children[k] as HTMLElement | undefined; if (o && e) o.scrollTo({ left: e.offsetLeft, behavior: 'instant' }); }
+  });
 
   const kategori = (slide: BloggerSlide) => {
     const c = slide.collectionName && collections.find((x) => x.name.toLowerCase() === slide.collectionName?.toLowerCase());

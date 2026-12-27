@@ -4,7 +4,7 @@ import { LinkCard } from './LinkCard';
 import { BloggerHeroSlider, koleksiyonResmi } from './BloggerHeroSlider';
 import { BloggerNotificationBar } from './BloggerNotificationBar';
 import { BloggerPager } from './BloggerPager';
-import { MediaItem } from './UniversalMediaModal';
+import type { MediaItem, MedyaAyar } from '../utils/izle';
 import { Doseme, Kanallar, KonuKarti, Raf, Sahne, Siteler, YaziKarti } from './Tv';
 import { kanalla, useAkis } from '../utils/akis';
 import { donuyor, ilerle, yerine } from '../utils/gecmis';
@@ -41,7 +41,7 @@ interface DashboardViewProps {
   onToggleArchive: (id: number, current: boolean) => void;
   onMoveToTrash: (id: number) => void;
   onEditLink: (link: LinkItem) => void;
-  onOpenMedia?: (items: MediaItem[], initialIndex?: number) => void;
+  onOpenMedia?: (items: MediaItem[], initialIndex?: number, opts?: MedyaAyar) => void;
   onOpenContact?: () => void;
 }
 
