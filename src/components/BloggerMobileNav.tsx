@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { HomeIcon, SearchNormalIcon, AppsGridIcon, SmsEditIcon, ArrowUp4Icon } from './BloggerIcons';
-import { Ay, geceModu, yazarlar, yukari } from './BloggerSidebar';
+import { Ay, geceModu, yukari } from './BloggerSidebar';
 
 interface BloggerMobileNavProps {
   currentTab: 'dashboard' | 'links' | 'pinned' | 'collection' | 'tag' | 'trash';
@@ -13,7 +13,7 @@ interface BloggerMobileNavProps {
 
 const YAN = '(pointer:coarse) and (max-height:500px) and (min-width:560px)';
 
-/** Telefonda altta duran beş kare. Telefon yan çevrilince solda, bloglardaki sırayla: Ana sayfa, Ara, Menü, Gece modu, Yukarı ve en altta harf. */
+/** Telefonda altta duran beş kare. Telefon yan çevrilince solda, bloglardaki sırayla: Ana sayfa, Ara, Menü, Gece modu, Yukarı. */
 export const BloggerMobileNav: React.FC<BloggerMobileNavProps> = ({ currentTab, onGoHome, onOpenDrawer, onOpenSearch, onOpenContact }) => {
   const [yan, setYan] = useState(() => Boolean(window.matchMedia?.(YAN).matches));
   useEffect(() => {
@@ -36,7 +36,6 @@ export const BloggerMobileNav: React.FC<BloggerMobileNavProps> = ({ currentTab, 
           <span>{ad}</span>
         </button>
       ))}
-      {yan && <button type="button" className="vt-rp" onClick={yazarlar} title="Yazarlar" aria-label="Yazarlar">N</button>}
     </nav>
   );
 };

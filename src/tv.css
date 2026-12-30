@@ -193,8 +193,7 @@
 .vt-rl svg{display:block;width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
 .vt-rl svg path{fill:none;stroke:currentColor;opacity:1}
 .vt-rl>[aria-current]{background:var(--gx-ms);color:var(--gx-v)}
-.vt-rl>.vt-rp{width:44px;height:44px;margin-top:auto;border-radius:50%;background:var(--ac);color:var(--acfg);font-size:15px;font-weight:500;line-height:20px}
-.vt-rl>:not([aria-current],.vt-rp):hover{background:var(--gx-d2)}
+.vt-rl>:not([aria-current]):hover{background:var(--gx-d2)}
 .vt-rl>:focus-visible{border-color:var(--pn-t)}
 .vt-rl>:active{scale:.94}
 }
@@ -294,10 +293,7 @@
 @media (pointer:coarse) and (max-height:500px) and (min-width:560px){.svEv .svSldK{width:min(100%,(100dvh - 116px)*2.5)}}
 @media (min-width:901px) and (not ((pointer:coarse) and (max-height:500px))){.svEv .svSldY{gap:18px}.svEv .svSldK{max-height:max(300px,72svh)}.svEv .svSldK figcaption{padding:0 32px 26px}.svEv .svSldK b{font-size:clamp(28px,2.6vw,44px);line-height:1.2}.svEv .svSldK small{font-size:17px;line-height:24px}}
 
-/* kapalı menü ve yan çevrilen telefonda şeridin altındaki harf */
-@media (pointer:coarse) and (max-height:500px) and (min-width:560px){.vt-rl{display:none}
-.svAlt>.vt-rp{all:unset;flex:none;display:grid;place-items:center;width:40px;height:40px;margin:auto 0 6px;border-radius:50%;background:var(--ac);color:var(--acfg);font-size:15px;font-weight:500;line-height:20px;cursor:pointer}
-.svAlt>.vt-rp:focus-visible{outline:2px solid var(--pn-t);outline-offset:2px}}
+@media (pointer:coarse) and (max-height:500px) and (min-width:560px){.vt-rl{display:none}}
 
 /* "Ayna": menü de sayaç da öteki yana geçer */
 [dir=rtl] .vt-rl{inset:6px 6px auto auto}

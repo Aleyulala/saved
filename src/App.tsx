@@ -22,6 +22,7 @@ import { ImportExportModal } from './components/ImportExportModal';
 import { SettingsModal } from './components/SettingsModal';
 import { OPEN_CONTACT_EVENT } from './utils/contact';
 import { CookieNotice } from './components/CookieNotice';
+import { Kisayollar } from './components/Kisayollar';
 import { BloggerFooter } from './components/BloggerFooter';
 import { BloggerPostView } from './components/BloggerPostView';
 import { BloggerPrivacyView } from './components/BloggerPrivacyView';
@@ -129,20 +130,39 @@ export const App: React.FC = () => {
   const [isImportExportOpen, setIsImportExportOpen] = useState(false);
   const [isSettingsOpen, setIsSettingsOpen] = useState(false);
   const [isSearchOverlayOpen, setIsSearchOverlayOpen] = useState(false);
+  const [isKisayolOpen, setIsKisayolOpen] = useState(false);
 
   // Global Keyboard Shortcuts (Ctrl+K, /, Ctrl+F for Search Overlay)
   useEffect(() => {
     const handleGlobalKeyDown = (e: KeyboardEvent) => {
       if ((e.ctrlKey || e.metaKey) && (e.key === 'k' || e.key === 'K' || e.key === 'f' || e.key === 'F')) {
         e.preventDefault();
+        setIsKisayolOpen(false);
         setIsSearchOverlayOpen(prev => !prev);
       } else if (e.key === '/' && !['INPUT', 'TEXTAREA', 'SELECT'].includes((e.target as HTMLElement)?.tagName)) {
         e.preventDefault();
+        setIsKisayolOpen(false);
         setIsSearchOverlayOpen(true);
       }
     };
     window.addEventListener('keydown', handleGlobalKeyDown);
     return () => window.removeEventListener('keydown', handleGlobalKeyDown);
+  }, []);
+
+  // Tek harfli kısayollar (tvNavigation.ts): bloglar ve Class ile aynı harfler
+  const kisayol = useRef<(ad: string) => void>(() => {});
+  kisayol.current = (ad) => {
+    if (ad === 'yardim') setIsKisayolOpen((a) => !a);
+    else if (ad === 'ara') setIsSearchOverlayOpen(true);
+    else if (ad === 'ana') handleGoHome();
+    else if (ad === 'menu') setIsDrawerOpen(true);
+    else if (ad === 'tema') window.dispatchEvent(new Event('saved:toggle-theme'));
+    else if (ad === 'icerik') document.querySelector<HTMLElement>('#mainScrollContainer :is(a[href],button:not([disabled])):not([tabindex="-1"])')?.focus();
+  };
+  useEffect(() => {
+    const f = (e: Event) => kisayol.current((e as CustomEvent<string>).detail);
+    window.addEventListener('saved:kisayol', f);
+    return () => window.removeEventListener('saved:kisayol', f);
   }, []);
 
   // Initialize DB on start & check Bookmarklet query params
@@ -529,6 +549,7 @@ export const App: React.FC = () => {
   return (
     <div className="svKok" style={{ '--gx-kapak': `url("${isik}")` } as React.CSSProperties}>
       <CookieNotice onOpenPolicy={() => setActiveView('privacy')} />
+      {isKisayolOpen && <Kisayollar onClose={() => setIsKisayolOpen(false)} />}
       
       {/* 1. ÜST BAR: Blogger Header (.mainH - Fixed at Top) */}
       <BloggerHeader

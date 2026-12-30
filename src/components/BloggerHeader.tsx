@@ -360,7 +360,7 @@ export const BloggerHeader: React.FC<BloggerHeaderProps> = ({
       <a href="./" className="svAd" onClick={(e) => { e.preventDefault(); onGoHome(); }} title="Ana sayfa" aria-label="NESCİONE, ana sayfa">NESCİONE</a>
 
       <div className="svAra">
-        <button type="button" onClick={onOpenSearchModal} title="Ara (Ctrl+K)" aria-label="Ara"><SearchNormalIcon className="" /><span>{searchQuery || 'Ara'}</span>{!searchQuery && <kbd>Ctrl K</kbd>}</button>
+        <button type="button" onClick={onOpenSearchModal} title="Ara (Ctrl+K)" aria-label="Ara"><SearchNormalIcon className="" /><span>{searchQuery || 'Bul…'}</span>{!searchQuery && <kbd>Ctrl K</kbd>}</button>
         {searchQuery && <button type="button" className="svAraX" onClick={() => onSearchChange('')} title="Aramayı temizle" aria-label="Aramayı temizle"><CloseIcon className="" /></button>}
       </div>
 

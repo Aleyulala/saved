@@ -106,31 +106,10 @@ textarea {
   filter: none !important;
 }
 
-/* Tarayıcı varsayılan ekstra outline'ını sıfırla - Tek odak göstergesi: #tv-focus-dot */
+/* Tarayıcının kendi çerçevesi kapalı; klavyeyle seçilen öğenin çerçevesini pano.css çizer */
 :focus, :focus-visible, a:focus, button:focus, input:focus, select:focus, textarea:focus, [tabindex]:focus {
   outline: none !important;
   box-shadow: none !important;
-}
-
-/* Global En Üst Katman Odak Seçim Noktası (Google Dot / TV Nav) */
-#tv-focus-dot {
-  position: fixed !important;
-  width: 14px !important;
-  height: 14px !important;
-  border-radius: 50% !important;
-  background: var(--tv-nav-ring, #9aa0a6) !important;
-  border: 2px solid #ffffff !important;
-  box-shadow: 0 0 0 2px var(--tv-nav-ring, #9aa0a6), 0 2px 8px rgba(0,0,0,0.45) !important;
-  z-index: 2147483647 !important;
-  pointer-events: none !important;
-  opacity: 0;
-  transform: translate(-50%, -50%) scale(0.6);
-  transition: opacity .18s ease, transform .15s ease, left .12s cubic-bezier(0.2, 0, 0, 1), top .12s cubic-bezier(0.2, 0, 0, 1) !important;
-  will-change: left, top, opacity, transform;
-}
-#tv-focus-dot.on {
-  opacity: 1 !important;
-  transform: translate(-50%, -50%) scale(1) !important;
 }
 
 /* Google Dot Sanal Fare İmleci (Gamepad / Virtual Cursor) */
@@ -1875,11 +1854,6 @@ header.hig-glass-bar {
 }
 
 /* 2. WCAG AA contrast (>= 4.5:1) for card metadata in light & dark mode */
-
-/* 3. Keyboard focus ring when TV virtual-dot navigation is not active */
-:root:not(.tv-nav-active) :is(a, button, [role="button"], [role="menuitem"], [role="menuitemradio"], article[tabindex="0"]):focus-visible {
-  box-shadow: 0 0 0 2px var(--tv-nav-ring, #4fa9ad) !important;
-}
 
 /* 4. Coarse-pointer 44x44 pt hit regions on touch screens while preserving desktop alignment */
 @media (pointer: coarse), (max-width: 799px) {

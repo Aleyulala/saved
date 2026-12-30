@@ -1,8 +1,13 @@
 // Google Dot & TV Navigation / Gamepad Engine
 // Extracted from Plus UI 3.0.0 (theme-1915278968279215939.xml lines 55-100, 17685-17720, 18540-18925)
 
-import { katmanVar, odaklar, ustKatman, ustuKapat } from './katman';
+import './gez-1.js'; // window.plusGez: nereye gidileceğine bütün Plus UI sitelerinin ortak dosyası karar verir (iki blog, Class, Saved)
+import { katmanVar, ustKatman, ustuKapat } from './katman';
 import { medyaKol, medyaTam } from './izle';
+
+declare global {
+  interface Window { plusGez: { git: (yon: string, o?: { kok?: Element | null; atla?: string; kim?: Element | null }) => Element | 'kaydi' | null; klavyede: () => boolean } }
+}
 
 interface TVNavState {
   pointer: boolean;
@@ -28,20 +33,7 @@ const state: TVNavState = {
   lastKeyAt: 0,
 };
 
-let focusDotEl: HTMLDivElement | null = null;
 let virtualCursorEl: HTMLDivElement | null = null;
-
-function ensureFocusDot(): HTMLDivElement {
-  if (!focusDotEl) {
-    focusDotEl = document.getElementById('tv-focus-dot') as HTMLDivElement;
-    if (!focusDotEl) {
-      focusDotEl = document.createElement('div');
-      focusDotEl.id = 'tv-focus-dot';
-      document.body.appendChild(focusDotEl);
-    }
-  }
-  return focusDotEl;
-}
 
 function ensureVirtualCursor(): HTMLDivElement {
   if (!virtualCursorEl) {
@@ -53,30 +45,6 @@ function ensureVirtualCursor(): HTMLDivElement {
     }
   }
   return virtualCursorEl;
-}
-
-export function updateFocusDot(el: HTMLElement | null) {
-  const dot = ensureFocusDot();
-  if (state.pointer || medyaTam() || !el || el === document.body || el === document.documentElement || el.tabIndex < 0) {
-    dot.classList.remove('on');
-    return;
-  }
-
-  const r = el.getBoundingClientRect();
-  if (r.width <= 0 || r.height <= 0 || r.bottom < 0 || r.top > window.innerHeight) {
-    dot.classList.remove('on');
-    return;
-  }
-
-  dot.style.left = `${Math.round(r.right - 4)}px`;
-  dot.style.top = `${Math.round(r.top + 4)}px`;
-  dot.classList.add('on');
-}
-
-export function hideFocusDot() {
-  if (focusDotEl) {
-    focusDotEl.classList.remove('on');
-  }
 }
 
 /* Yazı alanları ok tuşlarını kendisi kullanır; onay kutusu ve düğmeler alan sayılmaz */
@@ -112,58 +80,16 @@ function alandanCikar(el: HTMLInputElement | HTMLTextAreaElement, tur: Alan, yon
   return yon === 'left' || yon === 'up' ? b === 0 : b === el.value.length;
 }
 
-/** Dikey kayan alan: öğenin içinde durduğu, yoksa pencerenin ya da sayfanın kendisi */
-function kayanAlan(el: HTMLElement | null, kok: HTMLElement | null): HTMLElement | null {
-  const kayar = (x: HTMLElement) => x.scrollHeight > x.clientHeight + 4 && /auto|scroll/.test(getComputedStyle(x).overflowY);
-  for (let x = el; x && x !== document.body; x = x.parentElement) { if (kayar(x)) return x; if (x === kok) break; }
-  if (kok) return Array.from(kok.querySelectorAll<HTMLElement>('*')).find(kayar) ?? null;
-  return document.getElementById('mainScrollContainer');
-}
+const YON: Record<Yon, string> = { up: 'yukari', down: 'asagi', left: 'sol', right: 'sag' };
 
+/** Seçimi taşır; pencere açıkken yalnız en üstteki pencerenin içinde gezilir. Seçilen öğe açık renk çerçeve alır (pano.css). */
 function spatialMove(dir: Yon) {
-  // Pencere açıkken yalnız en üstteki pencerenin içinde gezilir
-  const kok = ustKatman();
-  const elements = odaklar(kok ?? document).filter((e) => e.tagName !== 'IFRAME');
-  if (!elements.length) return;
-  const current = document.activeElement as HTMLElement | null;
-  const disarida = !current || current === document.body || current === kok || (kok && !kok.contains(current));
   state.pointer = false;
-  const git = (el: HTMLElement) => {
-    el.focus({ preventScroll: true });
-    el.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: 'smooth' });
-    state.current = el;
-    updateFocusDot(el);
-  };
-  if (disarida) { git(elements[0]); return; }
-
-  const curRect = current.getBoundingClientRect();
-  const curCenterX = curRect.left + curRect.width / 2;
-  const curCenterY = curRect.top + curRect.height / 2;
-  let best: HTMLElement | null = null;
-  let bestScore = Infinity;
-  for (const el of elements) {
-    if (el === current) continue;
-    const r = el.getBoundingClientRect();
-    const dx = r.left + r.width / 2 - curCenterX;
-    const dy = r.top + r.height / 2 - curCenterY;
-    const [ana, yan] = dir === 'left' ? [-dx, dy] : dir === 'right' ? [dx, dy] : dir === 'up' ? [-dy, dx] : [dy, dx];
-    if (ana <= 4) continue;
-    const score = ana + Math.abs(yan) * 2.2;
-    if (score < bestScore) { bestScore = score; best = el; }
-  }
-
-  // Sıradaki düğme ekranın çok uzağındaysa (uzun yazı) önce sayfa kayar, arada kalan okunur
-  if (dir === 'up' || dir === 'down') {
-    const k = kayanAlan(current, kok);
-    if (k) {
-      const s = k.getBoundingClientRect(), r = best && k.contains(best) ? best.getBoundingClientRect() : null;
-      const uzak = !best || (r ? (dir === 'down' ? r.top - s.bottom : s.top - r.bottom) > k.clientHeight * 0.4 : false);
-      const yer = dir === 'down' ? k.scrollHeight - k.clientHeight - k.scrollTop > 2 : k.scrollTop > 2;
-      if (uzak && yer) { k.scrollBy({ top: (dir === 'down' ? 0.7 : -0.7) * k.clientHeight, behavior: 'smooth' }); return; }
-    }
-  }
-  if (best) git(best);
+  const s = window.plusGez.git(YON[dir], { kok: ustKatman() ?? document.body });
+  if (s instanceof HTMLElement) state.current = s;
 }
+
+const KUMANDA = /TV|Tizen|Web0S|AFT|BRAVIA|CrKey/i.test(typeof navigator === 'undefined' ? '' : navigator.userAgent);
 
 function scrollApp(offset: number, smooth: boolean = false) {
   const container = document.getElementById('mainScrollContainer');
@@ -240,16 +166,6 @@ export function initTvNavigation(): () => void {
 
     if (key === 'Tab') {
       state.pointer = false;
-      requestAnimationFrame(() => {
-        if (document.activeElement && document.activeElement !== document.body) {
-          updateFocusDot(document.activeElement as HTMLElement);
-        }
-      });
-      setTimeout(() => {
-        if (document.activeElement && document.activeElement !== document.body) {
-          updateFocusDot(document.activeElement as HTMLElement);
-        }
-      }, 40);
       return;
     }
 
@@ -263,6 +179,11 @@ export function initTvNavigation(): () => void {
       if (tur && !alandanCikar(odak as HTMLInputElement, tur, yon)) return;
       // Kaydırıcı sağ/sol oku kendisi kullanır
       if ((yon === 'left' || yon === 'right') && odak?.closest('[data-arrows="own"]')) return;
+      // Fareyle ya da parmakla gezende (Tab'a hiç basmamış) ↑ ↓ sayfayı kaydırır, seçim başlatmaz
+      if ((!odak || odak === document.body) && !katmanVar() && !window.plusGez.klavyede() && !KUMANDA) {
+        if (yon === 'up' || yon === 'down') { ev.preventDefault(); scrollApp(yon === 'down' ? 120 : -120, !ev.repeat); }
+        return;
+      }
       ev.preventDefault();
       spatialMove(yon);
       return;
@@ -271,49 +192,33 @@ export function initTvNavigation(): () => void {
     if (tur) {
       if (key === 'Escape') {
         odak?.blur();
-        hideFocusDot();
       }
       return;
     }
 
     if (ev.ctrlKey || ev.metaKey || ev.altKey) return;
 
+    // Tek harfli kısayollar: bloglar ve Class ile aynı ("/" ve Ctrl K App.tsx'te)
+    if (key === '?' || (!katmanVar() && /^[shmdtg]$/i.test(key))) {
+      const is = { '?': 'yardim', s: 'ara', h: 'ana', m: 'menu', d: 'tema', t: 'yukari', g: 'icerik' }[key.toLowerCase()];
+      ev.preventDefault();
+      if (is === 'yukari') document.getElementById('mainScrollContainer')?.scrollTo({ top: 0, behavior: 'smooth' });
+      else window.dispatchEvent(new CustomEvent('saved:kisayol', { detail: is }));
+      return;
+    }
+
     if (key === 'Escape') {
-      hideFocusDot();
       if (document.activeElement && document.activeElement !== document.body) {
         (document.activeElement as HTMLElement).blur();
       }
     }
   };
 
-  const handleFocusIn = () => {
-    if (!state.pointer && document.activeElement && document.activeElement !== document.body) {
-      updateFocusDot(document.activeElement as HTMLElement);
-    }
-  };
-
-  const handleFocusOut = () => {
-    setTimeout(() => {
-      if (!state.pointer && document.activeElement && document.activeElement !== document.body) {
-        updateFocusDot(document.activeElement as HTMLElement);
-      } else if (state.pointer) {
-        hideFocusDot();
-      }
-    }, 20);
-  };
-
   const handlePointerDown = () => {
     state.pointer = true;
-    hideFocusDot();
     if (virtualCursorEl) {
       virtualCursorEl.classList.remove('active');
       state.dotVisible = false;
-    }
-  };
-
-  const handleScroll = () => {
-    if (!state.pointer && document.activeElement && document.activeElement !== document.body) {
-      updateFocusDot(document.activeElement as HTMLElement);
     }
   };
 
@@ -361,7 +266,6 @@ export function initTvNavigation(): () => void {
 
       // Tam ekran görüntüleyici: basışlar onun tuşlarına çevrilir
       if (medyaTam()) {
-        hideFocusDot();
         if (state.dotVisible) { virtualCursorEl?.classList.remove('active'); state.dotVisible = false; }
         isPressed(0, 'pad-ok', () => medyaKol('Enter'));
         isPressed(1, 'pad-back', () => medyaKol('Escape'));
@@ -422,21 +326,15 @@ export function initTvNavigation(): () => void {
   };
 
   window.addEventListener('keydown', handleKey, true);
-  window.addEventListener('focusin', handleFocusIn);
-  window.addEventListener('focusout', handleFocusOut);
   window.addEventListener('mousedown', handlePointerDown, true);
   window.addEventListener('touchstart', handlePointerDown, true);
-  window.addEventListener('scroll', handleScroll, { passive: true });
 
   animationFrameId = requestAnimationFrame(pollGamepad);
 
   return () => {
     window.removeEventListener('keydown', handleKey, true);
-    window.removeEventListener('focusin', handleFocusIn);
-    window.removeEventListener('focusout', handleFocusOut);
     window.removeEventListener('mousedown', handlePointerDown, true);
     window.removeEventListener('touchstart', handlePointerDown, true);
-    window.removeEventListener('scroll', handleScroll);
     cancelAnimationFrame(animationFrameId);
   };
 }

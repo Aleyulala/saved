@@ -22,7 +22,7 @@ const SUTUN: { ad: string; oge: [string, string][] }[] = [
 /** Kişi resmi: gelmezse yerinde çizim durur, boş halka kalmaz. */
 const Resim: React.FC = () => {
   const [yok, setYok] = useState(false);
-  return <span className="svDipR">{yok ? <Cizim ad="kristal" /> : <img src={RESIM} alt="" width={104} height={104} loading="lazy" decoding="async" referrerPolicy="no-referrer" onError={() => setYok(true)} />}</span>;
+  return <span className="svDipR">{yok ? <Cizim ad="kristal" /> : <img src={RESIM} alt="" width={88} height={88} loading="lazy" decoding="async" referrerPolicy="no-referrer" onError={() => setYok(true)} />}</span>;
 };
 
 /** Sayfanın en altı: Feed ve Görünümü düzenle kareleri, profil kartı (sayfadaki tek resim ve ad) ve üç liste. */
@@ -33,11 +33,20 @@ export const BloggerFooter: React.FC<BloggerFooterProps> = ({ onOpenPrivacy }) =
       <button type="button" className="svKr" onClick={(e) => { e.stopPropagation(); window.dispatchEvent(new Event('saved:gorunum')); }}><Cizim ad="ayar" /><b>Görünümü düzenle</b><small>Renk, aydınlık, karanlık</small></button>
     </div>
     <section className="svDipP" aria-label="NEGRONN">
-      <Resim />
-      <div>
-        <b>NEGRONN</b>
-        <a className="svDipT" href="https://www.blogger.com/followers/follow/1915278968279215939?hl=tr" target="_blank" rel="nofollow noreferrer noopener" title="Blogger'da takip et">Takip et</a>
-      </div>
+      <div className="svDipC"><div className="svDipM">
+        <Resim />
+        <div className="svDipN">
+          <b>NEGRONN</b>
+          <p>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path className="c" d="M12 13.43a3.12 3.12 0 1 0 0-6.24 3.12 3.12 0 0 0 0 6.24Z" /><path d="M3.62 8.49c1.97-8.66 14.8-8.65 16.76.01 1.15 5.08-2.01 9.38-4.78 12.04a5.193 5.193 0 0 1-7.21 0c-2.76-2.66-5.92-6.97-4.77-12.05Z" /></svg>
+            <span>Şehir</span><span>Neon</span>
+          </p>
+        </div>
+        <a className="svDipT" href="https://www.blogger.com/followers/follow/1915278968279215939?hl=tr" target="_blank" rel="nofollow noreferrer noopener" aria-label="Blogger'da takip et">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 12a5 5 0 1 0 0-10 5 5 0 0 0 0 10Z" /><path d="M1.41 22c0-3.87 3.85-7 8.59-7 .96 0 1.89.13 2.76.37" /><path d="M18 14.5v7M14.5 18h7" /></svg>
+          <span>Takip et</span>
+        </a>
+      </div></div>
       <nav className="svDipB" aria-label="Hesaplar">
         {HESAP.map(([ad, cz, u]) => <a key={ad} href={u} {...DIS}><Cizim ad={cz} />{ad}</a>)}
       </nav>
